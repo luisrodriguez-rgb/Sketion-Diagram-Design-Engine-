@@ -486,6 +486,73 @@ def run_full_ci_suite():
     res_repo_ci = sketion.from_source(workspace_dir, source_type="repo")
     assert_test("Repo AST adapter scans Sketion packages & imports", res_repo_ci.vcs_score >= 95.0 and res_repo_ci.trace.entity_count >= 5)
 
+    # ── TEST 22: Arquetipos v12.2 (C4, Journey, Bento, Table), Storyboard y Exportadores Multicanal ──
+    print("\n • [22/22] Verificando Arquetipos v12.2, Storyboard Multi-Tablero y Exportadores (PDF/PNG/Mermaid/Dual)...")
+    res_c4 = sketion.render(payload={"system_name": "Core Ledger"}, archetype="c4_model", style=VisualStyleType.BLUEPRINT)
+    res_cj = sketion.render(payload={"persona": "DevOps Lead"}, archetype="customer_journey", style=VisualStyleType.TECH)
+    res_bk = sketion.render(payload={"period": "Q4 2026"}, archetype="bento_kpi", style=VisualStyleType.MONO)
+    res_ct = sketion.render(payload={"title": "Engine Comparison"}, archetype="comparison_table", style=VisualStyleType.MONO)
+    assert_test(
+        "4 v12.2 archetypes render with VCS >= 95 & valid geometry",
+        all(r.vcs_score >= 95.0 and len(r.scene.elements) >= 18 for r in (res_c4, res_cj, res_bk, res_ct)),
+    )
+    # Verificar MONO estricto (chroma == 0) en Bento KPI y Comparison Table
+    import re as _re22
+    import tempfile as _tf22
+    with _tf22.TemporaryDirectory() as _td22:
+        bk_svg = os.path.join(_td22, "bento_mono.svg")
+        ct_svg = os.path.join(_td22, "table_mono.svg")
+        res_bk.export(bk_svg)
+        res_ct.export(ct_svg)
+        non_gray_v12 = []
+        for fp_m in (bk_svg, ct_svg):
+            with open(fp_m, "r", encoding="utf-8") as fm:
+                for hx in set(_re22.findall(r"#[0-9a-fA-F]{6}", fm.read())):
+                    r8, g8, b8 = int(hx[1:3], 16), int(hx[3:5], 16), int(hx[5:7], 16)
+                    if max(r8, g8, b8) - min(r8, g8, b8) > 0:
+                        non_gray_v12.append(hx)
+        assert_test("v12.2 archetypes enforce MONO chroma == 0", len(non_gray_v12) == 0, f"non_gray={non_gray_v12[:5]}")
+
+        # Storyboard auto-partition (>12 nodes -> 3 linked boards + STORYBOARD.md)
+        big_nodes = []
+        big_edges = []
+        for i in range(18):
+            role = "database" if i >= 12 else ("security" if i == 1 else ("actor" if i == 0 else "service"))
+            shape = "database" if i >= 12 else ("security" if i == 1 else ("actor" if i == 0 else "hexagon"))
+            big_nodes.append({"id": f"n{i}", "label": f"Service {i}" if i < 12 else f"Postgres Shard {i}", "role": role, "shape": shape, "is_hero": (i == 4), "layer_index": i % 4})
+            if i > 0:
+                big_edges.append({"source": f"n{i-1}", "target": f"n{i}", "label": "call"})
+        deck = sketion.StoryboardComposer.compose_storyboard("Enterprise Core", big_nodes, big_edges, style=VisualStyleType.TECH, max_nodes_per_board=12)
+        sb_dir = os.path.join(_td22, "storyboard")
+        sb_out = deck.export_all(sb_dir, formats=("svg",))
+        assert_test(
+            "StoryboardComposer auto-splits 18 nodes into 3 linked boards + STORYBOARD.md",
+            deck.page_count == 3 and all(p.vcs_score >= 95.0 for p in deck.pages) and os.path.isfile(sb_out["index"]),
+        )
+
+        # Exportadores multicanal: Mermaid (.mmd), Vector PDF (.pdf), PNG (.png) y Dual Theme (<picture>)
+        mmd_path = os.path.join(_td22, "c4.mmd")
+        pdf_path = os.path.join(_td22, "c4.pdf")
+        png_path = os.path.join(_td22, "c4.png")
+        res_c4.export(mmd_path)
+        res_c4.export(pdf_path)
+        res_c4.export(png_path)
+        mmd_txt = open(mmd_path, "r", encoding="utf-8").read()
+        pdf_bytes = open(pdf_path, "rb").read()
+        png_bytes = open(png_path, "rb").read()
+        dual = sketion.export_dual_theme(
+            lambda st: sketion.render(payload={"system_name": "DualSys"}, archetype="c4_model", style=st),
+            output_stem=os.path.join(_td22, "dual_c4"),
+            alt_text="DualSys C4",
+        )
+        assert_test(
+            "Mermaid, pure-stdlib Vector PDF, PNG and Dual-Theme exporters succeed",
+            mmd_txt.startswith("flowchart LR") and "-->" in mmd_txt
+            and pdf_bytes.startswith(b"%PDF-1.4") and b"%%EOF" in pdf_bytes
+            and png_bytes.startswith(b"\x89PNG\r\n\x1a\n")
+            and os.path.isfile(dual["light_svg"]) and os.path.isfile(dual["dark_svg"]) and "<picture>" in dual["picture_html"],
+        )
+
     elapsed = time.time() - start_time
     print("\n" + "=" * 115)
     print("🏆 RESULTADO FINAL DE LA SUITE DE INTEGRACIÓN CONTINUA (CI)")

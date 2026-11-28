@@ -368,10 +368,10 @@ class LayoutSolver:
             lanes_map.setdefault(g_name, []).append(n)
 
         lane_header_w = 180.0
-        lane_pad_x = 28.0
-        lane_pad_y = 26.0
-        lane_gap = 20.0
-        step_gap = max(65.0, self.spacing_x * 0.65)
+        lane_pad_x = 32.0
+        lane_pad_y = 32.0
+        lane_gap = 40.0
+        step_gap = max(150.0, self.spacing_x * 1.25)
         lane_left = self.origin_x
         content_start_x = lane_left + lane_header_w + lane_pad_x
 
@@ -539,9 +539,9 @@ class LayoutSolver:
         # 3. Enrutar y renderizar conexiones ortogonales
         routed_paths: List[RoutedPath] = []
         default_stroke = palette.connector if palette else "#0F172A"
-        hero_stroke = palette.accent if palette else "#D93829"
+        hero_stroke = palette.accent if palette else "#B91C1C"
         pill_bg = palette.surface_elevated if palette else "#FFFFFF"
-        pill_stroke = palette.border if palette else "#CBD5E1"
+        pill_stroke = palette.border if palette else "#CCCCCC"
         pill_text = palette.text_muted if palette else "#475569"
 
         for edge in self.edges:

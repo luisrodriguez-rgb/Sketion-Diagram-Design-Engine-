@@ -41,6 +41,8 @@ class RoutingContext:
     """Contexto espacial que contiene todos los obstáculos y rutas existentes."""
     obstacles: List[NodeBoundary] = field(default_factory=list)
     existing_paths: List[List[List[float]]] = field(default_factory=list)
+    port_usage: Dict[Tuple[str, PortPosition], int] = field(default_factory=dict)
+    used_labels: List[Tuple[float, float, float, float]] = field(default_factory=list)
     grid_size: float = 20.0
     safe_padding: float = 25.0
 
@@ -54,6 +56,19 @@ class ManhattanRouter:
     def add_obstacle(self, boundary: NodeBoundary):
         self.context.obstacles.append(boundary)
 
+    def _get_staggered_port(self, node: NodeBoundary, port: PortPosition, slot_idx: int) -> Tuple[float, float]:
+        """Desplaza el anclaje sobre el borde del puerto cuando concurren múltiples aristas."""
+        bx, by = node.get_port_coordinates(port)
+        if slot_idx == 0:
+            return (bx, by)
+        offsets = (0.0, -22.0, 22.0, -44.0, 44.0, -66.0, 66.0, -88.0, 88.0)
+        delta = offsets[slot_idx % len(offsets)]
+        if port in (PortPosition.NORTH, PortPosition.SOUTH):
+            nx = max(node.left + 16.0, min(node.right - 16.0, bx + delta))
+            return (nx, by)
+        ny = max(node.top + 16.0, min(node.bottom - 16.0, by + delta))
+        return (bx, ny)
+
     def route(self,
               source: NodeBoundary,
               target: NodeBoundary,
@@ -63,34 +78,28 @@ class ManhattanRouter:
         """
         Calcula la ruta ortogonal óptima entre source y target minimizando colisiones, cruces y codos.
         """
-        # 1. Determinar orientación relativa
         dx = target.center_x - source.center_x
         dy = target.center_y - source.center_y
 
-        # 2. Selección de pares de puertos candidatos (incluyendo combinaciones diagonales cruzadas)
         port_pairs: List[Tuple[PortPosition, PortPosition]] = []
-
-        # Par primario axial
         if abs(dx) >= abs(dy) * 0.8:
-            if dx > 0:
-                port_pairs.append((PortPosition.EAST, PortPosition.WEST))
-            else:
-                port_pairs.append((PortPosition.WEST, PortPosition.EAST))
+            port_pairs.append((PortPosition.EAST, PortPosition.WEST) if dx > 0 else (PortPosition.WEST, PortPosition.EAST))
         else:
-            if dy > 0:
-                port_pairs.append((PortPosition.SOUTH, PortPosition.NORTH))
-            else:
-                port_pairs.append((PortPosition.NORTH, PortPosition.SOUTH))
+            port_pairs.append((PortPosition.SOUTH, PortPosition.NORTH) if dy > 0 else (PortPosition.NORTH, PortPosition.SOUTH))
 
-        # Pares de arco superior/inferior para saltos largos y retornos horizontales
-        if abs(dx) > 30.0:
+        # Pares de arco y retorno en ambos ejes
+        if abs(dx) > 20.0:
             port_pairs.extend([
                 (PortPosition.NORTH, PortPosition.NORTH),
                 (PortPosition.SOUTH, PortPosition.SOUTH),
             ])
+        if abs(dy) > 20.0:
+            port_pairs.extend([
+                (PortPosition.EAST, PortPosition.EAST),
+                (PortPosition.WEST, PortPosition.WEST),
+            ])
 
-        # Pares secundarios y diagonales si hay desplazamiento en ambos ejes
-        if abs(dx) > 30.0 and abs(dy) > 30.0:
+        if abs(dx) > 20.0 and abs(dy) > 20.0:
             if dx > 0 and dy > 0:
                 port_pairs.extend([(PortPosition.EAST, PortPosition.NORTH), (PortPosition.SOUTH, PortPosition.WEST), (PortPosition.SOUTH, PortPosition.NORTH)])
             elif dx > 0 and dy < 0:
@@ -100,30 +109,42 @@ class ManhattanRouter:
             elif dx < 0 and dy < 0:
                 port_pairs.extend([(PortPosition.WEST, PortPosition.SOUTH), (PortPosition.NORTH, PortPosition.EAST), (PortPosition.NORTH, PortPosition.SOUTH)])
 
-        # 3. Generación y evaluación de candidatos de trayectoria para todos los pares viables
+        # Deduplicar manteniendo prioridad
+        seen_pairs = set()
+        unique_pairs: List[Tuple[PortPosition, PortPosition]] = []
+        for sp, ep in port_pairs:
+            if (sp, ep) not in seen_pairs:
+                seen_pairs.add((sp, ep))
+                unique_pairs.append((sp, ep))
+
         best_path_points: List[List[float]] = []
         lowest_cost = float("inf")
-        best_s_port = port_pairs[0][0]
-        best_e_port = port_pairs[0][1]
+        best_s_port = unique_pairs[0][0]
+        best_e_port = unique_pairs[0][1]
         best_bends = 0
         best_crossings = 0
         best_length = 0.0
 
-        for s_port, e_port in port_pairs:
-            start_x, start_y = source.get_port_coordinates(s_port)
-            end_x, end_y = target.get_port_coordinates(e_port)
-            candidates = self._generate_candidate_paths(start_x, start_y, end_x, end_y, s_port, e_port, source, target, track_y)
-
-            for pts in candidates:
-                c_cost, bends, crossings, length = self._evaluate_path_cost(pts, source, target)
-                if c_cost < lowest_cost:
-                    lowest_cost = c_cost
-                    best_path_points = pts
-                    best_s_port = s_port
-                    best_e_port = e_port
-                    best_bends = bends
-                    best_crossings = crossings
-                    best_length = length
+        for s_port, e_port in unique_pairs:
+            s_slot = self.context.port_usage.get((source.node_id, s_port), 0)
+            e_slot = self.context.port_usage.get((target.node_id, e_port), 0)
+            s_slots = [s_slot] if s_slot == 0 else [s_slot, s_slot + 1]
+            e_slots = [e_slot] if e_slot == 0 else [e_slot, e_slot + 1]
+            for ss in s_slots:
+                start_x, start_y = self._get_staggered_port(source, s_port, ss)
+                for es in e_slots:
+                    end_x, end_y = self._get_staggered_port(target, e_port, es)
+                    candidates = self._generate_candidate_paths(start_x, start_y, end_x, end_y, s_port, e_port, source, target, track_y)
+                    for pts in candidates:
+                        c_cost, bends, crossings, length = self._evaluate_path_cost(pts, source, target)
+                        if c_cost < lowest_cost:
+                            lowest_cost = c_cost
+                            best_path_points = pts
+                            best_s_port = s_port
+                            best_e_port = e_port
+                            best_bends = bends
+                            best_crossings = crossings
+                            best_length = length
 
         if not best_path_points:
             start_x, start_y = source.get_port_coordinates(best_s_port)
@@ -134,19 +155,18 @@ class ManhattanRouter:
             best_crossings = 0
             best_length = math.hypot(end_x - start_x, end_y - start_y)
 
-        # Calcular posición de la etiqueta libre de obstáculos y pastillas previas
-        label_pt = self._calculate_label_position(best_path_points) if label else None
+        # Registrar ocupación de puertos antes de etiquetar
+        self.context.port_usage[(source.node_id, best_s_port)] = self.context.port_usage.get((source.node_id, best_s_port), 0) + 1
+        self.context.port_usage[(target.node_id, best_e_port)] = self.context.port_usage.get((target.node_id, best_e_port), 0) + 1
 
-        # Registrar ruta y etiqueta en el contexto
+        label_pt = None
+        if label:
+            label_pt, lbl_box = self._calculate_label_position(best_path_points, label=label)
+            self.context.used_labels.append(lbl_box)
+
         self.context.existing_paths.append(best_path_points)
-        if label_pt is not None:
-            if not hasattr(self.context, "used_labels"):
-                self.context.used_labels = []
-            self.context.used_labels.append(label_pt)
-
-        # Recuperar coordenadas finales según el puerto ganador
-        start_x, start_y = source.get_port_coordinates(best_s_port)
-        end_x, end_y = target.get_port_coordinates(best_e_port)
+        start_x, start_y = best_path_points[0][0], best_path_points[0][1]
+        end_x, end_y = best_path_points[-1][0], best_path_points[-1][1]
 
         return RoutedPath(
             points=best_path_points,
@@ -208,41 +228,68 @@ class ManhattanRouter:
             # Candidato 4: L-Bend (1 codo vertical-primero)
             candidates.append([[sx, sy], [sx, ey], [ex, ey]])
 
-        # Candidato 5 y 6: Carriles de desvío (bypass / retorno) por encima y por debajo
-        # Aplican tanto para retornos (ex < sx) como para saltos hacia adelante (ex >= sx)
+        # Candidato 5 y 6: Carriles de desvío horizontales (lane_y) y corredores verticales (lane_x)
         obs_in_span = [
             obs for obs in self.context.obstacles
             if obs.right >= min(source.left, target.left) - pad and obs.left <= max(source.right, target.right) + pad
         ]
         min_top = min([o.top for o in obs_in_span], default=min(source.top, target.top))
         max_bot = max([o.bottom for o in obs_in_span], default=max(source.bottom, target.bottom))
+        all_obs = self.context.obstacles or [source, target]
+        min_left = min([o.left for o in all_obs], default=min(source.left, target.left))
+        max_right = max([o.right for o in all_obs], default=max(source.right, target.right))
 
-        t_base = track_y if track_y is not None else min(source.top, target.top, min_top) - pad - 20.0
-        b_base = max(source.bottom, target.bottom, max_bot) + pad + 20.0
+        t_base = track_y if track_y is not None else min(source.top, target.top, min_top) - pad - 18.0
+        b_base = max(source.bottom, target.bottom, max_bot) + pad + 18.0
 
-        lane_candidates: List[float] = []
-        for off in (0.0, 32.0, 64.0, 96.0, 128.0, 160.0):
-            lane_candidates.append(t_base - off)
-            lane_candidates.append(b_base + off)
+        lane_y_top = [t_base - off for off in (0.0, 26.0, 52.0, 78.0, 104.0, 130.0, 156.0, 182.0, 208.0, 234.0, 260.0, 286.0)]
+        lane_y_bot = [b_base + off for off in (0.0, 26.0, 52.0, 78.0, 104.0, 130.0, 156.0, 182.0, 208.0, 234.0, 260.0, 286.0)]
+
+        # Huecos claros entre filas horizontales de obstáculos
+        y_edges = sorted({o.top for o in all_obs} | {o.bottom for o in all_obs})
+        mid_gap_y: List[float] = []
+        for idx_y in range(len(y_edges) - 1):
+            gy_mid = (y_edges[idx_y] + y_edges[idx_y + 1]) * 0.5
+            if y_edges[idx_y + 1] - y_edges[idx_y] >= 28.0:
+                if not any(o.top < gy_mid < o.bottom for o in all_obs):
+                    mid_gap_y.append(gy_mid)
+
+        # Corredores verticales despejados (flancos y huecos entre columnas)
+        lane_x_list: List[float] = []
+        for off in (0.0, 28.0, 56.0, 84.0):
+            lane_x_list.append(min_left - pad - off)
+            lane_x_list.append(max_right + pad + off)
+        x_edges = sorted({o.left for o in all_obs} | {o.right for o in all_obs})
+        for idx_x in range(len(x_edges) - 1):
+            gap_w = x_edges[idx_x + 1] - x_edges[idx_x]
+            if gap_w >= 34.0:
+                for frac in (0.5, 0.35, 0.65):
+                    gx = x_edges[idx_x] + gap_w * frac
+                    if not any(o.left < gx < o.right for o in all_obs):
+                        lane_x_list.append(gx)
 
         vertical_ports = {PortPosition.NORTH, PortPosition.SOUTH}
-        for lane_y in lane_candidates:
+        horizontal_ports = {PortPosition.EAST, PortPosition.WEST}
+
+        for lane_y in lane_y_top + lane_y_bot + mid_gap_y:
             if s_port in vertical_ports and e_port in vertical_ports:
-                candidates.append([
-                    [sx, sy],
-                    [sx, lane_y],
-                    [ex, lane_y],
-                    [ex, ey],
-                ])
+                s_ok = (s_port == PortPosition.NORTH and lane_y <= source.top) or (s_port == PortPosition.SOUTH and lane_y >= source.bottom)
+                e_ok = (e_port == PortPosition.NORTH and lane_y <= target.top) or (e_port == PortPosition.SOUTH and lane_y >= target.bottom)
+                if s_ok and e_ok:
+                    candidates.append([[sx, sy], [sx, lane_y], [ex, lane_y], [ex, ey]])
             else:
-                candidates.append([
-                    [sx, sy],
-                    [sox, soy],
-                    [sox, lane_y],
-                    [eix, lane_y],
-                    [eix, eiy],
-                    [ex, ey],
-                ])
+                candidates.append([[sx, sy], [sox, soy], [sox, lane_y], [eix, lane_y], [eix, eiy], [ex, ey]])
+
+        for lx in lane_x_list:
+            if s_port in horizontal_ports and e_port in horizontal_ports:
+                s_ok = (s_port == PortPosition.WEST and lx <= source.left) or (s_port == PortPosition.EAST and lx >= source.right)
+                e_ok = (e_port == PortPosition.WEST and lx <= target.left) or (e_port == PortPosition.EAST and lx >= target.right)
+                if s_ok and e_ok:
+                    candidates.append([[sx, sy], [lx, sy], [lx, ey], [ex, ey]])
+            elif s_port in vertical_ports and e_port in vertical_ports:
+                candidates.append([[sx, sy], [sx, soy], [lx, soy], [lx, eiy], [ex, eiy], [ex, ey]])
+            else:
+                candidates.append([[sx, sy], [sox, soy], [lx, soy], [lx, eiy], [eix, eiy], [ex, ey]])
 
         return candidates
 
@@ -262,16 +309,21 @@ class ManhattanRouter:
             seg_len = math.hypot(p2[0] - p1[0], p2[1] - p1[1])
             length += seg_len
 
-            # 1. Comprobar colisiones con obstáculos y perforaciones del propio source/target
-            mid_pt = ((p1[0] + p2[0]) * 0.5, (p1[1] + p2[1]) * 0.5)
+            # 1. Comprobar colisiones con obstáculos y perforaciones del interior de source/target
             for obs in self.context.obstacles:
-                if obs.node_id in [source.node_id, target.node_id]:
-                    # Penalizar si el segmento viaja por el interior de source/target (p. ej. salida invertida)
-                    if seg_len > 1.0 and (obs.left + 1.0 < mid_pt[0] < obs.right - 1.0 and obs.top + 1.0 < mid_pt[1] < obs.bottom - 1.0):
-                        collision_penalty += 800.0
+                if obs.node_id in (source.node_id, target.node_id):
+                    inner = NodeBoundary(
+                        obs.x + 1.5,
+                        obs.y + 1.5,
+                        max(1.0, obs.width - 3.0),
+                        max(1.0, obs.height - 3.0),
+                        obs.node_id,
+                    )
+                    if seg_len > 1.0 and self._segment_intersects_box(p1, p2, inner):
+                        collision_penalty += 1200.0
                     continue
                 if self._segment_intersects_box(p1, p2, obs):
-                    collision_penalty += 500.0  # Penalización severa por colisión
+                    collision_penalty += 500.0
 
             # 2. Comprobar cruces y solapamientos colineales con rutas existentes
             for other_path in self.context.existing_paths:
@@ -279,9 +331,9 @@ class ManhattanRouter:
                     op1 = other_path[j]
                     op2 = other_path[j+1]
                     if self._segments_cross(p1, p2, op1, op2):
-                        crossing_penalty += 75.0  # Penalización por cruce visual
+                        crossing_penalty += 75.0
                     elif self._segments_overlap_collinear(p1, p2, op1, op2):
-                        crossing_penalty += 320.0  # Penalización severa por superposición colineal
+                        crossing_penalty += 450.0
 
         bend_cost = bends * 15.0
         dist_cost = length * 0.1
@@ -310,17 +362,14 @@ class ManhattanRouter:
         min_y = min(p1[1], p2[1])
         max_y = max(p1[1], p2[1])
 
-        # Bounding box test
         if max_x < box.left or min_x > box.right or max_y < box.top or min_y > box.bottom:
             return False
 
-        # Si el segmento es horizontal
         if abs(p1[1] - p2[1]) < 0.1:
             y = p1[1]
             if box.top < y < box.bottom and not (max_x <= box.left or min_x >= box.right):
                 return True
 
-        # Si el segmento es vertical
         if abs(p1[0] - p2[0]) < 0.1:
             x = p1[0]
             if box.left < x < box.right and not (max_y <= box.top or min_y >= box.bottom):
@@ -335,10 +384,15 @@ class ManhattanRouter:
 
         return (ccw(a1, b1, b2) != ccw(a2, b1, b2)) and (ccw(a1, a2, b1) != ccw(a1, a2, b2))
 
-    def _calculate_label_position(self, points: List[List[float]]) -> Tuple[float, float]:
-        """Calcula una posición libre de obstáculos y etiquetas previas sobre los segmentos de la ruta."""
+    def _calculate_label_position(self, points: List[List[float]], label: str = "") -> Tuple[Tuple[float, float], Tuple[float, float, float, float]]:
+        """Calcula una posición para la pastilla evitando obstáculos, otras pastillas y flechas cruzadas."""
+        pill_w = min(160.0, max(60.0, len(label) * 8.0 + 20.0))
+        hw = pill_w * 0.5 + 4.0
+        hh = 13.0
+
         if len(points) < 2:
-            return (points[0][0], points[0][1])
+            c = (points[0][0], points[0][1])
+            return c, (c[0], c[1], hw, hh)
 
         segs = []
         for i in range(len(points) - 1):
@@ -347,27 +401,43 @@ class ManhattanRouter:
             segs.append((seg_len, p1, p2))
         segs.sort(key=lambda s: s[0], reverse=True)
 
-        used = getattr(self.context, "used_labels", [])
+        used = self.context.used_labels
 
-        def _is_clear(cx: float, cy: float) -> bool:
-            half_w, half_h = 58.0, 16.0
+        def _score_candidate(cx: float, cy: float, t_val: float, nudge: float) -> float:
+            pen = abs(t_val - 0.5) * 12.0 + abs(nudge) * 0.8
             for obs in self.context.obstacles:
-                if not (cx + half_w < obs.left or cx - half_w > obs.right or cy + half_h < obs.top or cy - half_h > obs.bottom):
-                    return False
-            for ux, uy in used:
-                if abs(cx - ux) < 110.0 and abs(cy - uy) < 28.0:
-                    return False
-            return True
+                if not (cx + hw <= obs.left or cx - hw >= obs.right or cy + hh <= obs.top or cy - hh >= obs.bottom):
+                    pen += 20000.0
+            for ux, uy, uhw, uhh in used:
+                if not (cx + hw <= ux - uhw or cx - hw >= ux + uhw or cy + hh <= uy - uhh or cy - hh >= uy + uhh):
+                    pen += 10000.0
+            pill_box = NodeBoundary(cx - hw, cy - hh, hw * 2.0, hh * 2.0, "_pill")
+            for opath in self.context.existing_paths:
+                for k in range(len(opath) - 1):
+                    if self._segment_intersects_box(opath[k], opath[k + 1], pill_box):
+                        pen += 400.0
+                        break
+            return pen
+
+        best_pt = ((segs[0][1][0] + segs[0][2][0]) * 0.5, (segs[0][1][1] + segs[0][2][1]) * 0.5)
+        best_score = float("inf")
 
         for seg_len, p1, p2 in segs:
-            if seg_len < 30.0:
+            if seg_len < 22.0:
                 continue
-            for t in (0.5, 0.32, 0.68, 0.22, 0.78):
-                cx = p1[0] + (p2[0] - p1[0]) * t
-                cy = p1[1] + (p2[1] - p1[1]) * t
-                if _is_clear(cx, cy):
-                    return (cx, cy)
+            is_horiz = abs(p1[1] - p2[1]) < 0.5
+            for t in (0.5, 0.35, 0.65, 0.22, 0.78, 0.14, 0.86):
+                bx = p1[0] + (p2[0] - p1[0]) * t
+                by = p1[1] + (p2[1] - p1[1]) * t
+                nudges = (0.0, -20.0, 20.0, -36.0, 36.0) if is_horiz else (0.0, 32.0, -32.0)
+                for n_off in nudges:
+                    cx = bx if is_horiz else bx + n_off
+                    cy = by + n_off if is_horiz else by
+                    sc = _score_candidate(cx, cy, t, n_off)
+                    if sc < best_score:
+                        best_score = sc
+                        best_pt = (cx, cy)
+                        if best_score < 20.0:
+                            return best_pt, (best_pt[0], best_pt[1], hw, hh)
 
-        # Fallback en el centro del segmento más largo desplazado verticalmente si no hubo hueco limpio
-        _, p1, p2 = segs[0]
-        return ((p1[0] + p2[0]) * 0.5, (p1[1] + p2[1]) * 0.5)
+        return best_pt, (best_pt[0], best_pt[1], hw, hh)

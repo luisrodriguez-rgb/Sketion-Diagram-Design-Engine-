@@ -9,7 +9,7 @@
 
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![CI Tests](https://img.shields.io/badge/CI%20Tests-66%2F66%20PASS-brightgreen.svg)](tests/test_regression_ci.py)
+[![CI Tests](https://img.shields.io/badge/CI%20Tests-70%2F70%20PASS-brightgreen.svg)](tests/test_regression_ci.py)
 [![Visual Consistency](https://img.shields.io/badge/VCS%20holdout-99.3%2F100-success.svg)](design/consistency.py)
 [![27 Visual Types](https://img.shields.io/badge/Canonical%20Types-27%20Supported-purple.svg)](docs/gallery/README.md)
 [![20 Composition Patterns](https://img.shields.io/badge/Composition%20Patterns-20%20Structural-blue.svg)](composition/composition_patterns.py)
@@ -139,6 +139,15 @@ Todos los diagramas abajo fueron generados directamente por el motor (`VCS >= 99
 </p>
 
 [Ver SVG](docs/gallery/showcase_v11/13_bento_kpi_dashboard.svg) · [Abrir Excalidraw](docs/gallery/showcase_v11/13_bento_kpi_dashboard.excalidraw)
+
+---
+
+### 14. Adaptador Real Terraform HCL (`.tf`) -> Arquitectura Cloud AWS (`v12.4` + `BLUEPRINT`)
+<p align="center">
+  <img src="docs/gallery/showcase_v11/14_adapter_terraform_aws_cloud.svg" alt="Terraform HCL to AWS Cloud Architecture Blueprint Diagram" width="100%"/>
+</p>
+
+[Ver SVG](docs/gallery/showcase_v11/14_adapter_terraform_aws_cloud.svg) · [Abrir Excalidraw](docs/gallery/showcase_v11/14_adapter_terraform_aws_cloud.excalidraw)
 
 ---
 
@@ -378,8 +387,10 @@ repo_map = sketion.from_source(".", source_type="repo", output="repo_ast.svg")
 # E. Arquetipos v12.2 (C4 Model, Customer Journey, Bento KPI, Comparison Table) + Exportación Multicanal
 c4_res = sketion.render(payload={"system_name": "PayFlow Core"}, archetype="c4_model", style=VisualStyleType.BLUEPRINT)
 c4_res.export("payflow_c4.pdf")    # PDF 1.4 vectorial (100% stdlib)
+c4_res.export("payflow_c4.pptx")   # PowerPoint 16:9 nativo editable (100% stdlib OpenXML)
 c4_res.export("payflow_c4.png")    # PNG de alta resolución
 c4_res.export("payflow_c4.mmd")    # Mermaid flowchart LR
+tf_res = sketion.from_source("main.tf", style=VisualStyleType.BLUEPRINT, output="aws_infra.svg")
 dual = sketion.export_dual_theme(
     lambda st: sketion.render(payload={"system_name": "PayFlow Core"}, archetype="c4_model", style=st),
     output_stem="docs/payflow_c4",
@@ -439,6 +450,24 @@ python3 sketion_cli.py mcp
 
 Herramientas expuestas: `sketion_compose`, `sketion_render`, `sketion_import`, `sketion_search_icons`, `sketion_storyboard` y `sketion_validate`.
 
+### 4. GitHub Action Reutilizable y Deploy Docker de Sketion Studio
+
+```yaml
+# .github/workflows/diagrams.yml — Auto-actualiza diagramas en cada PR
+- name: Generate Architecture Diagram with Sketion
+  uses: luisrodriguez-rgb/Sketion-Diagram-Design-Engine-@main
+  with:
+    source: docker-compose.yml # o main.tf, schema.prisma, . (Python/TS/JS AST)
+    style: blueprint
+    dual_theme: "true"
+    output: docs/architecture.svg
+```
+
+```bash
+# Levantar Sketion Studio (Live Playground + Galería + Evaluador A/B) en Docker:
+docker build -t sketion-studio . && docker run -p 8765:8765 sketion-studio
+```
+
 ---
 
 ## Certificación Cuantitativa y Benchmarks Auditados
@@ -450,7 +479,7 @@ Herramientas expuestas: `sketion_compose`, `sketion_render`, `sketion_import`, `
 | **Retención semántica (holdout)** | 805 / 805 entidades presentes en el lienzo | `tests/holdout/holdout_runner.py` |
 | **Velocidad de renderizado** | 1.32 s para 160 diagramas (0.008 s / diagrama) | `tests/holdout/holdout_runner.py` |
 | **Adversarial Holdout (negativo + positivo)** | 10 / 10 gates aprobados (27/27 tipos, MONO chroma=0, router 0 perforaciones/colapsos, >=95% retención) | `tests/holdout/adversarial_holdout.py` |
-| **Suite de regresión CI** | 66 / 66 checks aprobados offline (27/27 tipos, MONO chroma=0, SVGL/Iconify, 7 formas v12.0, 8 adaptadores v12.1, 4 arquetipos + Storyboard + PDF/PNG/Mermaid/Dual v12.2, Sketion Studio Live + A/B + MCP + `pyproject.toml` v12.3) | `tests/test_regression_ci.py` |
+| **Suite de regresión CI** | 70 / 70 checks aprobados offline (27/27 tipos, MONO chroma=0, SVGL/Iconify, 7 formas v12.0, 9 adaptadores incl. Terraform + Python/TS/JS AST, 4 arquetipos v12.2, PDF/PPTX/PNG/Mermaid/Dual, Sketion Studio Live + MCP + CI/Docker/Action v12.4) | `tests/test_regression_ci.py` |
 | **27 tipos visuales** | 27 / 27 renderers consumen dinámicamente el payload del usuario (entidades, pasos, ejes, sets o prompt) | `visual_intelligence/visual_types_27.py` |
 
 > [!NOTE]

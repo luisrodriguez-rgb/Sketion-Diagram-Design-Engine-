@@ -30,6 +30,7 @@ Ejemplos end-to-end generados con la arquitectura **Sketion v11.0 GA** (estétic
 | **11** | **C4 Container Architecture** | `archetype="c4_model"` + `ManhattanRouter` + `BLUEPRINT` (`v12.2`) | [SVG](showcase_v11/11_c4_container_blueprint.svg) · [Excalidraw](showcase_v11/11_c4_container_blueprint.excalidraw) |
 | **12** | **Customer Journey Map** | `archetype="customer_journey"` + Curva Emocional (`v12.2`) | [SVG](showcase_v11/12_customer_journey_map.svg) · [Excalidraw](showcase_v11/12_customer_journey_map.excalidraw) |
 | **13** | **Executive Bento KPI Dashboard** | `archetype="bento_kpi"` + Sparklines + Segment Mix (`v12.2`) | [SVG](showcase_v11/13_bento_kpi_dashboard.svg) · [Excalidraw](showcase_v11/13_bento_kpi_dashboard.excalidraw) |
+| **14** | **Terraform HCL -> AWS Cloud** | `sketion.from_source(terraform)` + `BLUEPRINT` (`v12.4`) | [SVG](showcase_v11/14_adapter_terraform_aws_cloud.svg) · [Excalidraw](showcase_v11/14_adapter_terraform_aws_cloud.excalidraw) |
 
 <p align="center">
   <img src="showcase_v11/01_blueprint_fintech_zero_trust.svg" alt="01 Fintech Zero-Trust BLUEPRINT" width="49%"/>
@@ -56,7 +57,8 @@ Ejemplos end-to-end generados con la arquitectura **Sketion v11.0 GA** (estétic
   <img src="showcase_v11/12_customer_journey_map.svg" alt="12 Customer Journey Map with Emotion Curve" width="49%"/>
 </p>
 <p align="center">
-  <img src="showcase_v11/13_bento_kpi_dashboard.svg" alt="13 Executive Bento KPI Dashboard" width="100%"/>
+  <img src="showcase_v11/13_bento_kpi_dashboard.svg" alt="13 Executive Bento KPI Dashboard" width="49%"/>
+  <img src="showcase_v11/14_adapter_terraform_aws_cloud.svg" alt="14 Terraform HCL AWS Cloud Architecture BLUEPRINT" width="49%"/>
 </p>
 
 ---

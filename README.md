@@ -79,7 +79,16 @@ Todos los diagramas abajo fueron generados directamente por el motor (`VCS >= 99
 
 ---
 
-**[Explorar el catálogo completo de los 27 tipos visuales + Muestrario v11.0](docs/gallery/README.md)**
+### 7. Logos Vectoriales Reales: SVGL + Iconify + Iconoir (`TECH` v12.0)
+<p align="center">
+  <img src="docs/gallery/showcase_v11/07_real_logos_svgl_iconoir.svg" alt="Real Vector Brand Logos SVGL and Iconoir Diagram" width="100%"/>
+</p>
+
+[Ver SVG](docs/gallery/showcase_v11/07_real_logos_svgl_iconoir.svg) · [Abrir Excalidraw](docs/gallery/showcase_v11/07_real_logos_svgl_iconoir.excalidraw)
+
+---
+
+**[Explorar el catálogo completo de los 27 tipos visuales + Muestrario v11/v12](docs/gallery/README.md)**
 
 </div>
 

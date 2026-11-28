@@ -1,90 +1,74 @@
-# Sketion Diagram Design Engine — Hoja de Ruta Estratégica y Estado de Producto (v11.0)
+# Sketion Diagram Design Engine — Hoja de Ruta Estratégica (v11.1 -> v12.3)
 
-**Sketion v11.0 — Autonomous Diagram Design Engine for Software Architecture and Complex Systems.**
+**Sketion — Autonomous Diagram Design Engine for Software Architecture, Business Systems, and Complex Flows.**
 
-Este documento resume el estado técnico medido del motor y la hoja de ruta pendiente. Las versiones por módulo indican en qué iteración se introdujo cada capa; las métricas se actualizaron tras la re-auditoría crítica de noviembre 2026.
+Este documento refleja el estado real auditado contra el código fuente del repositorio (noviembre 2026) y la hoja de ruta activa para ampliar el catálogo visual, integrar librerías vectoriales externas y multiplicar la adopción práctica del motor.
 
 ---
 
-## 1. Estado Actual Auditado del Sistema (Baseline)
+## 1. Estado Real Auditado del Sistema
 
-| Capa / Módulo | Versión | Estado Técnico | Evidencia / Benchmark Cuantitativo |
+| Capa / Módulo | Versión | Estado Verificado | Evidencia Real en el Repositorio |
 | :--- | :---: | :---: | :--- |
-| **Composition Intelligence** | v8.0 | **FROZEN** | Congelada con 100% de retención semántica y 0 colisiones. |
-| **Information Architecture (IA)** | v8.0 | **FROZEN** | 54 entidades en 4 audiencias certificadas. |
-| **Rendering Intelligence** | v8.0 | **FROZEN** | 50 renders continuos con estabilidad del 100% y varianza 0.00. |
-| **Visual Primitives Engine** | v8.1 | **FROZEN** | Cilindros elípticos, Tuberías Kafka, Barreras WAF, Pastillas. |
-| **Brand & Icon Registry** | v8.2 | **CERTIFIED** | 155+ íconos vectoriales puros, 46+ marcas y 0 emojis. |
-| **Visual Composition Core** | v8.3 | **CERTIFIED** | Orquestación autónoma y zonas verticales estrictas anti-colisión. |
-| **Visual Matrix (4 Arquetipos)** | v8.4 | **CERTIFIED** | `LAYERED`, `PIPELINE`, `RADIAL_HUB` (The Brain), `SPLIT_DUEL` (Score: 98/100). |
-| **Design System Tokens** | v8.5 | **CERTIFIED** | Tokens formales y selector contextual (`design/visual_tokens.py`). |
-| **Visual Consistency Engine** | v8.6 | **CERTIFIED** | VCS medio 99.32 en holdout; rechaza escenas vacías, monocultivos desconectados y contraste < 2.5:1 (`design/consistency.py`). |
-| **Adaptive Aspect Ratio** | v9.0 | **CERTIFIED** | Ratios `16:9`, `4:3`, `1:1`, `3:4` con invariancia semántica garantizada. |
-| **Export Intelligence** | v9.1 | **CERTIFIED** | Exportación de alta fidelidad a `.svg` y `.excalidraw` (`export/`). |
-| **Visual Language Engine** | v9.2 | **CERTIFIED** | 4 Dialectos (Technical, Executive, Operations, Security) (`visual_language.py`). |
-| **Explainability Engine** | v9.3 | **CERTIFIED** | Trazas explicativas de diseño (`result.explain()`, `explainability.py`). |
-| **Grand Blind Holdout (160 Prompts)** | v9.5 | **CERTIFIED** | 160/160 pasan VCS >= 85, VCS medio 99.32, 805/805 entidades retenidas (`tests/holdout/`). |
-| **Benchmark automático vs baseline plano** | v9.6 | **MEDIDO** | 50/50 casos ganados con evaluadores automáticos. No es una evaluación humana. |
-| **E2E Regression & CI Suite** | v11.0 | **CERTIFIED** | 43 / 43 checks aprobados (0.34 s), incluye gates negativos, MONO chroma=0 y 0 perforaciones Swimlane (`tests/test_regression_ci.py`). |
-| **Adversarial Holdout (Neg + Pos)** | v11.0 | **MEASURED** | 10 / 10 gates aprobados (`tests/holdout/adversarial_holdout.py`). |
-| **27 Canonical Visual Types** | v11.0 | **CERTIFIED** | 27 / 27 renderers consumen dinámicamente el payload del usuario (`visual_types_27.py`). |
-| **Production SDK & CLI** | v10.0 | **PRODUCTION READY** | SDK Python (`import sketion`), CLI 2.0 y certificación formal ([`docs/SKETION_10_GA_CERTIFICATION.md`](docs/SKETION_10_GA_CERTIFICATION.md)). |
+| **Visual Consistency & Validator** | v11.0 | **CERTIFIED** | Rechaza escenas vacías, contrastes WCAG bajos y monocultivos ([`design/consistency.py`](design/consistency.py), [`validation/validator.py`](validation/validator.py)). |
+| **27 Canonical Visual Types** | v11.0 | **CERTIFIED** | 27 / 27 renderers conectados dinámicamente al payload del usuario ([`visual_intelligence/visual_types_27.py`](visual_intelligence/visual_types_27.py)). |
+| **Polymorphic Layout Solver & Manhattan** | v11.1 | **CERTIFIED** | `LayoutSolver` (`SWIMLANE` ajustado al contenido sin cola vacía, `HIERARCHICAL`, `NETWORK`, `RADIAL`) + `ManhattanRouter` con 0 perforaciones ([`layout/layout_solver.py`](layout/layout_solver.py)). |
+| **Themes & Zero-Chroma MONO** | v11.0 | **CERTIFIED** | 7 estilos (`NEUTRAL`, `INSTITUTIONAL`, `TECH`, `ENGINEERING`, `EDUCATION`, `MONO`, `BLUEPRINT`) con `chroma == 0` en `MONO` ([`design/theme_engine.py`](design/theme_engine.py)). |
+| **Brand & Vector Asset Catalog** | v12.0 | **IN PROGRESS** | 80+ marcas en [`brand_registry.py`](visual_intelligence/brand_registry.py), 155+ íconos locales y `RemoteAssetResolver` conectado a **SVGL** (`api.svgl.app`) + **Iconify/Iconoir** (`api.iconify.design`) con pack curado offline en [`assets/brands/`](assets/brands) y [`assets/icons/`](assets/icons) ([`render/remote_assets.py`](render/remote_assets.py)). |
+| **Exporters (SVG + Excalidraw + Miro)** | v12.0 | **CERTIFIED** | SVG puro con aislamiento de IDs `<defs>` y `.excalidraw` con imágenes SVG embebidas en base64 ([`export/svg_exporter.py`](export/svg_exporter.py)). |
+| **E2E Regression CI & Adversarial Gates** | v12.0 | **CERTIFIED** | Suite CI offline ([`tests/test_regression_ci.py`](tests/test_regression_ci.py)) + 10 gates adversariales ([`tests/holdout/adversarial_holdout.py`](tests/holdout/adversarial_holdout.py)) + Holdout de 160 prompts ([`tests/holdout/holdout_runner.py`](tests/holdout/holdout_runner.py)). |
+| **Production SDK & Unified CLI** | v12.0 | **PRODUCTION READY** | SDK Python (`render`, `compose`, `RemoteAssetResolver`) y CLI con `--mode`, `--style`, `--remote-assets` y `--adversarial` ([`sketion_cli.py`](sketion_cli.py)). |
+| **Human Blind Eval & Failure Taxonomy UI** | v10.1-v10.3 | **PENDING** | Enum `F01..F12` y `DesignAdvantageScore` definidos en [`validation/failure_taxonomy.py`](validation/failure_taxonomy.py); falta herramienta A/B humana y dashboard interactivo (ver `v12.3`). |
 
 ---
 
-## 2. Postura Estratégica: Congelamiento de Features y Foco en Evaluación Externa
+## 2. Política de Evolución Controlada (Fin del Congelamiento v10.0)
 
-> [!IMPORTANT]
-> **CONGELAMIENTO DE CAPAS DE INTELIGENCIA (NO FEATURE INFLATION):**  
-> Se suspende la adición indiscriminada de nuevas formas, íconos o módulos internos de inteligencia. El foco exclusivo del proyecto se traslada a **validar si el sistema produce consistentemente mejores representaciones visuales que alternativas del mercado** mediante evaluación humana ciega y análisis riguroso de fallos.
+> [!NOTE]
+> **EVOLUCIÓN GUIADA POR PRUEBAS ADVERSARIALES (SIN REGRESIONES):**  
+> El congelamiento preventivo de v10.0 queda reemplazado tras blindar el motor con CI offline y gates adversariales. Toda nueva forma, logo remoto, adaptador de entrada o arquetipo debe aprobar la suite CI, el benchmark adversarial y la inspección visual PNG antes de llegar a `main`.
 
 ---
 
-## 3. Hoja de Ruta de Validación y Producto (v10.1 -> v10.5)
+## 3. Hoja de Ruta de Producto (`v11.1 -> v12.3`)
 
 ```text
-v10.0 GA (Production SDK & CLI) ---> CORE & DESIGN SYSTEM FROZEN
+v11.1 (Done): Tight Swimlane (sin espacio muerto F09) + CLI v12 + Roadmap real
    |
-v10.1: Human Blind Evaluation (200-500 casos con protocolo A/B aleatorizado)
+v12.0 (En curso): Logos reales SVGL + Iconify/Iconoir + Imágenes del usuario + Formas polimórficas nuevas
    |
-v10.2: Failure Taxonomy (F01-F12) & Design Advantage Score (DAS)
+v12.1: Adaptadores de entrada real (SQL/Prisma -> ER, Docker/K8s YAML -> Infra, Markdown/CSV -> Diagramas)
    |
-v10.3: Benchmark Analytics Dashboard & Trace Visualizer
+v12.2: Nuevos arquetipos (C4 Model, Customer Journey, Bento KPI) + Storyboards multi-tablero + PNG/PDF/Dual Theme
    |
-v10.4: Extended Multi-Platform Regression Suite
-   |
-v10.5: Independent Third-Party Evaluation & Comparative Publication
-   |
-v11.0: Re-auditoría crítica y corrección de motor (ACTUAL); v10.1-v10.5 siguen pendientes
+v12.3: Visor HTML interactivo + Evaluador humano A/B (F01-F12 / DAS) + Servidor MCP & limpieza legacy
 ```
 
----
+### `v11.1` — Coherencia Técnica y Ajuste de Lienzo (Completado)
+- Compactación automática de ancho en `_solve_swimlane()` para eliminar colas vacías a la derecha (`F09_EXCESSIVE_WHITESPACE`).
+- Actualización de [`sketion_cli.py`](sketion_cli.py) para soportar `compose`, selección de tema `--style`, `--remote-assets` y `--adversarial`.
+- Eliminación de rutas absolutas locales en [`tests/holdout/holdout_runner.py`](tests/holdout/holdout_runner.py).
 
-### v10.1 — Human Blind Evaluation (200–500 Casos A/B)
-Evaluación a ciegas a gran escala con evaluadores independientes, dominios variados y orden A/B aleatorizado:
-1. *Which diagram better communicates the system?*
-2. *Which diagram has better visual hierarchy?*
-3. *Which diagram is easier to understand and scan?*
-4. *Which diagram better represents relationships and data flows?*
-5. *Which diagram looks more professionally designed?*
-6. *Which diagram would you use in an executive presentation or technical doc?*
-7. **Overall Preference:** Cálculo de una tasa de preferencia humana real (pendiente, aún no medida) y del Design Advantage Score (DAS).
+### `v12.0` — Catálogo Visual Vivo: APIs Vectoriales, Logos Reales y Formas Polimórficas
+- **Fase A (Integrada):** [`RemoteAssetResolver`](render/remote_assets.py) conectado a **SVGL** (`https://api.svgl.app`, variantes light/dark) e **Iconify** (`https://api.iconify.design` para **Iconoir**, **Lucide**, **Simple Icons** y **Logos**), caché en disco, sanitización anti-XSS, recolorizado automático a `chroma == 0` en modo `MONO`, pack curado offline en `assets/brands/` y `assets/icons/`, más aislamiento de `<defs>` en [`export/svg_exporter.py`](export/svg_exporter.py).
+- **Fase B (Siguiente):**
+  - Exponer soporte directo de `logo_path` / `image` del usuario en payloads y `--assets` en el CLI para branding empresarial personalizado.
+  - Ampliar el vocabulario polimórfico conectado a `compose()` y `LayoutSolver`: **hexágono** (microservicios/APIs), **nube** (servicios externos/SaaS), **documento** (contratos/políticas), **carpeta/paquete** (repositorios), **mockup móvil/navegador** (UX/producto), **tarjeta KPI con sparkline/delta** y **callouts numerados**.
+  - Conectar primitivas existentes subutilizadas (`add_uml_class`, `add_kanban_board`, `add_code_block`, `add_chevron_ribbon`, `add_k8s_node`) al selector semántico y publicar paquetes `.excalidrawlib` en `assets/libraries/`.
 
----
+### `v12.1` — Adaptadores de Entrada Real ("Trae tus Datos")
+Generar diagramas directamente desde artefactos existentes sin redactar prompts manuales:
+- **SQL DDL / Prisma Schema -> `ER_DATA_MODEL`** automático detectando `PK`, `FK` y cardinalidades.
+- **`docker-compose.yml` / Kubernetes YAML / OpenAPI -> `architecture` / `sequence` / `security`**.
+- **Markdown / CSV / JSON tabular -> `Tree`, `Gantt`, `Quadrant`, `Radar`, `Org Chart`, `Value Chain`**.
+- **Escáner de repositorio -> Mapa de módulos y dependencias**.
 
-### v10.2 — Failure Taxonomy (`F01` -> `F12`)
-Mapeo sistemático de causa raíz en [`validation/failure_taxonomy.py`](file:///Users/leonfeliperodriguez/Desktop/Trabajos/Sketion%20SKILL/validation/failure_taxonomy.py):
-* `F01` Wrong Archetype · `F02` Incorrect Hierarchy · `F03` Excessive Density
-* `F04` Weak Connector Routing · `F05` Wrong Primitive · `F06` Poor Brand Representation
-* `F07` Text Overflow · `F08` Poor Audience Adaptation · `F09` Excessive Whitespace
-* `F10` Insufficient Context · `F11` Incorrect Grouping · `F12` Aesthetic Preference
+### `v12.2` — Organización Avanzada y Exportación Listas para Compartir
+- **Nuevos arquetipos:** C4 Model (Contexto/Contenedor/Componente), Customer Journey Map (con curva emocional), Bento KPI Dashboard y Tabla Comparativa.
+- **Paginación multi-tablero (Storyboard):** partición automática cuando un sistema supera ~16–20 nodos en vistas enlazadas (Resumen Ejecutivo -> Flujo Detallado -> Datos).
+- **Exportación multicanal:** PNG de alta resolución sin dependencias pesadas externas, PDF vectorial, tema dual claro/oscuro (`<picture>`) para GitHub READMEs y salida Mermaid.
 
----
-
-### v10.3 — Benchmark Dashboard & Trace Visualizer
-Plataforma analítica para inspeccionar diagramas, trazas de explicabilidad, correlaciones de VCS y distribución de modos de fallo.
-
----
-
-### v10.5 — Evaluación Externa e Independiente
-Certificación ciega ejecutada por terceros y publicación de resultados comparativos auditables.
+### `v12.3` — Validación Humana A/B, Servidor MCP y Limpieza Legacy
+- **Visor local + Protocolo A/B (`v10.1`–`v10.3`):** aplicación web estática para inspeccionar diagramas, alternar estilos (`BLUEPRINT`/`MONO`/`TECH`/`EDITORIAL`), revisar `explain()` y registrar preferencias humanas junto con la taxonomía `F01..F12` en [`validation/failure_taxonomy.py`](validation/failure_taxonomy.py).
+- **Servidor MCP nativo de Sketion:** exponer `compose`, `render` y búsqueda de íconos Iconify/SVGL como herramientas directas para agentes e IDEs.
+- **Consolidación del repositorio:** archivar carpetas legacy redundantes (`engines/`, `rendering/`, `templates/`) detrás de un `pyproject.toml` instalable.

@@ -23,6 +23,7 @@ Ejemplos end-to-end generados con la arquitectura **Sketion v11.0 GA** (estétic
 | **04** | **Ecosistema Salud (14 Entidades)** | `render({"prompt": ...})` retención 100% | [SVG](showcase_v11/04_dense_clinical_14_entities.svg) · [Excalidraw](showcase_v11/04_dense_clinical_14_entities.excalidraw) |
 | **05** | **Cadena de Valor Café Especial** | `VALUE_CHAIN` (no-software) + `audience="operations"` | [SVG](showcase_v11/05_coffee_value_chain_non_tech.svg) · [Excalidraw](showcase_v11/05_coffee_value_chain_non_tech.excalidraw) |
 | **06** | **Modelo Relacional Clínico (ER)** | `ER_DATA_MODEL` + U-drop `track_y` | [SVG](showcase_v11/06_er_clinical_relationships.svg) · [Excalidraw](showcase_v11/06_er_clinical_relationships.excalidraw) |
+| **07** | **Logos Vectoriales Reales (SVGL + Iconoir)** | `RemoteAssetResolver` + `TECH` (`v12.0`) | [SVG](showcase_v11/07_real_logos_svgl_iconoir.svg) · [Excalidraw](showcase_v11/07_real_logos_svgl_iconoir.excalidraw) |
 
 <p align="center">
   <img src="showcase_v11/01_blueprint_fintech_zero_trust.svg" alt="01 Fintech Zero-Trust BLUEPRINT" width="49%"/>
@@ -35,6 +36,9 @@ Ejemplos end-to-end generados con la arquitectura **Sketion v11.0 GA** (estétic
 <p align="center">
   <img src="showcase_v11/05_coffee_value_chain_non_tech.svg" alt="05 Specialty Coffee Value Chain" width="49%"/>
   <img src="showcase_v11/06_er_clinical_relationships.svg" alt="06 Clinical ER Data Model" width="49%"/>
+</p>
+<p align="center">
+  <img src="showcase_v11/07_real_logos_svgl_iconoir.svg" alt="07 Real Brand Logos SVGL and Iconoir" width="85%"/>
 </p>
 
 ---

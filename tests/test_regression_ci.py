@@ -27,6 +27,8 @@ from visual_intelligence.brand_registry import BrandRegistry
 from visual_intelligence.semantic_shapes import SemanticShapeClassifier, SemanticShapeType
 from visual_intelligence.visual_language import VisualLanguageEngine, VisualLanguageDialect
 from design import ComponentRegistry, ImportanceLevel, AudienceProfile
+from design.theme_engine import VisualStyleType
+from visual_intelligence.visual_types_27 import VisualType27
 from export import export_scene
 
 OUT_DIR = os.path.join(workspace_dir, "tests", "artifacts", "pruebas_v7", "ci_artifacts")
@@ -193,7 +195,7 @@ def run_full_ci_suite():
     solver_sw.add_node("s3", "Activacion Core", group="Comercial", layer_index=2, is_hero=True)
     solver_sw.connect("s1", "s2")
     solver_sw.connect("s2", "s3")
-    solver_sw.render_to_scene(sc_sw, frame_id=fid_sw)
+    paths_sw = solver_sw.render_to_scene(sc_sw, frame_id=fid_sw)
     assert_test("LayoutSolver SWIMLANE creates 2 real lane tracks", len(solver_sw._computed_lanes) == 2 and any(e.get("type") == "diamond" for e in sc_sw.elements))
 
     solver_net = LayoutSolver(algorithm=LayoutAlgorithm.NETWORK)
@@ -249,6 +251,68 @@ def run_full_ci_suite():
         cm_bad.systems.append(SystemNodeSpec(id=f"b_{bi}", label=f"Box {bi}"))
     bad_div = DiversityJudge.evaluate(CompositionPattern.LAYERED_ARCHITECTURE, cm_bad, bad_scene, card_count=6, total_shapes=6, connector_count=0, distinct_primitives=1)
     assert_test("Evaluators reject broken nightmare scene (VCS/Val/PAS/Div)", (not bad_vcs.passed) and (not bad_val.is_valid) and (not bad_pas.is_authentic) and (not bad_div.is_valid), f"(VCS={bad_vcs.vcs_score:.1f}, Val={bad_val.sketion_overall_score}, PAS={bad_pas.authenticity_score:.1f}, DivSim={bad_div.template_similarity_score})")
+
+    # TEST 16: Full 27/27 VisualTypes27 Payload Wiring
+    print("\n • [16/18] Verificando Cobertura Data-Driven 27/27 en VisualTypes27...")
+    v27_payload = {
+        "prompt": "Admisión Clínica, Motor FHIR, Base PostgreSQL, Portal Paciente",
+        "entities": [
+            {"label": "Admisión Clínica", "role": "actor", "description": "Ingreso"},
+            {"label": "Motor FHIR", "role": "service", "is_hero": True, "description": "Orquestador"},
+            {"label": "Base PostgreSQL", "role": "database", "description": "Ledger"},
+            {"label": "Portal Paciente", "role": "actor", "description": "Canal Web"},
+        ],
+        "steps": ["Admisión Clínica", "Motor FHIR", "Base PostgreSQL", "Portal Paciente"],
+        "events": ["Admisión Clínica", "Motor FHIR", "Base PostgreSQL", "Portal Paciente"],
+        "axes": ["Admisión Clínica", "Motor FHIR", "Base PostgreSQL", "Portal Paciente"],
+        "sets": ["Admisión Clínica", "Motor FHIR", "Base PostgreSQL"],
+        "core": "Portal Paciente",
+    }
+    v27_driven = 0
+    for vt in VisualType27:
+        r_v27 = sketion.render({"diagram_type": vt, "title": f"Hospital {vt.value}", **v27_payload})
+        t_blob = " ".join(str(e.get("text", "")) for e in r_v27.scene.to_dict().get("elements", []) if e.get("type") == "text").lower()
+        hits = sum(1 for tok in ("admisión", "fhir", "postgresql", "paciente") if tok in t_blob)
+        if hits >= 2:
+            v27_driven += 1
+    assert_test("VisualTypes27Engine 27/27 consume user payload dynamically", v27_driven == 27, f"({v27_driven}/27)")
+
+    # TEST 17: Strict Zero-Chroma MONO Theme (JSON + SVG)
+    print("\n • [17/18] Verificando MONO Strict Achromatic (Chroma == 0)...")
+    res_mono_ci = sketion.compose("Portal Cliente, WAF Edge, Gateway API, Core Pagos, Kafka Bus, Aurora DB", style=VisualStyleType.MONO)
+    mono_svg_path = os.path.join(ci_tmp_dir, "ci_mono.svg")
+    res_mono_ci.scene.export_svg(mono_svg_path)
+    mono_svg_txt = open(mono_svg_path, "r", encoding="utf-8").read()
+    import re as _re_ci
+    def _is_chroma_zero(hex_str: str) -> bool:
+        s = hex_str.strip().lstrip("#")
+        if len(s) != 6:
+            return True
+        r, g, b = int(s[0:2], 16), int(s[2:4], 16), int(s[4:6], 16)
+        return r == g == b
+    mono_hexes = set(_re_ci.findall(r"#[0-9A-Fa-f]{6}", mono_svg_txt))
+    non_gray_svg = [hx for hx in mono_hexes if not _is_chroma_zero(hx)]
+    assert_test("MONO SVG has 0 chromatic/slate colors (chroma == 0)", len(non_gray_svg) == 0, f"(non_gray={non_gray_svg})")
+
+    # TEST 18: Prompt Extraction Precision ("vs" & ":" preamble) + Zero Swimlane Perforations
+    print("\n • [18/18] Verificando Extracción ('vs'/':') y 0 Perforaciones Swimlane...")
+    from semantic.retrieval import extract_prompt_entities
+    erp_ents = extract_prompt_entities("Antes vs después migración ERP legacy a nube: servidor monolítico on-premise, procesos manuales batch, base Oracle rígida vs microservicios cloud-native, automatización tiempo real, analítica escalable", max_entities=12)
+    erp_blob = " ".join(e["label"].lower() for e in erp_ents)
+    assert_test("extract_prompt_entities splits 'vs' & strips preamble before ':'", ("monolítico" in erp_blob and "oracle" in erp_blob and "microservicios" in erp_blob), f"(labels={[e['label'] for e in erp_ents]})")
+    from layout.manhattan_router import RoutedPath
+    sw_obs = [n.boundary for n in solver_sw.nodes.values()]
+    sw_perfs = 0
+    for rp in paths_sw:
+        for i in range(len(rp.points) - 1):
+            p1, p2 = rp.points[i], rp.points[i + 1]
+            for ob in sw_obs:
+                il, ir, it, ib = ob.left + 1.5, ob.right - 1.5, ob.top + 1.5, ob.bottom - 1.5
+                if abs(p1[1] - p2[1]) < 0.5 and it < p1[1] < ib and max(p1[0], p2[0]) > il and min(p1[0], p2[0]) < ir:
+                    sw_perfs += 1
+                elif abs(p1[0] - p2[0]) < 0.5 and il < p1[0] < ir and max(p1[1], p2[1]) > it and min(p1[1], p2[1]) < ib:
+                    sw_perfs += 1
+    assert_test("LayoutSolver SWIMLANE routes with 0 node interior perforations", sw_perfs == 0, f"(perfs={sw_perfs})")
 
     elapsed = time.time() - start_time
     print("\n" + "=" * 115)

@@ -25,8 +25,9 @@ Este documento resume el estado técnico medido del motor y la hoja de ruta pend
 | **Explainability Engine** | v9.3 | **CERTIFIED** | Trazas explicativas de diseño (`result.explain()`, `explainability.py`). |
 | **Grand Blind Holdout (160 Prompts)** | v9.5 | **CERTIFIED** | 160/160 pasan VCS >= 85, VCS medio 99.32, 805/805 entidades retenidas (`tests/holdout/`). |
 | **Benchmark automático vs baseline plano** | v9.6 | **MEDIDO** | 50/50 casos ganados con evaluadores automáticos. No es una evaluación humana. |
-| **E2E Regression & CI Suite** | v9.8 | **CERTIFIED** | 39 / 39 checks aprobados, incluido gate negativo de evaluadores (`tests/test_regression_ci.py`). |
-| **27 Canonical Visual Types** | v10.0 | **CERTIFIED** | 27 tipos registrados; 5 consumen payload real, 22 siguen siendo plantillas ilustrativas (`visual_types_27.py`). |
+| **E2E Regression & CI Suite** | v11.0 | **CERTIFIED** | 43 / 43 checks aprobados (0.34 s), incluye gates negativos, MONO chroma=0 y 0 perforaciones Swimlane (`tests/test_regression_ci.py`). |
+| **Adversarial Holdout (Neg + Pos)** | v11.0 | **MEASURED** | 10 / 10 gates aprobados (`tests/holdout/adversarial_holdout.py`). |
+| **27 Canonical Visual Types** | v11.0 | **CERTIFIED** | 27 / 27 renderers consumen dinámicamente el payload del usuario (`visual_types_27.py`). |
 | **Production SDK & CLI** | v10.0 | **PRODUCTION READY** | SDK Python (`import sketion`), CLI 2.0 y certificación formal ([`docs/SKETION_10_GA_CERTIFICATION.md`](docs/SKETION_10_GA_CERTIFICATION.md)). |
 
 ---

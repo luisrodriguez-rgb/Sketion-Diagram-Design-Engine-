@@ -9,7 +9,7 @@
 
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![CI Tests](https://img.shields.io/badge/CI%20Tests-39%2F39%20PASS-brightgreen.svg)](tests/test_regression_ci.py)
+[![CI Tests](https://img.shields.io/badge/CI%20Tests-43%2F43%20PASS-brightgreen.svg)](tests/test_regression_ci.py)
 [![Visual Consistency](https://img.shields.io/badge/VCS%20holdout-99.3%2F100-success.svg)](design/consistency.py)
 [![27 Visual Types](https://img.shields.io/badge/Canonical%20Types-27%20Supported-purple.svg)](docs/gallery/README.md)
 [![20 Composition Patterns](https://img.shields.io/badge/Composition%20Patterns-20%20Structural-blue.svg)](composition/composition_patterns.py)
@@ -320,8 +320,9 @@ python3 sketion_cli.py validate payments.excalidraw
 | **Comparativa vs baseline de cajas planas (no humana)** | 50 / 50 casos ganados con evaluadores automáticos · diversidad estructural 34.4 vs 12.0 | `tests/holdout/comparative_benchmark.py` |
 | **Retención semántica (holdout)** | 805 / 805 entidades presentes en el lienzo | `tests/holdout/holdout_runner.py` |
 | **Velocidad de renderizado** | 1.32 s para 160 diagramas (0.008 s / diagrama) | `tests/holdout/holdout_runner.py` |
-| **Suite de regresión CI** | 39 / 39 checks aprobados, incluye gate negativo de evaluadores | `tests/test_regression_ci.py` |
-| **27 tipos visuales** | 27 registrados; los renderers de `flowchart`, `sequence`, `state_machine`, `er_data_model` y `timeline` consumen el payload; el resto son plantillas ilustrativas | `visual_intelligence/visual_types_27.py` |
+| **Adversarial Holdout (negativo + positivo)** | 10 / 10 gates aprobados (27/27 tipos, MONO chroma=0, router 0 perforaciones/colapsos, >=95% retención) | `tests/holdout/adversarial_holdout.py` |
+| **Suite de regresión CI** | 43 / 43 checks aprobados (0.34 s), incluye gate negativo de evaluadores, 27/27 y MONO chroma=0 | `tests/test_regression_ci.py` |
+| **27 tipos visuales** | 27 / 27 renderers consumen dinámicamente el payload del usuario (entidades, pasos, ejes, sets o prompt) | `visual_intelligence/visual_types_27.py` |
 
 > [!NOTE]
 > Estas métricas provienen de evaluadores automáticos del propio motor (VCS, `validate_scene`, PatternAuthenticity, DiversityJudge). No existe todavía una evaluación ciega con personas; cualquier cifra de "preferencia humana" anterior fue retirada.

@@ -88,176 +88,499 @@ class VisualTypes27Engine:
     # 02. FLOWCHART (Decision Logic)
     # -----------------------------------------------------------------------------------------------
     @staticmethod
-    def render_flowchart(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
-        # Start
-        scene.add_actor_node(x + 60, y + 170, 200, 55, "User Submits Order", role="START TRIGGER", icon="user", is_hero=False, frame_id=frame_id)
-        
-        # Step 1
-        scene.add_quad_card(x + 320, y + 145, 220, 105, "Validate Stock", "Inventory Check", badge="STEP 1", icon="server", is_hero=False, frame_id=frame_id)
-        
-        # Decision Diamond
-        scene.add_diamond(x + 600, y + 130, 160, 135, bg="#FFFBEB", stroke="#D97706", stroke_w=1.8, frame_id=frame_id)
-        scene.add_text(x + 625, y + 185, "Stock > 0?", font_size=13, font_family=2, color="#92400E", frame_id=frame_id)
-        
-        # Branch YES (Hero)
-        scene.add_quad_card(x + 840, y + 70, 260, 115, "Authorize Payment", "Capture Credit Card", badge="HERO CORE", icon="server", is_hero=True, frame_id=frame_id)
-        scene.add_quad_card(x + 1170, y + 70, 220, 115, "Dispatch Order", "Generate Tracking", badge="SUCCESS", icon="server", is_hero=False, frame_id=frame_id)
-        
-        # Branch NO
-        scene.add_quad_card(x + 840, y + 250, 260, 105, "Reject & Notify", "Send Out-Of-Stock Email", badge="FALLBACK", icon="server", is_hero=False, frame_id=frame_id)
-        
-        # Arrows
-        scene.add_arrow(x + 260, y + 197, x + 320, y + 197, stroke="#94A3B8", frame_id=frame_id)
-        scene.add_arrow(x + 540, y + 197, x + 600, y + 197, stroke="#94A3B8", frame_id=frame_id)
-        
-        # YES Arrow
-        scene.add_arrow(x + 760, y + 165, x + 840, y + 125, stroke="#16A34A", stroke_w=2.0, frame_id=frame_id)
-        scene.add_text(x + 780, y + 135, "YES", font_size=11, font_family=3, color="#16A34A", frame_id=frame_id)
-        scene.add_arrow(x + 1100, y + 125, x + 1170, y + 125, stroke="#16A34A", frame_id=frame_id)
-        
-        # NO Arrow
-        scene.add_arrow(x + 760, y + 230, x + 840, y + 300, stroke="#DC2626", stroke_w=1.5, dashed=True, frame_id=frame_id)
-        scene.add_text(x + 780, y + 265, "NO", font_size=11, font_family=3, color="#DC2626", frame_id=frame_id)
+    def render_flowchart(scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                         frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                         title: Optional[str] = None):
+        raw_steps = (payload or {}).get("steps") or (payload or {}).get("nodes") or []
+        if not raw_steps:
+            # Fallback demo cuando no hay payload de flujo
+            scene.add_actor_node(x + 60, y + 170, 200, 55, "User Submits Order", role="START TRIGGER", icon="user", is_hero=False, frame_id=frame_id)
+            scene.add_quad_card(x + 320, y + 145, 220, 105, "Validate Stock", "Inventory Check", badge="STEP 1", icon="server", is_hero=False, frame_id=frame_id)
+            scene.add_diamond(x + 600, y + 130, 160, 135, bg="#FFFBEB", stroke="#D97706", stroke_w=1.8, frame_id=frame_id)
+            scene.add_text(x + 625, y + 185, "Stock > 0?", font_size=13, font_family=2, color="#92400E", frame_id=frame_id)
+            scene.add_quad_card(x + 840, y + 70, 260, 115, "Authorize Payment", "Capture Credit Card", badge="HERO CORE", icon="server", is_hero=True, frame_id=frame_id)
+            scene.add_quad_card(x + 1170, y + 70, 220, 115, "Dispatch Order", "Generate Tracking", badge="SUCCESS", icon="server", is_hero=False, frame_id=frame_id)
+            scene.add_quad_card(x + 840, y + 250, 260, 105, "Reject & Notify", "Send Out-Of-Stock Email", badge="FALLBACK", icon="server", is_hero=False, frame_id=frame_id)
+            scene.add_arrow(x + 260, y + 197, x + 320, y + 197, stroke="#94A3B8", frame_id=frame_id)
+            scene.add_arrow(x + 540, y + 197, x + 600, y + 197, stroke="#94A3B8", frame_id=frame_id)
+            scene.add_arrow(x + 760, y + 165, x + 840, y + 125, stroke="#16A34A", stroke_w=2.0, frame_id=frame_id)
+            scene.add_text(x + 780, y + 135, "YES", font_size=11, font_family=3, color="#16A34A", frame_id=frame_id)
+            scene.add_arrow(x + 1100, y + 125, x + 1170, y + 125, stroke="#16A34A", frame_id=frame_id)
+            scene.add_arrow(x + 760, y + 230, x + 840, y + 300, stroke="#DC2626", stroke_w=1.5, dashed=True, frame_id=frame_id)
+            scene.add_text(x + 780, y + 265, "NO", font_size=11, font_family=3, color="#DC2626", frame_id=frame_id)
+            return
+
+        norm_steps: List[Dict[str, Any]] = []
+        for idx, item in enumerate(raw_steps[:6]):
+            if isinstance(item, str):
+                lbl = item
+                norm_steps.append({
+                    "label": lbl,
+                    "sub": "Evaluación" if "?" in lbl else f"Fase {idx + 1}",
+                    "is_decision": ("?" in lbl or any(k in lbl.lower() for k in ["validar", "verificar", "riesgo", "check", "aprob"])),
+                    "is_hero": idx == len(raw_steps[:6]) - 1,
+                })
+            elif isinstance(item, dict):
+                lbl = str(item.get("label") or item.get("name") or item.get("title") or f"Paso {idx + 1}")
+                is_dec = item.get("shape") == "diamond" or item.get("role") == "decision" or "?" in lbl
+                norm_steps.append({
+                    "label": lbl,
+                    "sub": str(item.get("description") or item.get("sub") or f"Fase {idx + 1}"),
+                    "is_decision": is_dec,
+                    "is_hero": bool(item.get("is_hero", False)),
+                })
+
+        if len(norm_steps) >= 3 and not any(s["is_decision"] for s in norm_steps):
+            norm_steps[len(norm_steps) // 2]["is_decision"] = True
+        if not any(s["is_hero"] for s in norm_steps) and len(norm_steps) >= 2:
+            norm_steps[-1]["is_hero"] = True
+
+        n = len(norm_steps)
+        dec_idx = next((i for i, s in enumerate(norm_steps) if s["is_decision"]), -1)
+        main_y = y + (h * 0.34 if dec_idx >= 0 else h * 0.42)
+        left_pad = x + 50.0
+        usable_w = max(720.0, w - 100.0)
+        slot_step = usable_w / max(1, n)
+        card_w = min(230.0, max(165.0, slot_step - 55.0))
+
+        prev_right = None
+        prev_cy = main_y + 52.0
+        dec_box = None
+
+        for i, st in enumerate(norm_steps):
+            sx = left_pad + i * slot_step
+            if i == 0 and not st["is_decision"]:
+                cw, ch = card_w, 95.0
+                sy = main_y + 5.0
+                scene.add_actor_node(sx, sy, cw, ch, st["label"], role="TRIGGER / INICIO", icon="user", is_hero=st["is_hero"], frame_id=frame_id)
+                cur_left, cur_right, cur_cy = sx, sx + cw, sy + ch * 0.5
+            elif st["is_decision"]:
+                dw, dh = min(190.0, max(150.0, card_w)), 125.0
+                sy = main_y - 10.0
+                scene.add_diamond(sx, sy, dw, dh, bg="#FFFBEB", stroke="#B45309", stroke_w=1.8, frame_id=frame_id)
+                txt_el = scene.add_text(sx + 14.0, sy + dh * 0.5 - 10.0, st["label"], font_size=12, font_family=2, color="#92400E", align="center", frame_id=frame_id)
+                txt_el["width"] = max(40.0, dw - 28.0)
+                cur_left, cur_right, cur_cy = sx, sx + dw, sy + dh * 0.5
+                dec_box = (sx, sy, dw, dh)
+            else:
+                cw, ch = card_w, 105.0
+                sy = main_y
+                badge = "HERO OUTCOME" if st["is_hero"] else f"STEP {i + 1}"
+                scene.add_quad_card(sx, sy, cw, ch, st["label"], st["sub"], badge=badge, icon="server", is_hero=st["is_hero"], frame_id=frame_id)
+                cur_left, cur_right, cur_cy = sx, sx + cw, sy + ch * 0.5
+
+            if prev_right is not None:
+                arr_col = "#15803D" if (i - 1 == dec_idx) else "#475569"
+                scene.add_arrow(prev_right, prev_cy, cur_left, cur_cy, stroke=arr_col, stroke_w=1.8 if (i - 1 == dec_idx) else 1.5, frame_id=frame_id)
+                if i - 1 == dec_idx:
+                    scene.add_text((prev_right + cur_left) * 0.5 - 14.0, min(prev_cy, cur_cy) - 18.0, "SI", font_size=10, font_family=3, color="#15803D", frame_id=frame_id)
+
+            prev_right = cur_right
+            prev_cy = cur_cy
+
+        # Rama alternativa NO / Contingencia si hubo rombo de decisión
+        if dec_box is not None:
+            dx, dy, dw, dh = dec_box
+            fb_x = dx + dw * 0.5 - 110.0
+            fb_y = dy + dh + 65.0
+            scene.add_quad_card(fb_x, fb_y, 220.0, 90.0, "Contingencia / Rechazo", "Escalamiento o Reintento", badge="FALLBACK NO", icon="shield", is_hero=False, bg="#FEF2F2", stroke="#DC2626", text_color="#7F1D1D", frame_id=frame_id)
+            scene.add_arrow(dx + dw * 0.5, dy + dh, fb_x + 110.0, fb_y, stroke="#DC2626", stroke_w=1.5, dashed=True, frame_id=frame_id)
+            scene.add_text(dx + dw * 0.5 + 8.0, dy + dh + 22.0, "NO", font_size=10, font_family=3, color="#DC2626", frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 03. SEQUENCE (Messages Over Time)
     # -----------------------------------------------------------------------------------------------
     @staticmethod
-    def render_sequence(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
-        actors = [
-            ("Client Web", "CLIENT", x + 80),
-            ("API Gateway", "GATEWAY", x + 380),
-            ("Payment Core", "HERO SAGA", x + 680),
-            ("Bank Gateway", "EXTERNAL", x + 980),
-            ("Database", "LEDGER", x + 1240)
-        ]
-        
-        # Lifelines & Actor Boxes
-        for name, role, ax in actors:
-            is_hero = "HERO" in role
+    def render_sequence(scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                        frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                        title: Optional[str] = None):
+        actors_raw = (payload or {}).get("actors") or (payload or {}).get("entities") or []
+        msgs_raw = (payload or {}).get("messages") or (payload or {}).get("steps") or []
+
+        if not actors_raw and not msgs_raw:
+            actors = [
+                ("Client Web", "CLIENT", x + 80),
+                ("API Gateway", "GATEWAY", x + 380),
+                ("Payment Core", "HERO SAGA", x + 680),
+                ("Bank Gateway", "EXTERNAL", x + 980),
+                ("Database", "LEDGER", x + 1240)
+            ]
+            for name, role, ax in actors:
+                is_hero = "HERO" in role
+                bg = "#FFF5F2" if is_hero else "#F8FAFC"
+                strk = "#D93829" if is_hero else "#64748B"
+                scene.add_rect(ax - 70, y + 40, 140, 45, bg=bg, stroke=strk, stroke_w=1.5, roundness_type=3, frame_id=frame_id)
+                scene.add_text(ax - 55, y + 52, name, font_size=12, font_family=2, color="#0F172A", frame_id=frame_id)
+                scene.add_line(ax, y + 90, ax, y + h - 50, stroke="#CBD5E1", stroke_w=1.2, dashed=True, frame_id=frame_id)
+            messages = [
+                (x + 80, x + 380, y + 120, "1. POST /v1/charge (idempotency-key)", "#0F172A", False),
+                (x + 380, x + 680, y + 170, "2. Initialize Payment Saga", "#0F172A", False),
+                (x + 680, x + 980, y + 220, "3. Authorize via Visa Direct", "#D93829", False),
+                (x + 980, x + 680, y + 270, "4. 200 OK (Auth Code: #89201)", "#16A34A", True),
+                (x + 680, x + 1240, y + 320, "5. Write ACID Ledger Balance", "#0F172A", False),
+                (x + 680, x + 80, y + 370, "6. 201 Created (Receipt JSON)", "#16A34A", True),
+            ]
+            for x1, x2, my, txt, col, dashed in messages:
+                scene.add_arrow(x1, my, x2, my, stroke=col, stroke_w=1.5, dashed=dashed, frame_id=frame_id)
+                scene.add_text(min(x1, x2) + 20, my - 16, txt, font_size=11, font_family=3, color=col, frame_id=frame_id)
+            return
+
+        actor_names: List[Tuple[str, bool]] = []
+        for idx, a in enumerate(actors_raw[:6]):
+            if isinstance(a, str):
+                actor_names.append((a, idx == len(actors_raw[:6]) // 2))
+            elif isinstance(a, dict):
+                actor_names.append((str(a.get("label") or a.get("name") or f"Actor {idx+1}"), bool(a.get("is_hero", False))))
+        if not actor_names:
+            seen_a: List[str] = []
+            for m in msgs_raw:
+                if isinstance(m, dict):
+                    for k in ("from", "source", "to", "target"):
+                        if m.get(k) and m[k] not in seen_a:
+                            seen_a.append(str(m[k]))
+            if len(seen_a) < 2:
+                seen_a = ["Cliente", "Gateway", "Core Service", "Persistencia"]
+            actor_names = [(nm, idx == 1) for idx, nm in enumerate(seen_a[:6])]
+
+        n_act = len(actor_names)
+        pad_x = 110.0
+        span_w = max(400.0, w - pad_x * 2.0)
+        act_step = span_w / max(1, n_act - 1) if n_act > 1 else 0.0
+        ax_list: List[float] = []
+        for idx, (aname, is_hero) in enumerate(actor_names):
+            ax = x + pad_x + idx * act_step
+            ax_list.append(ax)
             bg = "#FFF5F2" if is_hero else "#F8FAFC"
             strk = "#D93829" if is_hero else "#64748B"
-            scene.add_rect(ax - 70, y + 40, 140, 45, bg=bg, stroke=strk, stroke_w=1.5, roundness_type=3, frame_id=frame_id)
-            scene.add_text(ax - 55, y + 52, name, font_size=12, font_family=2, color="#0F172A", frame_id=frame_id)
-            # Vertical lifeline
-            scene.add_line(ax, y + 90, ax, y + h - 50, stroke="#CBD5E1", stroke_w=1.2, dashed=True, frame_id=frame_id)
-        
-        # Messages
-        messages = [
-            (x + 80, x + 380, y + 120, "1. POST /v1/charge (idempotency-key)", "#0F172A", False),
-            (x + 380, x + 680, y + 170, "2. Initialize Payment Saga", "#0F172A", False),
-            (x + 680, x + 980, y + 220, "3. Authorize via Visa Direct", "#D93829", False),
-            (x + 980, x + 680, y + 270, "4. 200 OK (Auth Code: #89201)", "#16A34A", True),
-            (x + 680, x + 1240, y + 320, "5. Write ACID Ledger Balance", "#0F172A", False),
-            (x + 680, x + 80, y + 370, "6. 201 Created (Receipt JSON)", "#16A34A", True),
-        ]
-        for x1, x2, my, txt, col, dashed in messages:
-            scene.add_arrow(x1, my, x2, my, stroke=col, stroke_w=1.5, dashed=dashed, frame_id=frame_id)
-            scene.add_text(min(x1, x2) + 20, my - 16, txt, font_size=11, font_family=3, color=col, frame_id=frame_id)
+            bw = min(180.0, max(130.0, act_step * 0.72)) if n_act > 1 else 160.0
+            scene.add_rect(ax - bw * 0.5, y + 36, bw, 46, bg=bg, stroke=strk, stroke_w=1.8 if is_hero else 1.4, roundness_type=3, frame_id=frame_id)
+            t_el = scene.add_text(ax - bw * 0.5 + 8.0, y + 50, aname, font_size=12, font_family=2, color="#0F172A", align="center", frame_id=frame_id)
+            t_el["width"] = max(40.0, bw - 16.0)
+            scene.add_line(ax, y + 86, ax, y + h - 40, stroke="#CBD5E1", stroke_w=1.2, dashed=True, frame_id=frame_id)
+
+        msg_items = msgs_raw[:8] if msgs_raw else [f"{i+1}. Llamada hacia {actor_names[i+1][0]}" for i in range(n_act - 1)]
+        m_gap = min(56.0, max(36.0, (h - 150.0) / max(1, len(msg_items))))
+        name_to_idx = {aname.lower(): idx for idx, (aname, _) in enumerate(actor_names)}
+
+        for m_idx, m in enumerate(msg_items):
+            my = y + 125.0 + m_idx * m_gap
+            if isinstance(m, dict):
+                txt = str(m.get("label") or m.get("message") or m.get("text") or f"{m_idx+1}. Mensaje")
+                s_idx = name_to_idx.get(str(m.get("from") or m.get("source") or "").lower(), m_idx % max(1, n_act - 1))
+                t_idx = name_to_idx.get(str(m.get("to") or m.get("target") or "").lower(), min(n_act - 1, s_idx + 1))
+                dashed = bool(m.get("reply") or m.get("dashed") or t_idx < s_idx)
+            else:
+                txt = str(m)
+                if m_idx < n_act - 1:
+                    s_idx, t_idx, dashed = m_idx, m_idx + 1, False
+                else:
+                    # Retornos ordenados hacia atrás
+                    rev = (m_idx - (n_act - 1))
+                    s_idx = max(1, n_act - 1 - rev)
+                    t_idx = max(0, s_idx - 1)
+                    dashed = True
+            x1 = ax_list[min(s_idx, len(ax_list) - 1)]
+            x2 = ax_list[min(t_idx, len(ax_list) - 1)]
+            if x1 == x2 and len(ax_list) >= 2:
+                x2 = ax_list[1 if s_idx == 0 else s_idx - 1]
+            col = "#15803D" if dashed else ("#B91C1C" if m_idx == 1 else "#0F172A")
+            scene.add_arrow(x1, my, x2, my, stroke=col, stroke_w=1.6, dashed=dashed, frame_id=frame_id)
+            scene.add_text(min(x1, x2) + 14.0, my - 17.0, txt, font_size=11, font_family=3, color=col, frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 04. STATE MACHINE (States & Transitions)
     # -----------------------------------------------------------------------------------------------
     @staticmethod
-    def render_state_machine(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
-        states = [
-            ("INIT", "Transacción Creada", x + 80, y + 170, False),
-            ("AUTHORIZED", "Fondos Retenidos", x + 380, y + 170, False),
-            ("CAPTURED", "Liquidación Exitosa", x + 720, y + 170, True),  # Hero state
-            ("SETTLED", "Balance Confirmado", x + 1060, y + 170, False)
-        ]
-        for name, sub, sx, sy, is_hero in states:
+    def render_state_machine(scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                             frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                             title: Optional[str] = None):
+        raw_states = (payload or {}).get("states") or (payload or {}).get("steps") or (payload or {}).get("entities") or []
+        if not raw_states:
+            states = [
+                ("INIT", "Transacción Creada", x + 80, y + 170, False),
+                ("AUTHORIZED", "Fondos Retenidos", x + 380, y + 170, False),
+                ("CAPTURED", "Liquidación Exitosa", x + 720, y + 170, True),
+                ("SETTLED", "Balance Confirmado", x + 1060, y + 170, False)
+            ]
+            for name, sub, sx, sy, is_hero in states:
+                bg = "#FFF5F2" if is_hero else "#FFFFFF"
+                strk = "#D93829" if is_hero else "#64748B"
+                scene.add_rect(sx, sy, 220, 90, bg=bg, stroke=strk, stroke_w=2.0 if is_hero else 1.5, roundness_type=3, frame_id=frame_id)
+                scene.add_text(sx + 20, sy + 20, name, font_size=14, font_family=2, color="#0F172A", frame_id=frame_id)
+                scene.add_text(sx + 20, sy + 48, sub, font_size=11, font_family=2, color="#64748B", frame_id=frame_id)
+            scene.add_arrow(x + 300, y + 215, x + 380, y + 215, stroke="#16A34A", stroke_w=1.5, frame_id=frame_id)
+            scene.add_text(x + 310, y + 195, "auth()", font_size=10, font_family=3, color="#16A34A", frame_id=frame_id)
+            scene.add_arrow(x + 600, y + 215, x + 720, y + 215, stroke="#16A34A", stroke_w=2.0, frame_id=frame_id)
+            scene.add_text(x + 625, y + 195, "capture()", font_size=10, font_family=3, color="#D93829", frame_id=frame_id)
+            scene.add_arrow(x + 940, y + 215, x + 1060, y + 215, stroke="#16A34A", stroke_w=1.5, frame_id=frame_id)
+            scene.add_text(x + 970, y + 195, "settle()", font_size=10, font_family=3, color="#16A34A", frame_id=frame_id)
+            scene.add_rect(x + 550, y + 330, 220, 80, bg="#FEF2F2", stroke="#FCA5A5", stroke_w=1.5, roundness_type=3, frame_id=frame_id)
+            scene.add_text(x + 570, y + 348, "FAILED / VOIDED", font_size=13, font_family=2, color="#991B1B", frame_id=frame_id)
+            scene.add_text(x + 570, y + 372, "Reintento o Reversa", font_size=11, font_family=2, color="#7F1D1D", frame_id=frame_id)
+            scene.add_arrow(x + 490, y + 260, x + 550, y + 360, stroke="#DC2626", stroke_w=1.2, dashed=True, frame_id=frame_id)
+            scene.add_text(x + 460, y + 310, "declined", font_size=10, font_family=3, color="#DC2626", frame_id=frame_id)
+            return
+
+        states_norm: List[Tuple[str, str, str, bool]] = []
+        for idx, s in enumerate(raw_states[:6]):
+            if isinstance(s, str):
+                states_norm.append((s, f"Estado #{idx+1}", f"step_{idx+1}", idx == max(0, len(raw_states[:6]) // 2)))
+            elif isinstance(s, dict):
+                nm = str(s.get("name") or s.get("label") or f"STATE_{idx+1}")
+                sb = str(s.get("description") or s.get("sub") or f"Estado #{idx+1}")
+                tr = str(s.get("transition") or s.get("event") or "")
+                states_norm.append((nm, sb, tr, bool(s.get("is_hero", False))))
+        if states_norm and not any(st[3] for st in states_norm):
+            nm, sb, tr, _ = states_norm[max(0, len(states_norm) // 2)]
+            states_norm[max(0, len(states_norm) // 2)] = (nm, sb, tr, True)
+
+        raw_transitions = (payload or {}).get("transitions") or []
+        n_st = len(states_norm)
+        slot = (w - 100.0) / max(1, n_st)
+        sw = min(230.0, max(165.0, slot - 65.0))
+        sy = y + h * 0.24
+        state_boxes: Dict[str, Tuple[float, float, float, float]] = {}
+        state_coords: List[Tuple[str, float, float, float, float, str]] = []
+        for idx, (nm, sb, tr, is_hero) in enumerate(states_norm):
+            sx = x + 50.0 + idx * slot
             bg = "#FFF5F2" if is_hero else "#FFFFFF"
-            strk = "#D93829" if is_hero else "#64748B"
-            scene.add_rect(sx, sy, 220, 90, bg=bg, stroke=strk, stroke_w=2.0 if is_hero else 1.5, roundness_type=3, frame_id=frame_id)
-            scene.add_text(sx + 20, sy + 20, name, font_size=14, font_family=2, color="#0F172A", frame_id=frame_id)
-            scene.add_text(sx + 20, sy + 48, sub, font_size=11, font_family=2, color="#64748B", frame_id=frame_id)
-        
-        # Transitions Forward
-        scene.add_arrow(x + 300, y + 215, x + 380, y + 215, stroke="#16A34A", stroke_w=1.5, frame_id=frame_id)
-        scene.add_text(x + 310, y + 195, "auth()", font_size=10, font_family=3, color="#16A34A", frame_id=frame_id)
+            strk = "#B91C1C" if is_hero else "#475569"
+            scene.add_rect(sx, sy, sw, 92, bg=bg, stroke=strk, stroke_w=2.0 if is_hero else 1.5, roundness_type=3, frame_id=frame_id)
+            t_nm = scene.add_text(sx + 12, sy + 18, nm, font_size=13, font_family=2, color="#0F172A", frame_id=frame_id)
+            t_nm["width"] = max(40.0, sw - 24.0)
+            t_sb = scene.add_text(sx + 12, sy + 46, sb, font_size=11, font_family=2, color="#475569", frame_id=frame_id)
+            t_sb["width"] = max(40.0, sw - 24.0)
+            state_boxes[nm.strip().lower()] = (sx, sy, sw, 92.0)
+            state_coords.append((nm, sx, sy, sw, 92.0, tr))
 
-        scene.add_arrow(x + 600, y + 215, x + 720, y + 215, stroke="#16A34A", stroke_w=2.0, frame_id=frame_id)
-        scene.add_text(x + 625, y + 195, "capture()", font_size=10, font_family=3, color="#D93829", frame_id=frame_id)
+        if raw_transitions:
+            arc_idx = 0
+            for t_idx, t in enumerate(raw_transitions):
+                if isinstance(t, dict):
+                    s_name = str(t.get("from") or t.get("source") or "").strip()
+                    d_name = str(t.get("to") or t.get("target") or "").strip()
+                    lbl = str(t.get("label") or t.get("event") or t.get("condition") or "").strip()
+                    is_err = bool(t.get("error") or t.get("dashed") or any(k in (d_name + " " + lbl).lower() for k in ("fail", "error", "reject", "cancel", "rollback", "void")))
+                else:
+                    s_txt = str(t)
+                    if "->" in s_txt:
+                        parts = [p.strip() for p in s_txt.split("->")]
+                        s_name, d_name = parts[0], parts[1]
+                        lbl = parts[2] if len(parts) > 2 else ""
+                    else:
+                        continue
+                    is_err = any(k in (d_name + " " + lbl).lower() for k in ("fail", "error", "reject", "cancel", "rollback", "void"))
+                sb = state_boxes.get(s_name.lower())
+                db = state_boxes.get(d_name.lower())
+                if not sb or not db:
+                    continue
+                sx1, sy1, sw1, sh1 = sb
+                dx1, dy1, dw1, dh1 = db
+                col = "#B91C1C" if is_err else "#15803D"
+                if abs((dx1 - sx1) - slot) < 5.0 and dx1 > sx1:
+                    scene.add_arrow(sx1 + sw1, sy1 + sh1 * 0.5, dx1, dy1 + dh1 * 0.5, stroke=col, stroke_w=1.8, dashed=is_err, frame_id=frame_id)
+                    if lbl:
+                        scene.add_text((sx1 + sw1 + dx1) * 0.5 - 24.0, sy1 + sh1 * 0.5 - 20.0, lbl, font_size=10, font_family=3, color=col, frame_id=frame_id)
+                else:
+                    # Salto no adyacente o retorno: rutear por debajo para evitar cruce con tarjetas
+                    arc_idx += 1
+                    drop_y = sy + sh1 + 48.0 + (arc_idx - 1) * 42.0
+                    p1x, p1y = sx1 + sw1 * 0.5, sy1 + sh1
+                    p2x, p2y = dx1 + dw1 * 0.5, dy1 + dh1
+                    scene.add_arrow(
+                        p1x, p1y, p2x, p2y,
+                        stroke=col, stroke_w=1.6, dashed=is_err,
+                        label=lbl or None, orthogonal=True, track_y=drop_y,
+                        label_pos=((p1x + p2x) * 0.5, drop_y),
+                        frame_id=frame_id,
+                    )
+        else:
+            for idx in range(n_st - 1):
+                _, sx, sy_box, sw_box, _, tr = state_coords[idx]
+                nx = state_coords[idx + 1][1]
+                scene.add_arrow(sx + sw_box, sy_box + 46, nx, sy_box + 46, stroke="#15803D", stroke_w=1.8, frame_id=frame_id)
+                if tr:
+                    scene.add_text(sx + sw_box + 10.0, sy_box + 26.0, tr, font_size=10, font_family=3, color="#15803D", frame_id=frame_id)
 
-        scene.add_arrow(x + 940, y + 215, x + 1060, y + 215, stroke="#16A34A", stroke_w=1.5, frame_id=frame_id)
-        scene.add_text(x + 970, y + 195, "settle()", font_size=10, font_family=3, color="#16A34A", frame_id=frame_id)
-
-        # Fallback Fail State
-        scene.add_rect(x + 550, y + 330, 220, 80, bg="#FEF2F2", stroke="#FCA5A5", stroke_w=1.5, roundness_type=3, frame_id=frame_id)
-        scene.add_text(x + 570, y + 348, "FAILED / VOIDED", font_size=13, font_family=2, color="#991B1B", frame_id=frame_id)
-        scene.add_text(x + 570, y + 372, "Reintento o Reversa", font_size=11, font_family=2, color="#7F1D1D", frame_id=frame_id)
-
-        scene.add_arrow(x + 490, y + 260, x + 550, y + 360, stroke="#DC2626", stroke_w=1.2, dashed=True, frame_id=frame_id)
-        scene.add_text(x + 460, y + 310, "declined", font_size=10, font_family=3, color="#DC2626", frame_id=frame_id)
+        if bool((payload or {}).get("include_fallback", False)) and n_st >= 2:
+            src_x = x + 50.0 + sw * 0.5 + (slot if n_st >= 2 else 0.0)
+            fb_x = src_x - 110.0
+            fb_y = sy + 165.0
+            scene.add_rect(fb_x, fb_y, 220, 78, bg="#FEF2F2", stroke="#FCA5A5", stroke_w=1.5, roundness_type=3, frame_id=frame_id)
+            scene.add_text(fb_x + 18, fb_y + 18, "FAILED / ROLLBACK", font_size=12, font_family=2, color="#991B1B", frame_id=frame_id)
+            scene.add_text(fb_x + 18, fb_y + 44, "Reversa o reintento", font_size=11, font_family=2, color="#7F1D1D", frame_id=frame_id)
+            scene.add_arrow(src_x, sy + 92, fb_x + 110.0, fb_y, stroke="#B91C1C", stroke_w=1.4, dashed=True, frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 05. ER / DATA MODEL (Entities + Fields)
     # -----------------------------------------------------------------------------------------------
     @staticmethod
-    def render_er_model(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
-        tables = [
-            ("users", x + 60, y + 60, [("id", "UUID [PK]"), ("email", "VARCHAR(255)"), ("full_name", "VARCHAR(120)"), ("created_at", "TIMESTAMP")]),
-            ("orders", x + 440, y + 60, [("id", "UUID [PK]"), ("user_id", "UUID [FK]"), ("amount", "DECIMAL(12,2)"), ("status", "VARCHAR(32)"), ("created_at", "TIMESTAMP")]),
-            ("payments", x + 840, y + 60, [("id", "UUID [PK]"), ("order_id", "UUID [FK]"), ("processor_tx_id", "VARCHAR(64)"), ("status", "VARCHAR(20)"), ("captured_at", "TIMESTAMP")]),
-            ("audit_logs", x + 1200, y + 60, [("id", "BIGINT [PK]"), ("entity_id", "UUID"), ("action", "VARCHAR(50)"), ("payload", "JSONB"), ("timestamp", "TIMESTAMP")])
-        ]
-        
-        for name, tx, ty, fields in tables:
-            is_hero = name == "orders"
-            tb_w = 280
-            tb_h = 45 + len(fields) * 30
-            # Header
+    def render_er_model(scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                        frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                        title: Optional[str] = None):
+        raw_tables = (payload or {}).get("entities") or (payload or {}).get("tables") or []
+        if not raw_tables:
+            tables = [
+                ("users", x + 60, y + 60, [("id", "UUID [PK]"), ("email", "VARCHAR(255)"), ("full_name", "VARCHAR(120)"), ("created_at", "TIMESTAMP")], False),
+                ("orders", x + 440, y + 60, [("id", "UUID [PK]"), ("user_id", "UUID [FK]"), ("amount", "DECIMAL(12,2)"), ("status", "VARCHAR(32)"), ("created_at", "TIMESTAMP")], True),
+                ("payments", x + 840, y + 60, [("id", "UUID [PK]"), ("order_id", "UUID [FK]"), ("processor_tx_id", "VARCHAR(64)"), ("status", "VARCHAR(20)"), ("captured_at", "TIMESTAMP")], False),
+                ("audit_logs", x + 1200, y + 60, [("id", "BIGINT [PK]"), ("entity_id", "UUID"), ("action", "VARCHAR(50)"), ("payload", "JSONB"), ("timestamp", "TIMESTAMP")], False)
+            ]
+        else:
+            norm_tables: List[Tuple[str, List[Tuple[str, str]], bool]] = []
+            for idx, item in enumerate(raw_tables[:8]):
+                if isinstance(item, str):
+                    norm_tables.append((item, [("id", "UUID [PK]"), ("name", "VARCHAR(120)"), ("created_at", "TIMESTAMP")], idx == 1))
+                elif isinstance(item, dict):
+                    tname = str(item.get("name") or item.get("label") or item.get("table") or f"entity_{idx+1}")
+                    f_list: List[Tuple[str, str]] = []
+                    for fld in (item.get("fields") or item.get("columns") or [("id", "UUID [PK]")]):
+                        if isinstance(fld, (list, tuple)) and len(fld) >= 2:
+                            f_list.append((str(fld[0]), str(fld[1])))
+                        elif isinstance(fld, dict):
+                            f_list.append((str(fld.get("name") or fld.get("field") or "col"), str(fld.get("type") or "VARCHAR")))
+                        else:
+                            parts = str(fld).strip().split(None, 1)
+                            f_list.append((parts[0], parts[1] if len(parts) > 1 else "TEXT"))
+                    norm_tables.append((tname, f_list, bool(item.get("is_hero", idx == 1 and len(raw_tables) > 1))))
+
+            n_tb = len(norm_tables)
+            cols = min(4, n_tb)
+            tb_gap = 48.0
+            tb_w_calc = min(330.0, max(250.0, (w - 100.0 - (cols - 1) * tb_gap) / max(1, cols)))
+            tables = []
+            for idx, (tname, f_list, is_h) in enumerate(norm_tables):
+                r = idx // cols
+                c = idx % cols
+                tx = x + 50.0 + c * (tb_w_calc + tb_gap)
+                ty = y + 60.0 + r * 260.0
+                tables.append((tname, tx, ty, f_list, is_h))
+
+        tb_w = 270.0 if not raw_tables else min(330.0, max(250.0, (w - 100.0 - (min(4, len(tables)) - 1) * 48.0) / max(1, min(4, len(tables)))))
+        boxes: List[Tuple[float, float, float, float]] = []
+        box_by_name: Dict[str, Tuple[int, float, float, float, float]] = {}
+        for t_idx, (name, tx, ty, fields, is_hero) in enumerate(tables):
+            tb_h = max(105.0, 48.0 + len(fields) * 30.0)
             head_bg = "#FEE2E2" if is_hero else "#F1F5F9"
-            head_strk = "#FCA5A5" if is_hero else "#CBD5E1"
-            scene.add_rect(tx, ty, tb_w, tb_h, bg="#FFFFFF", stroke=head_strk, stroke_w=1.5, roundness_type=3, frame_id=frame_id)
+            head_strk = "#B91C1C" if is_hero else "#64748B"
+            scene.add_rect(tx, ty, tb_w, tb_h, bg="#FFFFFF", stroke=head_strk, stroke_w=1.8 if is_hero else 1.5, roundness_type=3, frame_id=frame_id)
             scene.add_rect(tx, ty, tb_w, 35, bg=head_bg, stroke=head_strk, stroke_w=1.0, roundness_type=3, frame_id=frame_id)
-            scene.add_text(tx + 14, ty + 9, f"TABLE: {name.upper()}", font_size=12, font_family=3, color="#0F172A", frame_id=frame_id)
-            
-            # Fields
+            scene.add_text(tx + 14, ty + 9, f"TABLE: {name}", font_size=12, font_family=3, color="#0F172A", frame_id=frame_id)
+            name_max_w = max(80.0, tb_w * 0.46 - 14.0)
+            type_x = tx + tb_w * 0.56
+            type_max_w = max(60.0, tb_w - (tb_w * 0.56) - 12.0)
             for idx, (f_name, f_type) in enumerate(fields):
                 fy = ty + 45 + idx * 30
-                scene.add_text(tx + 14, fy, f_name, font_size=12, font_family=2, color="#0F172A", frame_id=frame_id)
-                scene.add_text(tx + 140, fy, f_type, font_size=11, font_family=3, color="#64748B", frame_id=frame_id)
-        
-        # Relations (Crow's foot connectors)
-        scene.add_arrow(x + 340, y + 105, x + 440, y + 135, stroke="#D93829", stroke_w=1.5, frame_id=frame_id)
-        scene.add_arrow(x + 720, y + 105, x + 840, y + 135, stroke="#D93829", stroke_w=1.5, frame_id=frame_id)
-        scene.add_arrow(x + 1120, y + 105, x + 1200, y + 105, stroke="#94A3B8", stroke_w=1.2, dashed=True, frame_id=frame_id)
+                f_name_disp = f_name if len(f_name) <= 18 else (f_name[:16] + "..")
+                f_type_disp = f_type if len(f_type) <= 16 else (f_type[:14] + "..")
+                t_fn = scene.add_text(tx + 12, fy, f_name_disp, font_size=11, font_family=2, color="#0F172A", frame_id=frame_id)
+                t_fn["width"] = name_max_w
+                t_ft = scene.add_text(type_x, fy, f_type_disp, font_size=10, font_family=3, color="#475569", align="right", frame_id=frame_id)
+                t_ft["width"] = type_max_w
+            boxes.append((tx, ty, tb_w, tb_h))
+            box_by_name[name.strip().lower()] = (t_idx, tx, ty, tb_w, tb_h)
+
+        raw_rels = (payload or {}).get("relationships") or (payload or {}).get("relations") or []
+        drawn_rels = 0
+        for r_idx, rel in enumerate(raw_rels):
+            if isinstance(rel, dict):
+                src_k = str(rel.get("from") or rel.get("source") or "").strip().lower()
+                dst_k = str(rel.get("to") or rel.get("target") or "").strip().lower()
+                card = str(rel.get("cardinality") or rel.get("label") or rel.get("type") or "").strip()
+            else:
+                r_str = str(rel)
+                if "->" in r_str:
+                    parts = [p.strip() for p in r_str.split("->")]
+                    src_k, dst_k = parts[0].lower(), parts[1].split("(")[0].strip().lower()
+                    card = parts[1].split("(", 1)[1].rstrip(") ") if "(" in parts[1] else ""
+                else:
+                    continue
+            sb = box_by_name.get(src_k)
+            db = box_by_name.get(dst_k)
+            if not sb or not db or sb[0] == db[0]:
+                continue
+            _, sx, sy, sw, sh = sb
+            _, dx, dy, dw, dh = db
+            col = "#B91C1C" if r_idx == 0 else "#475569"
+            if abs(sy - dy) < 40.0 and abs(sb[0] - db[0]) == 1 and len(card) <= 5:
+                x_from = sx + sw if sx < dx else sx
+                x_to = dx if sx < dx else dx + dw
+                ymid = sy + min(sh, dh) * 0.5
+                scene.add_arrow(x_from, ymid, x_to, ymid, stroke=col, stroke_w=1.6, frame_id=frame_id)
+                if card:
+                    scene.add_text((x_from + x_to) * 0.5 - len(card) * 3.0, ymid - 16.0, card, font_size=10, font_family=3, color=col, frame_id=frame_id)
+            else:
+                # Rutear por carril inferior despejado para no cruzar tablas ni colisionar labels anchos
+                max_row_bot = max((b[1] + b[3] for b in boxes if abs(b[1] - sy) < 40.0 or abs(b[1] - dy) < 40.0), default=max(sy + sh, dy + dh))
+                lane_y = max_row_bot + 26.0 + drawn_rels * 32.0
+                p1x, p1y = sx + sw * 0.5, sy + sh
+                p2x, p2y = dx + dw * 0.5, dy + dh
+                scene.add_arrow(
+                    p1x, p1y, p2x, p2y,
+                    stroke=col, stroke_w=1.5,
+                    label=card or None, orthogonal=True, track_y=lane_y,
+                    label_pos=((p1x + p2x) * 0.5, lane_y),
+                    frame_id=frame_id,
+                )
+            drawn_rels += 1
+
+        if drawn_rels == 0:
+            for i in range(len(boxes) - 1):
+                bx1, by1, bw1, bh1 = boxes[i]
+                bx2, by2, bw2, bh2 = boxes[i + 1]
+                if abs(by1 - by2) < 40.0:
+                    scene.add_arrow(bx1 + bw1, by1 + bh1 * 0.5, bx2, by2 + bh2 * 0.5, stroke="#B91C1C" if i == 0 else "#475569", stroke_w=1.6, frame_id=frame_id)
+                else:
+                    scene.add_arrow(bx1 + bw1 * 0.5, by1 + bh1, bx2 + bw2 * 0.5, by2, stroke="#475569", stroke_w=1.4, dashed=True, frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 06. TIMELINE (Events on an Axis)
     # -----------------------------------------------------------------------------------------------
     @staticmethod
-    def render_timeline(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
+    def render_timeline(scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                        frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                        title: Optional[str] = None):
         axis_y = y + (h * 0.5)
-        # Eje principal continuo
         scene.add_line(x + 60, axis_y, x + w - 60, axis_y, stroke="#0F172A", stroke_w=2.0, frame_id=frame_id)
-        
-        events = [
-            ("Q1 2025", "Arquitectura & Prototipo", "Validación Core y Benchmarks", x + 120, True),
-            ("Q2 2025", "MVP Multi-Tenant", "Primeros 10 clientes piloto", x + 420, False),
-            ("Q3 2025", "Escala Global (Hero Release)", "Lanzamiento GA & Zero-Downtime", x + 740, True),
-            ("Q4 2025", "Expansión Enterprise", "Certificación SOC2 & HIPAA", x + 1060, False),
-            ("Q1 2026", "IA Copilot Integrado", "Generación 100% Autónoma", x + 1340, False)
-        ]
-        
-        for date, title, desc, ex, is_hero in events:
-            top_align = (ex % 2 == 0)
-            box_y = axis_y - 120 if top_align else axis_y + 40
-            
-            # Punto en eje
-            scene.add_ellipse(ex - 8, axis_y - 8, 16, 16, bg="#D93829" if is_hero else "#0F172A", stroke="#FFFFFF", stroke_w=2.0, frame_id=frame_id)
-            # Guía vertical
-            scene.add_line(ex, axis_y, ex, box_y + (60 if top_align else 0), stroke="#CBD5E1", stroke_w=1.0, dashed=True, frame_id=frame_id)
-            
-            # Tarjeta de evento
+
+        ev_raw = (payload or {}).get("events") or (payload or {}).get("milestones") or (payload or {}).get("steps") or []
+        if not ev_raw:
+            events = [
+                ("Q1 2025", "Arquitectura & Prototipo", "Validación Core y Benchmarks", x + 140, True),
+                ("Q2 2025", "MVP Multi-Tenant", "Primeros 10 clientes piloto", x + 430, False),
+                ("Q3 2025", "Escala Global (Hero Release)", "Lanzamiento GA & Zero-Downtime", x + 740, True),
+                ("Q4 2025", "Expansión Enterprise", "Certificación SOC2 & HIPAA", x + 1050, False),
+                ("Q1 2026", "IA Copilot Integrado", "Generación 100% Autónoma", x + 1320, False)
+            ]
+        else:
+            events = []
+            cnt = len(ev_raw[:6])
+            span = max(360.0, w - 280.0)
+            step_x = span / max(1, cnt - 1) if cnt > 1 else 0.0
+            for idx, ev in enumerate(ev_raw[:6]):
+                ex = x + 140.0 + idx * step_x
+                if isinstance(ev, str):
+                    events.append((f"HITO {idx+1}", ev, "Entregable clave", ex, idx == cnt // 2))
+                elif isinstance(ev, dict):
+                    events.append((
+                        str(ev.get("date") or ev.get("phase") or f"FASE {idx+1}"),
+                        str(ev.get("label") or ev.get("title") or ev.get("name") or f"Hito {idx+1}"),
+                        str(ev.get("description") or ev.get("desc") or ev.get("sub") or "Entregable clave"),
+                        ex,
+                        bool(ev.get("is_hero", idx == cnt // 2)),
+                    ))
+
+        for idx, (date, ev_title, desc, ex, is_hero) in enumerate(events):
+            top_align = (idx % 2 == 0)
+            box_y = axis_y - 135 if top_align else axis_y + 45
+            scene.add_ellipse(ex - 8, axis_y - 8, 16, 16, bg="#B91C1C" if is_hero else "#0F172A", stroke="#FFFFFF", stroke_w=2.0, frame_id=frame_id)
+            scene.add_line(ex, axis_y, ex, box_y + (80 if top_align else 0), stroke="#CBD5E1", stroke_w=1.2, dashed=True, frame_id=frame_id)
             bg = "#FFF5F2" if is_hero else "#FFFFFF"
-            strk = "#D93829" if is_hero else "#CBD5E1"
-            scene.add_rect(ex - 100, box_y, 220, 75, bg=bg, stroke=strk, stroke_w=1.5, roundness_type=3, frame_id=frame_id)
-            scene.add_text(ex - 85, box_y + 10, date, font_size=11, font_family=3, color="#D93829" if is_hero else "#64748B", frame_id=frame_id)
-            scene.add_text(ex - 85, box_y + 28, title, font_size=12, font_family=2, color="#0F172A", frame_id=frame_id)
-            scene.add_text(ex - 85, box_y + 48, desc, font_size=10, font_family=2, color="#64748B", frame_id=frame_id)
+            strk = "#B91C1C" if is_hero else "#CBD5E1"
+            scene.add_rect(ex - 110, box_y, 220, 80, bg=bg, stroke=strk, stroke_w=1.8 if is_hero else 1.4, roundness_type=3, frame_id=frame_id)
+            scene.add_text(ex - 96, box_y + 10, date, font_size=11, font_family=3, color="#B91C1C" if is_hero else "#475569", frame_id=frame_id)
+            scene.add_text(ex - 96, box_y + 28, ev_title, font_size=12, font_family=2, color="#0F172A", frame_id=frame_id)
+            scene.add_text(ex - 96, box_y + 50, desc, font_size=10, font_family=2, color="#475569", frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 07. SWIMLANE (Cross-Functional Flow)
@@ -427,8 +750,8 @@ class VisualTypes27Engine:
         scene.add_text(cx + 70, cy + 70, "VIABLE\n(Business Succeeds)", font_size=11, font_family=2, color="#0F172A", align="center", frame_id=frame_id)
 
         # Center Overlap Box (Hero)
-        scene.add_rect(cx - 65, cy - 15, 130, 45, bg="#FFF5F2", stroke="#D93829", stroke_w=2.0, roundness_type=3, frame_id=frame_id)
-        scene.add_text(cx - 50, cy - 2, "SHIPPABLE PRODUCT", font_size=10, font_family=3, color="#D93829", frame_id=frame_id)
+        scene.add_rect(cx - 65, cy - 15, 130, 45, bg="#FFF5F2", stroke="#B91C1C", stroke_w=2.0, roundness_type=3, frame_id=frame_id)
+        scene.add_text(cx - 50, cy - 2, "SHIPPABLE PRODUCT", font_size=10, font_family=3, color="#B91C1C", frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 13. LAYER STACK (Stacked Abstraction Layers)
@@ -618,7 +941,7 @@ class VisualTypes27Engine:
             bx = x + 240 + start_u * col_w
             bw = (end_u - start_u) * col_w
             bg = "#FFF5F2" if is_hero else "#EFF6FF"
-            strk = "#D93829" if is_hero else "#2563EB"
+            strk = "#B91C1C" if is_hero else "#1D4ED8"
             scene.add_rect(bx, ty, bw, 28, bg=bg, stroke=strk, stroke_w=1.5, roundness_type=3, frame_id=frame_id)
             scene.add_text(bx + 10, ty + 6, f"{int((end_u-start_u)*4)} Semanas", font_size=10, font_family=3, color=strk, frame_id=frame_id)
 
@@ -886,10 +1209,18 @@ class VisualTypes27Engine:
 
     @classmethod
     def render_by_type(cls, scene: ExcalidrawScene, visual_type: Union[str, VisualType27],
-                       x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
+                       x: float, y: float, w: float, h: float, frame_id: Optional[str] = None,
+                       payload: Optional[Dict[str, Any]] = None, title: Optional[str] = None):
         """Despacha la ejecución al renderizador geométrico correspondiente de los 27 tipos."""
         vt = visual_type if isinstance(visual_type, VisualType27) else VisualType27(visual_type.lower())
-        
+
+        payload_aware = {
+            VisualType27.FLOWCHART,
+            VisualType27.SEQUENCE,
+            VisualType27.STATE_MACHINE,
+            VisualType27.ER_DATA_MODEL,
+            VisualType27.TIMELINE,
+        }
         dispatch_map = {
             VisualType27.ARCHITECTURE: cls.render_architecture,
             VisualType27.FLOWCHART: cls.render_flowchart,
@@ -920,5 +1251,8 @@ class VisualTypes27Engine:
             VisualType27.VALUE_CHAIN: cls.render_value_chain
         }
         fn = dispatch_map.get(vt, cls.render_architecture)
-        fn(scene, x, y, w, h, frame_id=frame_id)
+        if vt in payload_aware:
+            fn(scene, x, y, w, h, frame_id=frame_id, payload=payload, title=title)
+        else:
+            fn(scene, x, y, w, h, frame_id=frame_id)
 

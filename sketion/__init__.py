@@ -39,6 +39,7 @@ from visual_intelligence.iconography import SemanticIconRegistry
 from visual_intelligence.visual_language import VisualLanguageEngine, VisualLanguageDialect
 from render.aspect_ratio import AspectRatioAdapter, AspectRatioType
 from render.excalidraw_builder import ExcalidrawScene, place_reset, place
+from render.excalidraw_library import ExcalidrawLibraryManager, ExcalidrawLibraryItem
 from design.consistency import VisualConsistencyEngine, ConsistencyReport
 from validation.validator import validate_scene
 from export import export_scene
@@ -49,11 +50,12 @@ from layout.manhattan_router import ManhattanRouter, RoutingContext, RoutedPath
 from layout.layout_solver import LayoutSolver, LayoutAlgorithm, LayoutNode, LayoutEdge
 from semantic.content_model import ContentModel, SystemNodeType, RelationshipType, ActorSpec, SystemNodeSpec, RelationshipSpec, MetricSpec
 from semantic.reference_compositions import REFERENCE_COMPOSITIONS, ReferenceComposition
-from semantic.retrieval import SemanticRetrievalEngine, RetrievalResult
+from semantic.retrieval import SemanticRetrievalEngine, RetrievalResult, extract_prompt_entities
 from composition.composition_patterns import CompositionPattern, CompositionPatternRegistry
 from composition.diversity_judge import DiversityJudge, DiversityScoreReport
 from composition.narrative_composer import NarrativeComposer, NarrativeBoard, NarrativeSection
-from design.theme_engine import ThemeEngine, VisualStyleType, StyleIntent, SemanticColorRole
+from composition.archetype_fitness import CompositionIntelligenceEngine, ArchetypeRecommendation
+from design.theme_engine import ThemeEngine, VisualStyleType, StyleIntent, SemanticColorRole, VisualDensity, VisualPersonality, StyleDefinition
 
 __version__ = "11.0.0"
 __all__ = [
@@ -114,6 +116,16 @@ class SketionResult:
     def vcs_score(self) -> float:
         return self.consistency.vcs_score
 
+    @property
+    def elements(self) -> List[Dict[str, Any]]:
+        """Acceso directo a la lista de elementos vectoriales de la escena."""
+        return self.scene.elements
+
+    @property
+    def elements_count(self) -> int:
+        """Cantidad total de elementos en la escena."""
+        return len(self.scene.elements)
+
     def to_dict(self) -> Dict[str, Any]:
         return self.scene.to_dict()
 
@@ -122,35 +134,66 @@ class SketionResult:
         return self.trace.to_markdown()
 
     def export(self, path: str, format: str = "auto") -> str:
-        """Exporta el diagrama a .excalidraw o .svg."""
+        """Exporta el diagrama a .excalidraw, .svg o .miro.json."""
         if format == "auto":
             ext = os.path.splitext(path)[1].lower()
-            fmt = "svg" if ext == ".svg" else "excalidraw"
+            if "miro" in path.lower() or ext == ".miro":
+                fmt = "miro"
+            elif ext == ".svg":
+                fmt = "svg"
+            else:
+                fmt = "excalidraw"
         else:
             fmt = format
         return export_scene(self.scene, path, format=fmt)
 
+    def export_to(self, path: str, format: str = "auto") -> str:
+        """Alias para export()."""
+        return self.export(path, format=format)
 
-def render(payload: Dict[str, Any],
+    def to_json(self) -> str:
+        """Serializa la escena a JSON string."""
+        import json
+        return json.dumps(self.scene.to_dict(), indent=2)
+
+
+def render(payload: Optional[Dict[str, Any]] = None,
            archetype: Union[str, SpatialArchetype] = "auto",
            aspect_ratio: Union[str, AspectRatioType] = AspectRatioType.WIDESCREEN_16_9,
            audience: str = "engineer",
            title: Optional[str] = None,
+           diagram_title: Optional[str] = None,
            output: Optional[str] = None,
            roughness: int = 0,
-           bg_color: Optional[str] = None) -> SketionResult:
+           bg_color: Optional[str] = None,
+           **kwargs) -> SketionResult:
     """
-    Función de renderizado principal del SDK de Sketion v10.0:
-    - Resuelve autónomamente el arquetipo espacial si es 'auto'.
+    Función de renderizado principal del SDK de Sketion v11.0:
+    - Resuelve autónomamente el arquetipo espacial (los 9 canónicos: matriz, board, flujo, timeline, red, dashboard, cerebro, arbol, storyboard).
     - Aplica el lenguaje visual contextual según la audiencia.
     - Ajusta la proporción geométrica (16:9, 4:3, 1:1, 3:4, AUTO).
     - Aplica tokens de diseño formales, marcas e iconografía vectorial pura.
     - Devuelve un SketionResult con escena, explicabilidad y exportador.
     """
-    diagram_title = title or payload.get("title", "SYSTEM ARCHITECTURE")
+    p = payload or {}
+    raw_prompt = str(p.get("prompt", "") or "").strip() if isinstance(p, dict) else ""
+    derived_title = ""
+    if raw_prompt:
+        words = raw_prompt.replace("\n", " ").split()
+        derived_title = " ".join(words[:7]).strip(" .,:;-")
+        if len(derived_title) > 52:
+            derived_title = derived_title[:49].rstrip(" ,.;:-") + "..."
+        derived_title = derived_title.upper()
+    effective_title = (
+        title
+        or diagram_title
+        or (p.get("title") if isinstance(p, dict) else None)
+        or derived_title
+        or "SYSTEM ARCHITECTURE"
+    )
 
     # 1. Resolver Lenguaje Visual & Tema
-    theme = VisualLanguageEngine.resolve_theme(audience=audience, domain_hint=diagram_title)
+    theme = VisualLanguageEngine.resolve_theme(audience=audience, domain_hint=effective_title)
     final_bg = bg_color or theme.canvas_bg
 
     # 2. Selección Autónoma o Explícita del Tipo Visual
@@ -162,28 +205,46 @@ def render(payload: Dict[str, Any],
         v27_enum = archetype
         arch_rat = f"Tipo Canónico {v27_enum.value} seleccionado explícitamente."
     elif isinstance(archetype, str) and archetype.lower() != "auto":
-        arch_clean = archetype.lower().replace("-", "_")
-        try:
-            v27_enum = VisualType27(arch_clean)
-            is_27_type = True
-            arch_rat = f"Tipo Canónico {v27_enum.value} seleccionado explícitamente."
-        except ValueError:
+        arch_clean = archetype.lower().strip().replace("-", "_").replace(" ", "_")
+        # Priorizar los 9 arquetipos canónicos y sus alias matriciales explícitos,
+        # pero permitir alcanzar VisualType27 (er_data_model, flowchart, architecture, etc.) antes del fallback genérico.
+        canonical_priority = {
+            "matriz", "board", "flujo", "red", "dashboard", "cerebro", "arbol", "storyboard",
+            "layered", "pipeline", "radial_hub", "split_duel", "lean_canvas", "swot", "kanban", "scrum",
+            "roadmap", "mind_map", "mindmap", "hub_spoke", "organigrama", "matrix", "flow", "network", "cloud"
+        }
+        if not (isinstance(p, dict) and (p.get("events") or p.get("milestones"))):
+            canonical_priority.add("timeline")
+        if arch_clean in canonical_priority:
+            arch_enum = SpatialArchetype.resolve(arch_clean)
+            is_27_type = False
+            arch_rat = f"Arquetipo Canónico '{arch_enum.value}' seleccionado explícitamente."
+        else:
             try:
-                arch_enum = SpatialArchetype[archetype.upper()]
-                arch_rat = f"Arquetipo Espacial {arch_enum.value} seleccionado explícitamente."
-            except KeyError:
-                v27_enum = VisualTypes27Engine.classify_intent(archetype)
+                v27_enum = VisualType27(arch_clean)
                 is_27_type = True
-                arch_rat = f"Arquetipo clasificado en tipo canónico {v27_enum.value}."
+                arch_rat = f"Tipo Canónico {v27_enum.value} seleccionado explícitamente."
+            except ValueError:
+                if arch_clean.upper() in SpatialArchetype.__members__:
+                    arch_enum = SpatialArchetype.resolve(arch_clean)
+                    is_27_type = False
+                    arch_rat = f"Arquetipo Canónico '{arch_enum.value}' seleccionado explícitamente."
+                else:
+                    v27_enum = VisualTypes27Engine.classify_intent(archetype)
+                    is_27_type = True
+                    arch_rat = f"Arquetipo clasificado en tipo canónico {v27_enum.value}."
     elif isinstance(archetype, SpatialArchetype):
-        arch_enum = archetype
-        arch_rat = f"Arquetipo Espacial {arch_enum.value} seleccionado explícitamente."
+        arch_enum = SpatialArchetype.resolve(archetype)
+        is_27_type = False
+        arch_rat = f"Arquetipo Canónico '{arch_enum.value}' seleccionado explícitamente."
     else:
-        # Modo 'auto': Clasificar inteligentemente
-        txt = f"{diagram_title} {payload}".lower()
-        v27_enum = VisualTypes27Engine.classify_intent(txt)
-        is_27_type = True
-        arch_rat = f"Clasificación autónoma de alta fidelidad: Tipo Canónico '{v27_enum.value}'."
+        # Modo 'auto': Clasificación autónoma inteligente entre los 9 Arquetipos Canónicos
+        txt = f"{effective_title} {p}".lower()
+        rec = CompositionIntelligenceEngine.rank_archetypes(txt)
+        top_rec = rec[0] if rec else None
+        arch_enum = top_rec.archetype if top_rec else SpatialArchetype.RED
+        is_27_type = False
+        arch_rat = f"Clasificación autónoma: Arquetipo '{arch_enum.value.upper()}' ({top_rec.confidence}% confianza - {top_rec.rationale})."
 
     # 3. Resolver Proporción
     if isinstance(aspect_ratio, str):
@@ -210,25 +271,47 @@ def render(payload: Dict[str, Any],
     fx, fy = place(ratio_spec.base_w, ratio_spec.base_h)
     
     if is_27_type and v27_enum:
-        fid = scene.add_frame(diagram_title.upper(), fx, fy, ratio_spec.base_w, ratio_spec.base_h)
-        VisualTypes27Engine.render_by_type(scene, v27_enum, fx, fy, ratio_spec.base_w, ratio_spec.base_h, frame_id=fid)
-        scene.auto_fit_frame(fid, padding=35.0)
+        if v27_enum == VisualType27.ARCHITECTURE and (p.get("layers") or p.get("entities") or p.get("nodes")):
+            VisualMatrixEngine.render_archetype(
+                scene,
+                archetype=SpatialArchetype.RED,
+                title=effective_title,
+                payload=p,
+                fx=fx,
+                fy=fy,
+                target_w=ratio_spec.base_w,
+                target_h=ratio_spec.base_h,
+                theme=theme
+            )
+        else:
+            fid = scene.add_frame(effective_title.upper(), fx, fy, ratio_spec.base_w, ratio_spec.base_h)
+            VisualTypes27Engine.render_by_type(
+                scene, v27_enum, fx, fy, ratio_spec.base_w, ratio_spec.base_h,
+                frame_id=fid, payload=p, title=effective_title,
+            )
+            scene.auto_fit_frame(fid, padding=35.0)
     else:
         VisualMatrixEngine.render_archetype(
             scene,
             archetype=arch_enum,
-            title=diagram_title,
-            payload=payload,
+            title=effective_title,
+            payload=p,
             fx=fx,
             fy=fy,
             target_w=ratio_spec.base_w,
-            target_h=ratio_spec.base_h
+            target_h=ratio_spec.base_h,
+            theme=theme
         )
 
     # 5. Exportar si se especificó ruta
     if output:
         ext = os.path.splitext(output)[1].lower()
-        fmt = "svg" if ext == ".svg" else "excalidraw"
+        if "miro" in output.lower() or ext == ".miro":
+            fmt = "miro"
+        elif ext == ".svg":
+            fmt = "svg"
+        else:
+            fmt = "excalidraw"
         export_scene(scene, output, format=fmt)
 
     # 6. Evaluar Consistencia
@@ -237,18 +320,31 @@ def render(payload: Dict[str, Any],
     # 7. Identificar Marcas y Componente Hero
     all_labels = []
     hero_label = "Orchestrator Core"
-    if "layers" in payload:
-        for l in payload["layers"]:
-            for e in l.get("entities", []):
-                lbl = e.get("label", "")
+    if "layers" in p and isinstance(p["layers"], list):
+        for l in p["layers"]:
+            if not isinstance(l, dict):
+                continue
+            for e in (l.get("entities") or l.get("nodes") or l.get("items") or []):
+                lbl = e if isinstance(e, str) else str(e.get("label", e.get("name", "")))
                 all_labels.append(lbl)
-                if e.get("is_hero"):
+                if isinstance(e, dict) and e.get("is_hero"):
                     hero_label = lbl
-    elif "steps" in payload:
-        for s in payload["steps"]:
-            all_labels.append(s.get("label", ""))
-            if s.get("is_hero"):
-                hero_label = s.get("label", "")
+    for list_key in ("steps", "entities", "tables", "actors", "states", "events", "milestones", "satellites"):
+        items = p.get(list_key)
+        if isinstance(items, list):
+            for s in items:
+                lbl = s if isinstance(s, str) else str(s.get("label") or s.get("name") or s.get("title") or "")
+                if lbl and lbl not in all_labels:
+                    all_labels.append(lbl)
+                if isinstance(s, dict) and s.get("is_hero"):
+                    hero_label = lbl
+    for side_key in ("left", "right"):
+        side = p.get(side_key)
+        if isinstance(side, dict) and isinstance(side.get("items"), list):
+            for s in side["items"]:
+                lbl = s if isinstance(s, str) else str(s.get("label") or s.get("name") or s.get("title") or "")
+                if lbl and lbl not in all_labels:
+                    all_labels.append(lbl)
 
     matched_brands = []
     for lbl in all_labels:
@@ -258,8 +354,15 @@ def render(payload: Dict[str, Any],
 
     selected_arch_str = v27_enum.value if (is_27_type and v27_enum) else (arch_enum.value if 'arch_enum' in locals() else "layered")
 
+    # Medición real de colisiones espaciales para RDS en lugar de 0.0 fijo
+    import copy
+    from repair.spatial_repair import repair_spatial_collisions
+    collision_repairs = repair_spatial_collisions(copy.deepcopy(scene.to_dict()))
+    real_rds = round(float(len(collision_repairs)) * 2.0, 2)
+    shape_count = sum(1 for e in scene.elements if e.get("type") in ("rectangle", "ellipse", "diamond"))
+
     trace = DesignDecisionTrace(
-        title=diagram_title,
+        title=effective_title,
         target_audience=audience.upper(),
         primary_objective=f"Representar arquitectura {selected_arch_str} con alta fidelidad y consistencia.",
         selected_archetype=selected_arch_str,
@@ -268,15 +371,15 @@ def render(payload: Dict[str, Any],
         hero_rationale="Componente central de orquestación transaccional con mayor relevancia de negocio.",
         visual_language=theme.dialect.value,
         aspect_ratio=ratio_enum.value,
-        entity_count=len(all_labels) or len(scene.elements),
+        entity_count=len(all_labels) or shape_count,
         recognized_brands=matched_brands,
         vcs_score=consistency_rep.vcs_score,
-        repair_dependency=0.0
+        repair_dependency=real_rds
     )
 
     return SketionResult(
         scene=scene,
-        title=diagram_title,
+        title=effective_title,
         trace=trace,
         consistency=consistency_rep,
         output_path=output
@@ -289,10 +392,15 @@ def validate(filepath: str):
 
 
 def export(scene_input: Union[Dict[str, Any], Any], output_path: str, format: str = "auto") -> str:
-    """Exporta directamente una escena al formato indicado."""
+    """Exporta directamente una escena al formato indicado (.excalidraw, .svg, .miro.json)."""
     if format == "auto":
         ext = os.path.splitext(output_path)[1].lower()
-        fmt = "svg" if ext == ".svg" else "excalidraw"
+        if "miro" in output_path.lower() or ext == ".miro":
+            fmt = "miro"
+        elif ext == ".svg":
+            fmt = "svg"
+        else:
+            fmt = "excalidraw"
     else:
         fmt = format
     return export_scene(scene_input, output_path, format=fmt)
@@ -375,29 +483,79 @@ def compose(prompt: str,
     else:
         st_enum = style
 
-    # 3. Construir ContentModel
+    # 3. Construir ContentModel con extracción real de entidades y relaciones del prompt
     dom = domain_hint or (retrieval.matched_references[0].domain if retrieval.matched_references else "software")
-    cm = ContentModel(title=prompt[:45], goal=prompt, domain=dom, composition_pattern_hint=pat.value)
-    
-    # Extraer entidades sugeridas
-    sample_nodes = retrieval.suggested_primitives or ["Cliente / Usuario", "API Gateway", "Core Orchestrator", "Storage Database"]
-    for i, s_label in enumerate(sample_nodes):
-        cm.systems.append(SystemNodeSpec(id=f"node_{i}", label=s_label, layer_index=i, is_hero=(i==1 or i==2)))
+    clean_title = prompt.strip().splitlines()[0][:72] if prompt.strip() else "Sketion Diagram"
+    cm = ContentModel(title=clean_title, goal=prompt, domain=dom, composition_pattern_hint=pat.value)
+
+    extracted = extract_prompt_entities(prompt, max_entities=16)
+    role_to_node_type = {
+        "database": SystemNodeType.DATABASE,
+        "stream": SystemNodeType.QUEUE,
+        "security": SystemNodeType.SECURITY_GATE,
+        "actor": SystemNodeType.ACTOR,
+        "service": SystemNodeType.SERVICE,
+    }
+    if len(extracted) >= 2:
+        for i, ent in enumerate(extracted):
+            nt = role_to_node_type.get(ent["role"], SystemNodeType.SERVICE)
+            cm.systems.append(SystemNodeSpec(
+                id=f"node_{i}",
+                label=ent["label"],
+                node_type=nt,
+                description=ent["description"],
+                layer_index=i,
+                is_hero=bool(ent.get("is_hero", False)),
+            ))
+        for i in range(len(cm.systems) - 1):
+            cm.relationships.append(RelationshipSpec(
+                source_id=cm.systems[i].id,
+                target_id=cm.systems[i + 1].id,
+                label="flow",
+                relation_type=RelationshipType.SYNC,
+            ))
+    else:
+        sample_nodes = retrieval.suggested_primitives or ["Cliente / Usuario", "API Gateway", "Core Orchestrator", "Storage Database"]
+        for i, s_label in enumerate(sample_nodes):
+            cm.systems.append(SystemNodeSpec(id=f"node_{i}", label=s_label, layer_index=i, is_hero=(i == 1 or i == 2)))
+        for i in range(len(cm.systems) - 1):
+            cm.relationships.append(RelationshipSpec(
+                source_id=cm.systems[i].id,
+                target_id=cm.systems[i + 1].id,
+                label="flow",
+                relation_type=RelationshipType.SYNC,
+            ))
 
     # 4. Evaluar SCS
     scs_rep = SemanticCompositionEvaluator.evaluate(pat, cm)
 
     # 5. Renderizar Escena
-    scene = ExcalidrawScene()
+    palette = ThemeEngine.get_palette(st_enum)
+    scene = ExcalidrawScene(bg_color=palette.background)
     fid = scene.add_frame(cm.title, 0.0, 0.0, frame_width, frame_height)
     CompositionPatternRegistry.render_pattern(pat, cm, scene, frame_id=fid, style=st_enum)
 
     # 6. Closed Loop Repair & Certification
     cert_scene, loop_rep = ClosedLoopRepairEngine.execute_closed_loop(scene)
 
-    # 7. Evaluar PAS y VDS
-    pas_rep = PatternAuthenticityEvaluator.evaluate(pat, cert_scene.to_dict())
-    vds_rep = DiversityJudge.evaluate(pat, cm, cert_scene, len(cm.systems)-1, len(cm.systems), len(cm.systems)-1, 4)
+    # 7. Evaluar PAS y VDS con métricas reales de la escena
+    scene_dict = cert_scene.to_dict()
+    pas_rep = PatternAuthenticityEvaluator.evaluate(pat, scene_dict)
+    elems = scene_dict.get("elements", [])
+    real_rects = [e for e in elems if e.get("type") == "rectangle" and float(e.get("height", 0)) > 25.0]
+    real_ellipses = [e for e in elems if e.get("type") == "ellipse"]
+    real_diamonds = [e for e in elems if e.get("type") == "diamond"]
+    real_images = [e for e in elems if e.get("type") == "image"]
+    real_connectors = [e for e in elems if e.get("type") in ("arrow", "line")]
+    total_shapes = max(1, len(real_rects) + len(real_ellipses) + len(real_diamonds))
+    prim_types = sum([
+        1 if real_rects else 0,
+        1 if real_ellipses else 0,
+        1 if real_diamonds else 0,
+        1 if real_images else 0,
+        1 if real_connectors else 0,
+    ])
+    vds_rep = DiversityJudge.evaluate(pat, cm, cert_scene, len(real_rects), total_shapes, len(real_connectors), max(1, prim_types))
 
     return SketionCompositionResult(
         scene=cert_scene,

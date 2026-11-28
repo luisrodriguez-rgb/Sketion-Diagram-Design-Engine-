@@ -58,6 +58,10 @@ class StructuredEntity:
     role: InformationRole
     is_hero: bool = False
 
+    @property
+    def tier(self) -> str:
+        return self.role.tier
+
 
 @dataclass
 class InformationArchitecturePlan:
@@ -78,6 +82,26 @@ class InformationArchitecturePlan:
     progressive_disclosure_strategy: str
     rationale: str
 
+    @property
+    def metadata_pills_count(self) -> int:
+        return self.collapsed_count
+
+    @property
+    def appendix_callouts_count(self) -> int:
+        return self.appendix_count
+
+    @property
+    def cognitive_compression_ratio(self) -> float:
+        return self.primary_flow_reduction
+
+    @property
+    def compression_ratio(self) -> float:
+        return self.primary_flow_reduction
+
+    @property
+    def retained_narrative_entities(self) -> int:
+        return self.visible_count + self.collapsed_count + self.appendix_count
+
 
 class InformationArchitectureEngine:
     """Motor de arquitectura de información y gestión de carga cognitiva."""
@@ -86,14 +110,16 @@ class InformationArchitectureEngine:
     def structure_payload(cls,
                           raw_entities: List[Dict[str, Any]],
                           target_audience: str = "OPERACIONES",
-                          target_objective: str = "Flujo Operacional General",
+                          target_objective: Optional[str] = None,
+                          target_question: Optional[str] = None,
                           max_primary_per_frame: int = 6) -> InformationArchitecturePlan:
         structured_list = []
         domain_groups = {}
         traceability = []
 
+        eff_objective = target_objective or target_question or "Flujo Operacional General"
         aud_up = target_audience.upper()
-        obj_low = target_objective.lower()
+        obj_low = eff_objective.lower()
 
         # 1. Determinar el arquetipo óptimo y los sesgos del Hero según (Audiencia x Objetivo)
         if "CEO" in aud_up or "FINANCIERO" in obj_low:

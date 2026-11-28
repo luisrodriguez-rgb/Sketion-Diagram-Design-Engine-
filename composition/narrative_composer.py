@@ -54,13 +54,13 @@ class NarrativeComposer:
     @classmethod
     def render_deep_dive_board(cls, board: NarrativeBoard, scene: ExcalidrawScene, style: VisualStyleType = VisualStyleType.EDITORIAL):
         """Renderiza la historia completa como un tablero conectado en un solo lienzo ancho."""
-        theme = ThemeEngine.get_theme(style)
+        theme = ThemeEngine.get_palette(style)
         tw, th = 2200.0, 960.0
         fid = scene.add_frame(board.title, 0.0, 0.0, tw, th)
 
         # Header del tablero
-        scene.add_rect(40.0, 30.0, tw - 80.0, 70.0, bg=theme.surface_elevated, stroke=theme.primary_hero, stroke_w=1.8, roundness_type=3, frame_id=fid)
-        scene.add_text(60.0, 50.0, board.title.upper(), font_size=18, font_family=theme.font_family, color=theme.primary_hero, frame_id=fid)
+        scene.add_rect(40.0, 30.0, tw - 80.0, 70.0, bg=theme.surface_elevated, stroke=theme.accent, stroke_w=1.8, roundness_type=3, frame_id=fid)
+        scene.add_text(60.0, 50.0, board.title.upper(), font_size=18, font_family=theme.font_family, color=theme.accent, frame_id=fid)
         scene.add_text(tw - 380.0, 56.0, "NARRATIVE DEEP-DIVE BOARD", font_size=11, font_family=theme.font_family, color=theme.neutral, frame_id=fid)
 
         # 6 Secciones conectadas horizontalmente
@@ -73,8 +73,8 @@ class NarrativeComposer:
             sh = 760.0
 
             is_h = sec.is_hero
-            scene.add_rect(sx, sy, sec_w, sh, bg=theme.surface_elevated if is_h else theme.surface, stroke=theme.primary_hero if is_h else theme.border, stroke_w=1.8 if is_h else 1.2, roundness_type=3, frame_id=fid)
-            scene.add_text(sx + 16.0, sy + 25.0, sec.title, font_size=12, font_family=theme.font_family, color=theme.primary_hero if is_h else theme.text_main, frame_id=fid)
+            scene.add_rect(sx, sy, sec_w, sh, bg=theme.surface_elevated if is_h else theme.surface, stroke=theme.accent if is_h else theme.border, stroke_w=1.8 if is_h else 1.2, roundness_type=3, frame_id=fid)
+            scene.add_text(sx + 16.0, sy + 25.0, sec.title, font_size=12, font_family=theme.font_family, color=theme.accent if is_h else theme.text_main, frame_id=fid)
             scene.add_text(sx + 16.0, sy + 70.0, sec.summary, font_size=10, font_family=theme.font_family, color=theme.text_muted, frame_id=fid)
 
             for pi, pt in enumerate(sec.key_points):
@@ -86,12 +86,12 @@ class NarrativeComposer:
             if i < n_sec - 1:
                 next_sx = sx + sec_w + 35.0
                 mid_y = sy + sh * 0.5
-                scene.add_arrow(sx + sec_w, mid_y, next_sx, mid_y, stroke=theme.primary_hero if is_h else theme.neutral, stroke_w=1.8, frame_id=fid)
+                scene.add_arrow(sx + sec_w, mid_y, next_sx, mid_y, stroke=theme.accent if is_h else theme.neutral, stroke_w=1.8, frame_id=fid)
 
     @classmethod
     def render_presentation_slides(cls, board: NarrativeBoard, scene: ExcalidrawScene, style: VisualStyleType = VisualStyleType.EXECUTIVE):
         """Renderiza cada sección como un frame individual tipo slide para presentaciones."""
-        theme = ThemeEngine.get_theme(style)
+        theme = ThemeEngine.get_palette(style)
         slide_w = 1440.0
         slide_h = 900.0
 
@@ -100,8 +100,8 @@ class NarrativeComposer:
             fid = scene.add_frame(f"Slide {i+1}: {sec.title}", ox, 0.0, slide_w, slide_h)
 
             # Slide Header
-            scene.add_rect(ox + 60.0, 50.0, slide_w - 120.0, 90.0, bg=theme.surface_elevated, stroke=theme.primary_hero, stroke_w=2.0, roundness_type=3, frame_id=fid)
-            scene.add_text(ox + 90.0, 80.0, f"[{i+1}/{len(board.sections)}]  {sec.title}", font_size=20, font_family=theme.font_family, color=theme.primary_hero, frame_id=fid)
+            scene.add_rect(ox + 60.0, 50.0, slide_w - 120.0, 90.0, bg=theme.surface_elevated, stroke=theme.accent, stroke_w=2.0, roundness_type=3, frame_id=fid)
+            scene.add_text(ox + 90.0, 80.0, f"[{i+1}/{len(board.sections)}]  {sec.title}", font_size=20, font_family=theme.font_family, color=theme.accent, frame_id=fid)
 
             # Slide Body Card
             scene.add_rect(ox + 60.0, 180.0, slide_w - 120.0, 640.0, bg=theme.surface, stroke=theme.border, stroke_w=1.5, roundness_type=3, frame_id=fid)

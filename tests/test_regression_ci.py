@@ -553,6 +553,53 @@ def run_full_ci_suite():
             and os.path.isfile(dual["light_svg"]) and os.path.isfile(dual["dark_svg"]) and "<picture>" in dual["picture_html"],
         )
 
+    # ── TEST 23: Visor HTML A/B (F01-F12 / DAS), Servidor MCP Nativo y pyproject.toml (v12.3) ──
+    print("\n • [23/23] Verificando Visor HTML A/B (F01-F12/DAS), Servidor MCP Nativo y Empaquetado (v12.3)...")
+    from sketion_mcp_server import handle_jsonrpc_message
+    with _tf22.TemporaryDirectory() as _td23:
+        viewer_html = os.path.join(_td23, "index.html")
+        sketion.generate_viewer_html(viewer_html)
+        vh_txt = open(viewer_html, "r", encoding="utf-8").read()
+        assert_test(
+            "Interactive HTML Viewer embeds 4 styles, A/B pairs & F01..F12 taxonomy",
+            all(tok in vh_txt for tok in ("TECH", "BLUEPRINT", "MONO", "INSTITUTIONAL", "F01", "F12", "DIAGRAM A (BLIND)", "Export JSON Report")),
+        )
+
+        # Resumen de evaluaciones humanas A/B
+        sample_evals = [
+            {"pair_id": "ab_01", "winner": "candidate", "das_score": 38.5, "failure_codes": ["F12"]},
+            {"pair_id": "ab_02", "winner": "candidate", "das_score": 42.0, "failure_codes": []},
+            {"pair_id": "ab_03", "winner": "tie", "das_score": 5.0, "failure_codes": ["F09", "F12"]},
+        ]
+        ev_sum = sketion.FailureAuditor.summarize_human_eval_report(sample_evals)
+        assert_test(
+            "FailureAuditor summarizes human blind A/B evaluations & F01..F12 counts",
+            ev_sum["total_evaluations"] == 3 and ev_sum["candidate_win_rate"] == 66.7 and ev_sum["failure_counts"].get("F12") == 2,
+        )
+
+        # Protocolo MCP JSON-RPC 2.0: initialize + tools/list + tools/call
+        r_init = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
+        r_list = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
+        r_icon = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "sketion_search_icons", "arguments": {"query": "postgres"}}})
+        mcp_svg = os.path.join(_td23, "mcp_out.svg")
+        r_rend = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "sketion_render", "arguments": {"archetype": "bento_kpi", "style": "tech", "output_path": mcp_svg}}})
+        tools_names = {t["name"] for t in r_list["result"]["tools"]}
+        icon_res = json.loads(r_icon["result"]["content"][0]["text"])
+        rend_res = json.loads(r_rend["result"]["content"][0]["text"])
+        assert_test(
+            "Native stdio MCP server handles initialize, tools/list (6) & tool execution",
+            r_init["result"]["serverInfo"]["name"] == "sketion-mcp"
+            and len(tools_names) == 6
+            and icon_res["brand_match"] == "PostgreSQL"
+            and rend_res["vcs_score"] >= 95.0 and os.path.isfile(mcp_svg),
+        )
+
+    pyproj_txt = open(os.path.join(workspace_dir, "pyproject.toml"), "r", encoding="utf-8").read()
+    assert_test(
+        "pyproject.toml defines sketion & sketion-mcp and excludes legacy dirs",
+        'version = "12.3.0"' in pyproj_txt and 'sketion-mcp = "sketion_mcp_server:main"' in pyproj_txt and '"engines*"' in pyproj_txt,
+    )
+
     elapsed = time.time() - start_time
     print("\n" + "=" * 115)
     print("🏆 RESULTADO FINAL DE LA SUITE DE INTEGRACIÓN CONTINUA (CI)")

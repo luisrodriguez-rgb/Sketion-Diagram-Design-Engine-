@@ -206,6 +206,44 @@ def generate_showcase():
     )
     sc_logos.auto_fit_frame(fid_logos, padding=40.0)
     _export_and_verify("07_real_logos_svgl_iconoir", sc_logos)
+
+    # 8. Polymorphic Shapes v12.0 & User Local PNG Asset Embedding
+    ed_pal = ThemeEngine.get_palette(VisualStyleType.INSTITUTIONAL)
+    sc_poly = ExcalidrawScene(roughness=0, bg_color=ed_pal.background)
+    fid_poly = sc_poly.add_frame("FORMAS POLIMORFICAS & LOGOS DE USUARIO (v12.0 FASE B)", 20.0, 20.0, 1520.0, 760.0)
+    solver_p = LayoutSolver(algorithm=LayoutAlgorithm.HIERARCHICAL, direction="LR", origin_x=60.0, origin_y=90.0, spacing_x=95.0, spacing_y=85.0)
+    solver_p.add_node("web", "Portal Web SaaS", shape="browser", icon="brand:nextjs", description="Next.js Edge App", width=235.0, height=136.0, properties={"screen_items": ["SSO Enterprise", "Telemetry Feed"]})
+    solver_p.add_node("mob", "App Cliente Sketion", shape="mobile", image=os.path.join(workspace_dir, "assets", "logo.png"), description="Logo PNG Local Embebido", width=220.0, height=146.0, properties={"screen_items": ["Biometria OK"]})
+    solver_p.add_node("cld", "Cloudflare Edge", shape="cloud", icon="brand:cloudflare", badge="CLOUD", description="Zero-Trust + CDN", width=245.0, height=130.0)
+    solver_p.add_node("hex1", "FastAPI Microservice", shape="hexagon", icon="brand:fastapi", badge="WORKER", description="Async Validation", width=240.0, height=116.0)
+    solver_p.add_node("hex2", "OpenAI Agent Core", shape="hexagon", icon="brand:openai", badge="AI AGENT", is_hero=True, description="Orquestacion LLM", width=245.0, height=120.0)
+    solver_p.add_node("doc", "Politica Ley 1581", shape="document", icon="iconoir:lock", badge="COMPLIANCE", description="Consentimiento + SLA", width=235.0, height=116.0)
+    solver_p.add_node("fld", "Sketion SDK Repo", shape="folder", icon="brand:python", badge="PACKAGE", description="Modular Adapters", width=235.0, height=116.0)
+    solver_p.add_node("kpi", "SLA Plataforma", shape="kpi", badge="LIVE SLA", description="99.98%", width=240.0, height=126.0, properties={"value": "99.98%", "delta": "+0.4%", "trend": [98.2, 98.9, 99.1, 99.5, 99.8, 99.98]})
+    solver_p.connect("web", "cld", label="HTTPS")
+    solver_p.connect("mob", "cld", label="mTLS")
+    solver_p.connect("cld", "hex1", label="Route")
+    solver_p.connect("hex1", "hex2", label="Infer", relation_type="critical")
+    solver_p.connect("hex1", "doc", label="Audit")
+    solver_p.connect("hex2", "fld", label="Sync")
+    solver_p.connect("hex2", "kpi", label="Emit")
+    solver_p.render_to_scene(sc_poly, frame_id=fid_poly, theme=ed_pal)
+    max_bot_p = max((n.y + n.height for n in solver_p.nodes.values()), default=520.0)
+    max_r_p = max((n.x + n.width for n in solver_p.nodes.values()), default=1460.0)
+    sc_poly.add_callout_pin(60.0, max_bot_p + 28.0, 1, "Siluetas cerradas con poligono relleno SVG", frame_id=fid_poly)
+    sc_poly.add_callout_pin(430.0, max_bot_p + 28.0, 2, "PNG local de usuario embebido en base64", frame_id=fid_poly)
+    sc_poly.add_legend_footer(
+        60.0, max_bot_p + 72.0, max(1160.0, max_r_p - 60.0),
+        swatches=[
+            {"label": "Mockups / Nube / Hexagono", "bg": ed_pal.surface, "stroke": ed_pal.border},
+            {"label": "Agente Hero", "bg": ed_pal.surface_elevated, "stroke": ed_pal.accent},
+            {"label": "Flujo Critico", "bg": ed_pal.surface, "stroke": ed_pal.accent, "is_arrow": True},
+        ],
+        note="Fase B v12.0: 7 formas polimorficas + assets locales + packs .excalidrawlib.",
+        frame_id=fid_poly,
+    )
+    sc_poly.auto_fit_frame(fid_poly, padding=40.0)
+    _export_and_verify("08_polymorphic_shapes_and_user_assets", sc_poly)
     print("=" * 95)
 
 

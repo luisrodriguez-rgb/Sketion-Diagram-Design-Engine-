@@ -5,6 +5,9 @@ Calcula el índice de calidad integral (0 - 100) evaluando 6 dimensiones con Cur
 
 from dataclasses import dataclass
 from typing import Dict, Any, List, Set
+import re
+
+_EMOJI_PATTERN = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 
 @dataclass
 class QualityMetrics:
@@ -72,15 +75,26 @@ def calculate_quality_score(scene_data: Dict[str, Any],
     if accent_hex_list is None:
         accent_hex_list = [
             "#2563EB", "#F5BEC0", "#B58E3F", "#EFF6FF", "#FDF2F4", "#FBF6EB",
-            "#DC2626", "#EF4444", "#C2E5D3", "#9BC7E4", "#FFE95C", "#E03A2F", "#F05A5A"
+            "#DC2626", "#EF4444", "#C2E5D3", "#9BC7E4", "#FFE95C", "#E03A2F", "#F05A5A",
+            "#38BDF8", "#F59E0B", "#34D399", "#A78BFA", "#22D3EE", "#F87171", "#D93829"
         ]
 
     elements = scene_data.get("elements", [])
     frames = [e for e in elements if e.get("type") == "frame"]
     non_frames = [e for e in elements if e.get("type") != "frame"]
+    if not non_frames:
+        return QualityMetrics(
+            structure_score=0, layout_score=0, readability_score=0,
+            hierarchy_score=0, visual_noise_score=0, brand_consistency_score=0,
+            overall_score=0, density=0.0, accent_count=0,
+            issues=["Escena vacía: sin elementos visibles dibujados."]
+        )
     cards = [e for e in non_frames if e.get("type") == "rectangle"]
     texts = [e for e in non_frames if e.get("type") == "text"]
     arrows = [e for e in non_frames if e.get("type") == "arrow"]
+    lines_el = [e for e in non_frames if e.get("type") == "line"]
+    ellipses_el = [e for e in non_frames if e.get("type") == "ellipse"]
+    diamonds_el = [e for e in non_frames if e.get("type") == "diamond"]
 
     issues = []
 
@@ -165,27 +179,98 @@ def calculate_quality_score(scene_data: Dict[str, Any],
     elif density < 1.2:
         issues.append(f"Densidad muy baja ({density:.1f}/10 < 1.2/10). Considera enriquecer el contenido.")
 
-    # 4. Readability
+    # 4. Readability (Bullet-point dumps, Emojis y Tipografías en TODOS los textos)
     readability_score = 100
     font_families = set(t.get("fontFamily", 2) for t in texts)
     if len(font_families) > 2:
         readability_score -= 15
         issues.append(f"Más de 2 familias tipográficas en el mismo diagrama ({len(font_families)}).")
 
+    bullet_dump_count = 0
+    emoji_count = 0
     for t in texts:
-        txt = t.get("text", "")
-        if len(txt.split("\n")) > 4 and t.get("containerId"):
-            readability_score -= 5
-            issues.append("Tarjeta con texto demasiado largo (>4 líneas en nodo).")
-            break
+        txt = str(t.get("text", ""))
+        lines = txt.split("\n")
+        bullet_lines = sum(1 for ln in lines if ln.lstrip().startswith(("•", "-", "*")))
+        if len(lines) > 4 or bullet_lines >= 3:
+            bullet_dump_count += 1
+        if _EMOJI_PATTERN.search(txt):
+            emoji_count += 1
 
-    # 5. Layout & Spacing
+    if bullet_dump_count > 0:
+        readability_score = max(0, readability_score - min(50, bullet_dump_count * 8))
+        issues.append(f"Bullet-point dump o exceso de líneas (>4) en {bullet_dump_count} nodos.")
+    if emoji_count > 0:
+        readability_score = max(0, readability_score - min(40, emoji_count * 12))
+        issues.append(f"Uso prohibido de emojis detectado en {emoji_count} textos.")
+
+    # 5. Layout & Spacing (Colisiones entre tarjetas hermanas)
     layout_score = 100
-    if len(arrows) > 0:
-        layout_score = 95
+    overlap_pairs = 0
+    for i in range(len(component_cards)):
+        c1 = component_cards[i]
+        x1, y1, w1, h1 = float(c1.get("x", 0)), float(c1.get("y", 0)), float(c1.get("width", 0)), float(c1.get("height", 0))
+        for j in range(i + 1, len(component_cards)):
+            c2 = component_cards[j]
+            x2, y2, w2, h2 = float(c2.get("x", 0)), float(c2.get("y", 0)), float(c2.get("width", 0)), float(c2.get("height", 0))
+            # Ignorar contención padre-hijo
+            if (x1 <= x2 + 4 and y1 <= y2 + 4 and x1 + w1 >= x2 + w2 - 4 and y1 + h1 >= y2 + h2 - 4):
+                continue
+            if (x2 <= x1 + 4 and y2 <= y1 + 4 and x2 + w2 >= x1 + w1 - 4 and y2 + h2 >= y1 + h1 - 4):
+                continue
+            if not (x1 + w1 <= x2 + 4 or x2 + w2 <= x1 + 4 or y1 + h1 <= y2 + 4 or y2 + h2 <= y1 + 4):
+                overlap_pairs += 1
+    if overlap_pairs > 0:
+        layout_score = max(10, layout_score - min(70, overlap_pairs * 10))
+        issues.append(f"Colisiones espaciales entre {overlap_pairs} pares de tarjetas.")
+    elif len(arrows) > 0:
+        layout_score = 98
+
+    if total_nodes >= 6 and len(arrows) == 0 and len(lines_el) == 0 and len(ellipses_el) == 0 and len(diamonds_el) == 0:
+        struct_score = max(0, struct_score - 30)
+        layout_score = max(0, layout_score - 25)
+        issues.append(f"Monocultivo desconectado: {total_nodes} tarjetas uniformes sin conectores ni formas.")
+
+    # Contraste crítico (oscuro-sobre-oscuro / claro-sobre-claro < 2.2:1)
+    bg_canvas = str(scene_data.get("appState", {}).get("viewBackgroundColor", "#FFFFFF"))
+    bg_shapes = [e for e in non_frames if e.get("type") in ("rectangle", "diamond", "ellipse")]
+    from design.consistency import calculate_contrast_ratio
+    low_contrast = 0
+    for t in texts:
+        fg = str(t.get("strokeColor", "#0F172A"))
+        tx = float(t.get("x", 0)) + float(t.get("width", 0)) * 0.25
+        ty = float(t.get("y", 0)) + float(t.get("height", 0)) * 0.5
+        bg_use = bg_canvas
+        cid = t.get("containerId")
+        if cid and cid in elem_map and elem_map[cid].get("backgroundColor") not in (None, "transparent"):
+            bg_use = str(elem_map[cid]["backgroundColor"])
+        else:
+            matches = [
+                (float(s.get("width", 0)) * float(s.get("height", 0)), str(s.get("backgroundColor")))
+                for s in bg_shapes
+                if s.get("backgroundColor") not in (None, "transparent")
+                and float(s.get("x", 0)) - 2 <= tx <= float(s.get("x", 0)) + float(s.get("width", 0)) + 2
+                and float(s.get("y", 0)) - 2 <= ty <= float(s.get("y", 0)) + float(s.get("height", 0)) + 2
+            ]
+            if matches:
+                matches.sort(key=lambda m: m[0])
+                bg_use = matches[0][1]
+        if calculate_contrast_ratio(fg, bg_use) < 2.5:
+            low_contrast += 1
+    if low_contrast > 0:
+        readability_score = max(0, readability_score - min(60, low_contrast * 20))
+        issues.append(f"Contraste ilegible (<2.5:1) detectado en {low_contrast} textos.")
 
     # 6. Brand Consistency
+    sat_bgs = {
+        str(c.get("backgroundColor", "")).upper()
+        for c in component_cards
+        if str(c.get("backgroundColor", "")).upper() not in ("", "TRANSPARENT", "#FFFFFF", "#F8FAFC", "#F1F5F9", "#0F172A", "#111827", "#1E293B", "#0B1120")
+    }
     brand_consistency_score = 100 if hierarchy_score >= 80 else 85
+    if len(sat_bgs) >= 5:
+        brand_consistency_score = 40
+        issues.append(f"Violación 90/10: arcoíris de {len(sat_bgs)} colores pastel/saturados.")
 
     # Overall Weighted
     overall = int(

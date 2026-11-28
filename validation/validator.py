@@ -103,10 +103,19 @@ def validate_scene(scene_data: Any,
 
     elements = scene_data.get("elements", [])
     frames_count = len([e for e in elements if e.get("type") == "frame"])
+    non_frames_count = len([e for e in elements if e.get("type") != "frame"])
 
-    # Hard Failure si densidad excede 7.0
+    # Hard Failures de calidad y reparación
+    if non_frames_count == 0:
+        errors.append("Hard failure: Escena vacía sin elementos visibles.")
     if visual_metrics.density > 7.0:
         errors.append(f"Hard failure: Densidad {visual_metrics.density:.1f}/10 excede el límite crítico de 7.0/10.")
+    if visual_metrics.overall_score < 70:
+        errors.append(f"Hard failure: Overall Visual Quality {visual_metrics.overall_score}/100 < 70.")
+    for iss in visual_metrics.issues:
+        low_i = iss.lower()
+        if any(tok in low_i for tok in ("emojis", "arcoíris", "escena vacía", "monocultivo desconectado", "contraste ilegible")):
+            errors.append(f"Hard failure: {iss}")
 
     # Cálculo del Sketion Overall Score unificado
     if fidelity_metrics:
@@ -124,6 +133,7 @@ def validate_scene(scene_data: Any,
         rds_status = "FRAGILE (Dependencia Moderada de Auto-Repair)"
     else:
         rds_status = "GENERATOR DEFECT (Alta Dependencia de Auto-Repair)"
+        errors.append(f"Hard failure: RDS={rds} ({rds_status}).")
 
     is_valid = (len(errors) == 0)
     report = ValidationReport(

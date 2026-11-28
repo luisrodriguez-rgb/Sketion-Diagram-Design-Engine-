@@ -42,6 +42,14 @@ class OracleDecision:
     judge_regret: float
     summary: str
 
+    @property
+    def calibrated_confidence(self) -> CalibratedConfidence:
+        return ConfidenceCalibrator.calibrate(self.final_judge_confidence, margin_to_runner_up=20)
+
+    @property
+    def decision_efficiency(self) -> float:
+        return round(1.0 - (float(self.candidates_evaluated_count) / 20.0), 2)
+
 
 class OracleCompositionJudge:
     """Juez Oráculo que evalúa composiciones completas y emite veredictos explicables."""

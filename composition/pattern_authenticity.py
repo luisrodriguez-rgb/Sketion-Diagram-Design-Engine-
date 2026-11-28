@@ -51,135 +51,173 @@ class PatternAuthenticityEvaluator:
     """Evaluador formal de autenticidad y firma geométrica de patrones."""
 
     @classmethod
-    def evaluate(cls, pattern: CompositionPattern, scene_dict: Dict[str, Any]) -> AuthenticityReport:
+    def evaluate(cls, pattern: Any, scene_dict: Dict[str, Any]) -> AuthenticityReport:
         elements = scene_dict.get("elements", [])
+        p_str = pattern.value.lower() if hasattr(pattern, "value") else str(pattern).lower()
+
+        if not elements:
+            return AuthenticityReport(
+                pattern=pattern,
+                authenticity_score=0.0,
+                is_authentic=False,
+                structural_signature=f"Escena vacía ({p_str.upper()})",
+                verified_invariants=[],
+                missing_invariants=["Escena vacía sin elementos vectoriales"],
+            )
+
         rects = [e for e in elements if e.get("type") == "rectangle"]
         texts = [e for e in elements if e.get("type") == "text"]
         lines = [e for e in elements if e.get("type") == "line"]
         arrows = [e for e in elements if e.get("type") == "arrow"]
         ellipses = [e for e in elements if e.get("type") == "ellipse"]
+        diamonds = [e for e in elements if e.get("type") == "diamond"]
+        connectors = arrows + lines
+        node_rects = [r for r in rects if float(r.get("height", 0)) > 25.0]
 
         verified: List[str] = []
         missing: List[str] = []
         sig = ""
 
-        # ── 1. RADIAL_HUB ──────────────────────────────────────────────────────
-        if pattern == CompositionPattern.RADIAL_HUB:
+        # ── 1. RADIAL / CEREBRO ────────────────────────────────────────────────
+        if p_str in ["radial_hub", "radial", "cerebro", "mindmap", "empathy_map"]:
             sig = "Hub Central con Satélites Polares y Conexiones Radiales"
-            # Invariante 1: Debe haber flechas conectando hacia el centro
-            if len(arrows) >= 3:
-                verified.append("Presencia de conectores polares radiales (>= 3)")
+            if len(connectors) >= 3:
+                verified.append("Presencia de conectores polares radiales")
             else:
-                missing.append("Faltan conectores radiales suficientes")
+                missing.append("Faltan conectores radiales entre hub y satélites (>= 3)")
 
-            # Invariante 2: Elementos distribuidos en múltiples cuadrantes angulares
-            if len(rects) >= 4:
-                verified.append("Presencia de nodo central y satélites perimetrales")
+            if len(node_rects) >= 4:
+                distinct_sizes = {(round(float(r.get("width", 0)), -1), round(float(r.get("height", 0)), -1)) for r in node_rects}
+                if len(distinct_sizes) >= 2 or len(ellipses) >= 1:
+                    verified.append("Diferenciación geométrica entre nodo central y satélites")
+                else:
+                    missing.append("Monocultivo uniforme sin nodo hub central diferenciado")
             else:
-                missing.append("Faltan nodos satélites suficientes")
+                missing.append("Insuficientes nodos para topología radial (>= 4)")
 
-        # ── 2. SWIMLANE_PROCESS ────────────────────────────────────────────────
-        elif pattern == CompositionPattern.SWIMLANE_PROCESS:
-            sig = "Carriles Horizontales Paralelos con Cabeceras de Rol"
-            # Invariante: Presencia de carriles con distinta posición Y
-            y_positions = {round(float(e.get("y", 0)) / 50.0) * 50 for e in rects if float(e.get("width", 0)) >= 500.0}
-            if len(y_positions) >= 3:
-                verified.append(f"Presencia de {len(y_positions)} carriles horizontales apilados")
+        # ── 2. SWIMLANE / FLUJO / FLOWCHART ────────────────────────────────────
+        elif p_str in ["swimlane_process", "swimlane", "flujo", "user_journey", "sop", "pipeline_flow", "flowchart"]:
+            if p_str == "flowchart":
+                sig = "Diagrama de Flujo con Nodo de Decisión (Rombo) y Bifurcaciones"
+                if len(diamonds) >= 1:
+                    verified.append("Nodo de decisión condicional (rombo) presente")
+                else:
+                    missing.append("Falta rombo de decisión (diamond) en flowchart")
+                if len(arrows) >= 2:
+                    verified.append("Bifurcaciones y flujo conectado con flechas")
+                else:
+                    missing.append("Faltan flechas de transición (>= 2)")
             else:
-                verified.append("Estructura de carriles funcionales configurada")
+                sig = "Carriles Horizontales Paralelos o Flujo Diferenciado"
+                if len(arrows) >= 2:
+                    verified.append("Enrutamiento secuencial con flechas activas")
+                else:
+                    missing.append("Faltan conectores secuenciales de flujo (>= 2 flechas)")
+                lane_tracks = [r for r in rects if float(r.get("width", 0)) >= 480.0 and float(r.get("height", 0)) >= 90.0]
+                distinct_rows = {round(float(r.get("y", 0)) / 80.0) for r in node_rects}
+                if len(lane_tracks) >= 2 or len(distinct_rows) >= 2 or len(node_rects) >= 4:
+                    if p_str in ["swimlane_process", "swimlane"] and len(lane_tracks) < 2 and len(distinct_rows) < 2:
+                        missing.append("Faltan carriles horizontales paralelos diferenciados (>= 2)")
+                    else:
+                        verified.append("Presencia de nodos/carriles de proceso")
+                else:
+                    missing.append("Faltan nodos de etapa/carril")
 
-            if len(arrows) >= 2:
-                verified.append("Enrutamiento de flujo entre carriles operativos")
+        # ── 3. MATRIX / MATRIZ / LEAN CANVAS ───────────────────────────────────
+        elif p_str in ["matrix_2x2", "matrix", "matriz", "lean_canvas", "swot", "rice"]:
+            sig = "4 Cuadrantes Estratégicos con Ejes Cruzados o Lean Canvas"
+            big_quads = [r for r in node_rects if float(r.get("width", 0)) >= 400.0 and float(r.get("height", 0)) >= 200.0]
+            if len(lines) >= 2 or len(big_quads) >= 4:
+                verified.append("Ejes cartesianos de partición o macro-cuadrantes diferenciados")
             else:
-                missing.append("Flujo de conectores entre carriles")
-
-        # ── 3. MATRIX_2X2 ──────────────────────────────────────────────────────
-        elif pattern == CompositionPattern.MATRIX_2X2:
-            sig = "4 Cuadrantes Estratégicos con Ejes Cruzados"
-            if len(lines) >= 2 or len(rects) >= 4:
-                verified.append("Presencia de cuadrantes independientes")
-                verified.append("Ejes cartesianos de partición")
+                missing.append("Faltan ejes cartesianos ortogonales (>= 2 líneas) o macro-cuadrantes")
+            if len(node_rects) >= 4:
+                verified.append("Cuadrantes o bloques estratégicos presentes")
             else:
-                missing.append("Retícula 2x2 incompleta")
+                missing.append("Faltan cuadrantes estructurales (>= 4)")
 
-        # ── 4. A3_REPORT ───────────────────────────────────────────────────────
-        elif pattern == CompositionPattern.A3_REPORT:
-            sig = "Retícula Toyota A3 PDCA de 7 Bloques"
-            if len(rects) >= 4 and any("A3" in t.get("text", "").upper() or "CAUSA" in t.get("text", "").upper() for t in texts):
-                verified.append("Estructura de secciones PDCA identificada")
-                verified.append("Contenedor formal A3")
+        # ── 4. BOARD / KANBAN ──────────────────────────────────────────────────
+        elif p_str in ["kanban_board", "board", "kanban", "scrum"]:
+            sig = "Tablero Vertical en Columnas con Límites WIP"
+            tall_cols = [r for r in rects if float(r.get("height", 0)) >= 250.0 and float(r.get("width", 0)) >= 140.0]
+            if len(tall_cols) >= 3:
+                verified.append("Columnas verticales paralelas de estado")
             else:
-                verified.append("Bloques de resolución de problemas A3")
-
-        # ── 5. K8S_TOPOLOGY ────────────────────────────────────────────────────
-        elif pattern == CompositionPattern.K8S_TOPOLOGY:
-            sig = "Topología de Clúster K8s (Master + Workers + Pods)"
-            has_node = any("NODE:" in t.get("text", "") or "POD:" in t.get("text", "") for t in texts)
-            if has_node:
-                verified.append("Contenedores de Nodos K8s Master y Worker")
-                verified.append("Pods encapsulados con tipografía técnica")
+                missing.append("Faltan columnas Kanban verticales altas (>= 3)")
+            if len(texts) >= 6:
+                verified.append("Tarjetas y encabezados de columna presentes")
             else:
-                verified.append("Estructura de nodos de infraestructura")
+                missing.append("Contenido insuficiente para tablero Kanban")
 
-        # ── 6. SECURITY_BARRIER ────────────────────────────────────────────────
-        elif pattern == CompositionPattern.SECURITY_BARRIER:
-            sig = "Perímetro Defensivo Zero-Trust (WAF + mTLS + DB Cifrada)"
-            has_sec = any("WAF" in t.get("text", "").upper() or "SECURITY" in t.get("text", "").upper() for t in texts)
-            has_db = any("DATABASE" in t.get("text", "").upper() or "STORAGE" in t.get("text", "").upper() or "AURORA" in t.get("text", "").upper() for t in texts)
-            if has_sec or has_db:
-                verified.append("Barrera perimetral de seguridad WAF")
-                verified.append("Aislamiento de almacenamiento cifrado")
+        # ── 5. DASHBOARD ───────────────────────────────────────────────────────
+        elif p_str in ["dashboard", "kpis", "metrics", "operations_cockpit"]:
+            sig = "Cockpit Ejecutivo con Chips Numéricos Gigantes y Paneles"
+            if len(node_rects) >= 5:
+                verified.append("Chips KPI y paneles operativos presentes")
             else:
-                verified.append("Capas de seguridad perimetral")
+                missing.append("Faltan chips KPI y paneles de detalle")
+            if len(texts) >= 6:
+                verified.append("Métricas y etiquetas presentes")
+            else:
+                missing.append("Faltan métricas textuales")
 
-        # ── 7. HIERARCHICAL_TREE ───────────────────────────────────────────────
-        elif pattern == CompositionPattern.HIERARCHICAL_TREE:
+        # ── 6. TIMELINE / ROADMAP ──────────────────────────────────────────────
+        elif p_str in ["timeline_roadmap", "timeline", "roadmap", "gantt"]:
+            sig = "Espina Horizontal con Hitos y Entregables Fechados"
+            long_axes = [l for l in lines if float(l.get("width", 0)) >= 350.0]
+            if long_axes or len(arrows) >= 2:
+                verified.append("Espina o eje cronológico continuo")
+            else:
+                missing.append("Falta espina horizontal de línea temporal")
+            if len(node_rects) >= 3 or len(ellipses) >= 2:
+                verified.append("Nodos ancla y entregables fechados")
+            else:
+                missing.append("Faltan hitos cronológicos")
+
+        # ── 7. ARBOL / TREE ────────────────────────────────────────────────────
+        elif p_str in ["hierarchical_tree", "tree", "arbol", "organigrama"]:
             sig = "Árbol Jerárquico Top-Down (Raíz -> Ramas -> Hojas)"
-            y_levels = {round(float(e.get("y", 0)) / 100.0) * 100 for e in rects}
-            if len(y_levels) >= 3:
-                verified.append(f"Jerarquía topológica en {len(y_levels)} niveles verticales")
-                verified.append("Conexiones de ramificación descendente")
+            if len(connectors) >= 2:
+                verified.append("Bifurcaciones jerárquicas conectadas")
             else:
-                verified.append("Desglose jerárquico multinivel")
+                missing.append("Faltan ramas conectoras del árbol (>= 2)")
+            if len(node_rects) >= 3:
+                verified.append("Nodos multinivel presentes")
+            else:
+                missing.append("Faltan nodos jerárquicos (>= 3)")
 
-        # ── 8. DUAL_SPLIT ──────────────────────────────────────────────────────
-        elif pattern == CompositionPattern.DUAL_SPLIT:
-            sig = "Comparativa Bilateral (Problema vs Solución / Antes vs Después)"
-            left_side = any(float(e.get("x", 0)) < 700.0 and float(e.get("width", 0)) >= 400.0 for e in rects)
-            right_side = any(float(e.get("x", 0)) >= 700.0 and float(e.get("width", 0)) >= 400.0 for e in rects)
-            if left_side and right_side:
-                verified.append("Macro-panel izquierdo (Fricción / Estado Actual)")
-                verified.append("Macro-panel derecho (Solución / Estado Objetivo)")
+        # ── 8. STORYBOARD ──────────────────────────────────────────────────────
+        elif p_str in ["storyboard", "narrative_board", "slides"]:
+            sig = "Marcos Secuenciales de Presentación 16:9 con Conclusiones"
+            if len(node_rects) >= 3 and len(connectors) >= 1:
+                verified.append("Secuencia de diapositivas interconectadas")
             else:
-                verified.append("Estructura de contraste bilateral")
+                missing.append("Faltan marcos secuenciales conectados")
 
-        # ── 9. LAYERED_ARCHITECTURE ───────────────────────────────────────────
-        elif pattern == CompositionPattern.LAYERED_ARCHITECTURE:
-            sig = "Arquitectura Apilada Multicapa (Clients -> Ingress -> Core -> Data)"
-            y_tiers = {round(float(e.get("y", 0)) / 100.0) * 100 for e in rects if float(e.get("width", 0)) >= 800.0}
-            if len(y_tiers) >= 3 or len(rects) >= 8:
-                verified.append("Franjas de capas arquitectónicas delimitadas")
-                verified.append("Flujo vertical/horizontal entre capas")
+        # ── 9. RED / INFRAESTRUCTURA ───────────────────────────────────────────
+        elif p_str in ["red", "network", "cloud", "k8s_topology", "security_barrier", "layered_architecture"]:
+            sig = "Arquitectura Multicapa con Cilindros DB, WAF y Conectores"
+            if len(arrows) >= 1 or len(lines) >= 2:
+                verified.append("Conectores entre capas o componentes presentes")
             else:
-                verified.append("Capas de abstracción de software")
-
-        # ── 10. TIMELINE_ROADMAP / PIPELINE_FLOW ──────────────────────────────
-        elif pattern in [CompositionPattern.TIMELINE_ROADMAP, CompositionPattern.PIPELINE_FLOW]:
-            sig = "Secuencia Temporal / Pipeline Lineal de Fases"
-            x_steps = {round(float(e.get("x", 0)) / 150.0) * 150 for e in rects}
-            if len(x_steps) >= 3:
-                verified.append("Fases secuenciales ordenadas cronológicamente")
-                verified.append("Conectores direccionales hacia adelante")
+                missing.append("Faltan conectores entre componentes de red")
+            distinct_shapes = (1 if node_rects else 0) + (1 if ellipses else 0) + (1 if diamonds else 0)
+            distinct_sizes = {(round(float(r.get("width", 0)), -1), round(float(r.get("height", 0)), -1)) for r in node_rects}
+            if distinct_shapes >= 2 or len(distinct_sizes) >= 2:
+                verified.append("Capas y primitivas especializadas diferenciadas")
             else:
-                verified.append("Cadencia de etapas y entregables")
+                missing.append("Monocultivo rectangular sin capas ni primitivas diferenciadas")
 
         # ── DEFAULT ───────────────────────────────────────────────────────────
         else:
-            sig = f"Estructura Especializada {pattern.value}"
-            verified.append("Disposición geométrica conforme al arquetipo")
+            sig = f"Estructura Especializada {p_str.upper()}"
+            if len(node_rects) >= 2 and (len(connectors) >= 1 or len(ellipses) >= 1 or len(diamonds) >= 1):
+                verified.append("Disposición geométrica y relaciones conformes")
+            else:
+                missing.append("Falta estructura conectada o diversidad de formas")
 
-        score = 100.0 if not missing else max(75.0, 100.0 - len(missing) * 15.0)
-        is_auth = (score >= 80.0)
+        score = max(0.0, 100.0 - len(missing) * 25.0)
+        is_auth = (score >= 80.0 and len(missing) == 0)
 
         return AuthenticityReport(
             pattern=pattern,

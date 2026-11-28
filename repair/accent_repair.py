@@ -18,6 +18,15 @@ def repair_accents(scene_data: Dict[str, Any],
 
     repairs = []
     elements = scene_data.get("elements", [])
+    canvas_bg = str(scene_data.get("appState", {}).get("viewBackgroundColor", "#FFFFFF")).strip()
+    if canvas_bg.startswith("#") and len(canvas_bg) == 7:
+        try:
+            lum = 0.299 * int(canvas_bg[1:3], 16) + 0.587 * int(canvas_bg[3:5], 16) + 0.114 * int(canvas_bg[5:7], 16)
+            if lum < 120.0 and neutral_bg == "#FFFFFF":
+                neutral_bg = "#111827"
+                neutral_stroke = "#475569"
+        except ValueError:
+            pass
     frames = [e for e in elements if isinstance(e, dict) and e.get("type") == "frame"]
     non_frames = [e for e in elements if isinstance(e, dict) and e.get("type") != "frame"]
 

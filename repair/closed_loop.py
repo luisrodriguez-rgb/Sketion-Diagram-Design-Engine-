@@ -79,13 +79,16 @@ class ClosedLoopRepairEngine:
             if current_vcs >= target_vcs and len(revalidated_consistency.findings) == 0:
                 break
 
-        # Reconstruir la escena con los datos reparados
-        certified_scene = ExcalidrawScene()
+        # Reconstruir la escena con los datos reparados preservando files, fondo y roughness
+        certified_scene = ExcalidrawScene(
+            roughness=getattr(scene, "roughness", 0),
+            bg_color=current_data.get("appState", {}).get("viewBackgroundColor", scene.bg_color),
+        )
         certified_scene.elements = current_data.get("elements", [])
-        certified_scene.app_state = current_data.get("appState", {})
+        certified_scene.files = dict(current_data.get("files", getattr(scene, "files", {})) or {})
 
         final_consistency = VisualConsistencyEngine.evaluate_scene(current_data)
-        is_certified = (final_consistency.vcs_score >= target_vcs)
+        is_certified = bool(final_consistency.passed and final_consistency.vcs_score >= target_vcs)
 
         report = ClosedLoopReport(
             initial_vcs=initial_vcs,

@@ -12,7 +12,7 @@ Genera 6 ejemplos representativos de las capacidades verificadas de Sketion v11.
 import os
 import sys
 
-workspace_dir = "/Users/leonfeliperodriguez/Desktop/Trabajos/Sketion SKILL"
+workspace_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, workspace_dir)
 
 import sketion
@@ -169,6 +169,43 @@ def generate_showcase():
         audience="engineer",
     )
     _export_and_verify("06_er_clinical_relationships", res_er.scene)
+
+    # 7. Authentic Vector Brand Logos (SVGL + Iconify + Iconoir) in TECH Theme
+    tech_pal = ThemeEngine.get_palette(VisualStyleType.TECH)
+    sc_logos = ExcalidrawScene(roughness=0, bg_color=tech_pal.background)
+    fid_logos = sc_logos.add_frame("LOGOS VECTORIALES REALES — SVGL + ICONIFY + ICONOIR (v12.0)", 20.0, 20.0, 1600.0, 720.0)
+    solver_l = LayoutSolver(algorithm=LayoutAlgorithm.HIERARCHICAL, direction="LR", origin_x=60.0, origin_y=90.0, spacing_x=95.0, spacing_y=85.0)
+    solver_l.add_node("ui", "Next.js Portal", role="actor", shape="actor", icon="brand:nextjs", description="SSR Edge App", width=220.0, height=98.0)
+    solver_l.add_node("waf", "Cloudflare WAF", role="security", shape="security", icon="brand:cloudflare", description="mTLS 1.3 + Bot Shield", width=235.0, height=104.0)
+    solver_l.add_node("api", "FastAPI Gateway", role="service", badge="BACKEND API", icon="brand:fastapi", description="Async Python Core", width=230.0, height=104.0)
+    solver_l.add_node("ai", "OpenAI Agents", role="service", badge="AI ROUTING", icon="brand:openai", description="Tool Calling & Guardrails", is_hero=True, width=235.0, height=110.0)
+    solver_l.add_node("pay", "Stripe Connect", role="service", badge="FINTECH", icon="brand:stripe", description="Split Settlement", width=230.0, height=104.0)
+    solver_l.add_node("bus", "Kafka Mesh", role="stream", shape="queue", icon="brand:kafka", description="tx.audit.v1", width=230.0, height=104.0)
+    solver_l.add_node("db", "PostgreSQL Core", role="database", shape="database", icon="brand:postgresql", description="ACID Ledger + pgvector", width=235.0, height=110.0)
+    solver_l.add_node("obs", "Grafana + Sentry", role="service", badge="ICONOIR OPS", icon="iconoir:brain", description="Trazas & Anomaly Alerts", width=230.0, height=104.0)
+    solver_l.connect("ui", "waf", label="HTTPS")
+    solver_l.connect("waf", "api", label="Inspect")
+    solver_l.connect("api", "ai", label="Inferencia", relation_type="critical")
+    solver_l.connect("api", "pay", label="Checkout")
+    solver_l.connect("ai", "bus", label="Emit")
+    solver_l.connect("pay", "bus", label="Settle")
+    solver_l.connect("bus", "db", label="Persist")
+    solver_l.connect("bus", "obs", label="Metrics")
+    solver_l.render_to_scene(sc_logos, frame_id=fid_logos, theme=tech_pal)
+    max_bot_l = max((n.y + n.height for n in solver_l.nodes.values()), default=480.0)
+    max_right_l = max((n.x + n.width for n in solver_l.nodes.values()), default=1480.0)
+    sc_logos.add_legend_footer(
+        60.0, max_bot_l + 48.0, max(1200.0, max_right_l - 60.0),
+        swatches=[
+            {"label": "Logos SVGL / Iconify", "bg": tech_pal.surface_elevated, "stroke": tech_pal.accent},
+            {"label": "Iconos Iconoir MIT", "bg": tech_pal.surface, "stroke": tech_pal.border},
+            {"label": "Ruta Critica IA", "bg": tech_pal.surface, "stroke": tech_pal.accent, "is_arrow": True},
+        ],
+        note="Logos e iconos vectoriales reales resueltos offline/API sin colisiones ni emojis.",
+        frame_id=fid_logos,
+    )
+    sc_logos.auto_fit_frame(fid_logos, padding=40.0)
+    _export_and_verify("07_real_logos_svgl_iconoir", sc_logos)
     print("=" * 95)
 
 

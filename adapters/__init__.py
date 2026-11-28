@@ -26,6 +26,7 @@ from render.excalidraw_builder import ExcalidrawScene
 from visual_intelligence.brand_registry import BrandRegistry
 
 from .infra_adapter import parse_docker_compose, parse_kubernetes_yaml, parse_openapi
+from .notes_adapter import parse_meeting_notes
 from .repo_scanner_adapter import scan_repository
 from .sql_prisma_adapter import parse_prisma_schema, parse_sql_ddl
 from .tabular_markdown_adapter import parse_csv, parse_markdown
@@ -105,6 +106,11 @@ def detect_source_type(content: str, is_dir: bool = False, filename: str = "") -
 
     # Heurística de texto sin extensión
     lines = [ln.strip() for ln in txt.splitlines() if ln.strip()]
+    if ext == ".txt" or re.search(r"(?im)^(?:reuni[oó]n|acta|minuta|meeting|semana\s+\d|fase\s+\d)\s*[:\-]", txt):
+        return "notes"
+    role_hits = sum(1 for ln in lines if re.match(r"^(?:[-*•]\s*|\d+[.)]\s*)?[A-Za-zÁÉÍÓÚÑáéíóúñ][A-Za-zÁÉÍÓÚÑáéíóúñ0-9 /&\-]{1,22}\s*:\s*\S+", ln))
+    if role_hits >= 3 and not any(ln.startswith("|") for ln in lines):
+        return "notes"
     if len(lines) >= 2 and "," in lines[0] and "," in lines[1] and not lines[0].startswith(("#", "|", "{")):
         return "csv"
     return "markdown"
@@ -205,6 +211,18 @@ def parse_source(source: str, source_type: str = "auto", title: Optional[str] = 
             summary=data["summary"],
         )
 
+    if resolved_type == "notes":
+        arch, payload, nds, eds = parse_meeting_notes(content, title=title)
+        return AdapterResult(
+            source_type="notes",
+            title=payload.get("title", "MEETING NOTES DIAGRAM"),
+            archetype=arch,
+            payload=payload,
+            nodes=nds,
+            edges=eds,
+            summary=f"Minuta/notas de negocio compiladas automáticamente en '{arch}'.",
+        )
+
     if resolved_type == "csv":
         arch, payload = parse_csv(content, title=title)
         return AdapterResult(
@@ -239,12 +257,13 @@ def render_from_source(source: str,
 
     parsed = parse_source(source, source_type=source_type, title=title)
 
-    # 1. Adaptadores basados en tipos canónicos VisualTypes27 (SQL, Prisma, Markdown, CSV)
+    # 1. Adaptadores basados en tipos canónicos VisualTypes27 o Arquetipos v12.2 (SQL, Prisma, Markdown, CSV, Notes)
     if not parsed.nodes:
         return sketion.render(
             payload=parsed.payload,
             archetype=parsed.archetype,
             title=parsed.title,
+            style=_resolve_style(style),
             output=output,
         )
 
@@ -372,6 +391,7 @@ __all__ = [
     "parse_openapi",
     "parse_markdown",
     "parse_csv",
+    "parse_meeting_notes",
     "parse_terraform_hcl",
     "scan_repository",
 ]

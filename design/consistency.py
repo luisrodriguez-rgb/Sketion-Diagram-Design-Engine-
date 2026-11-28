@@ -202,10 +202,26 @@ class VisualConsistencyEngine:
         # 5. Connector Consistency Check
         arrows = [e for e in elements if e.get("type") in ("arrow", "line")]
         actual_arrows = [e for e in elements if e.get("type") == "arrow"]
+        sparkline_lines = [e for e in elements if e.get("type") == "line" and len(e.get("points") or []) >= 3]
+        ellipses = [e for e in elements if e.get("type") == "ellipse"]
+        # Detectar visualizaciones no-flujo legítimas (Bento KPI con sparklines o Matriz/Tabla con celdas contiguas)
+        adjacent_cell_pairs = 0
+        for i in range(len(component_cards)):
+            ci = component_cards[i]
+            xi, yi, wi, hi = float(ci.get("x", 0)), float(ci.get("y", 0)), float(ci.get("width", 0)), float(ci.get("height", 0))
+            for j in range(i + 1, len(component_cards)):
+                cj = component_cards[j]
+                xj, yj, wj, hj = float(cj.get("x", 0)), float(cj.get("y", 0)), float(cj.get("width", 0)), float(cj.get("height", 0))
+                if (abs((xi + wi) - xj) <= 1.0 and abs(yi - yj) <= 1.0) or (abs((yi + hi) - yj) <= 1.0 and abs(xi - xj) <= 1.0):
+                    adjacent_cell_pairs += 1
+        is_structured_grid_or_kpi = (len(sparkline_lines) >= 2 and len(ellipses) >= 2) or (adjacent_cell_pairs >= 6)
+
         disconnected_wall = False
         if actual_arrows:
             valid_arrows = sum(1 for a in actual_arrows if 1.0 <= float(a.get("strokeWidth", 1.5)) <= 3.5)
             connector_score = (valid_arrows / len(actual_arrows)) * 100.0
+        elif is_structured_grid_or_kpi:
+            connector_score = 95.0
         elif len(component_cards) >= 5:
             connector_score = 20.0
             disconnected_wall = True

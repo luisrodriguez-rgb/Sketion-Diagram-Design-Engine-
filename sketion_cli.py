@@ -86,7 +86,15 @@ def cmd_generate(args):
 
     if args.mode == "compose":
         prompt_text = str(payload.get("prompt") or payload.get("title") or raw_input)
-        print(f"[*] Sketion 12.0 — Componiendo en modo '{style_enum.value}'...")
+        print(f"[*] Sketion 12.2 — Componiendo en modo '{style_enum.value}'...")
+        if getattr(args, "dual_theme", False) and args.output:
+            dual = sketion.export_dual_theme(
+                lambda st: sketion.compose(prompt=prompt_text, style=st),
+                output_stem=args.output,
+                alt_text=prompt_text[:60],
+            )
+            print(f"[OK] Dual-theme exportado: {dual['light_svg']} + {dual['dark_svg']} ({dual['markdown_snippet']})")
+            return
         res = sketion.compose(prompt=prompt_text, style=style_enum)
         if args.output:
             res.export(args.output)
@@ -96,14 +104,27 @@ def cmd_generate(args):
         print(f"[*] Visual Consistency Score (VCS): {res.vcs_score:.1f} / 100 | Certified={res.loop_report.is_certified}")
         return
 
-    print(f"[*] Sketion 12.0 — Renderizando '{payload.get('title')}'...")
+    print(f"[*] Sketion 12.2 — Renderizando '{payload.get('title')}'...")
     print(f"[*] Audiencia: {normalized_audience.upper()} | Arquetipo: {args.archetype.upper()} | Aspect Ratio: {args.aspect_ratio}")
+
+    if getattr(args, "dual_theme", False) and args.output:
+        dual = sketion.export_dual_theme(
+            lambda st: sketion.render(
+                payload=payload, archetype=args.archetype, aspect_ratio=args.aspect_ratio,
+                audience=normalized_audience, style=st,
+            ),
+            output_stem=args.output,
+            alt_text=str(payload.get("title") or "Sketion Diagram"),
+        )
+        print(f"[OK] Dual-theme exportado: {dual['light_svg']} + {dual['dark_svg']} ({dual['markdown_snippet']})")
+        return
 
     res = sketion.render(
         payload=payload,
         archetype=args.archetype,
         aspect_ratio=args.aspect_ratio,
         audience=normalized_audience,
+        style=style_enum,
         output=args.output
     )
 
@@ -146,6 +167,15 @@ def cmd_import(args):
     print(f"[*] Sketion 12.1 Adapter — Fuente detectada: '{parsed.source_type}' -> Arquetipo: '{parsed.archetype}'")
     print(f"[*] Resumen: {parsed.summary}")
 
+    if getattr(args, "dual_theme", False) and args.output:
+        dual = sketion.export_dual_theme(
+            lambda st: sketion.from_source(args.source, source_type=args.type, style=st, title=args.title),
+            output_stem=args.output,
+            alt_text=parsed.title,
+        )
+        print(f"[OK] Dual-theme importado: {dual['light_svg']} + {dual['dark_svg']} ({dual['markdown_snippet']})")
+        return
+
     res = sketion.from_source(
         args.source,
         source_type=args.type,
@@ -168,13 +198,14 @@ def main():
     gen_p = subparsers.add_parser("generate", help="Genera un diagrama de arquitectura")
     gen_p.add_argument("prompt", nargs="?", default=None, help="Texto del prompt o archivo JSON de arquitectura")
     gen_p.add_argument("--prompt", "-p", dest="prompt_flag", default=None, help="Texto del prompt alternativo")
-    gen_p.add_argument("--output", "-o", default="architecture.excalidraw", help="Ruta del archivo de salida (.excalidraw o .svg)")
+    gen_p.add_argument("--output", "-o", default="architecture.excalidraw", help="Ruta del archivo de salida (.excalidraw, .svg, .png, .pdf o .mmd)")
     gen_p.add_argument("--mode", default="render", choices=["render", "compose"], help="Pipeline render() o compose()")
-    gen_p.add_argument("--style", default="neutral", choices=list(STYLE_MAP.keys()), help="Tema visual para compose()")
+    gen_p.add_argument("--style", default="neutral", choices=list(STYLE_MAP.keys()), help="Tema visual (blueprint, mono, tech, institutional, etc.)")
+    gen_p.add_argument("--dual-theme", action="store_true", help="Exporta _light.svg + _dark.svg + snippet HTML <picture> para GitHub")
     gen_p.add_argument("--remote-assets", action="store_true", help="Habilita descarga bajo demanda desde SVGL e Iconify/Iconoir")
     gen_p.add_argument("--assets", default=None, help="Directorio local con logos o imágenes del usuario (.svg/.png/.jpg/.webp)")
     gen_p.add_argument("--audience", "-a", default="engineer", help="Perfil de audiencia (engineer/tech, executive/biz, operations/ops, auditor/audit)")
-    gen_p.add_argument("--archetype", default="auto", help="Arquetipo espacial o tipo canónico (auto, layered, pipeline, radial_hub, split_duel, etc.)")
+    gen_p.add_argument("--archetype", default="auto", help="Arquetipo (auto, c4_model, customer_journey, bento_kpi, comparison_table, er_data_model, etc.)")
     gen_p.add_argument("--aspect-ratio", default="16:9", choices=["16:9", "4:3", "1:1", "3:4", "auto"], help="Proporción geométrica")
     gen_p.add_argument("--explain", action="store_true", help="Imprime la traza de explicabilidad de decisiones de diseño")
     gen_p.set_defaults(func=cmd_generate)
@@ -182,9 +213,10 @@ def main():
     # 2. Import (Real Input Adapters v12.1)
     imp_p = subparsers.add_parser("import", help="Convierte SQL, Prisma, Docker Compose, K8s, OpenAPI, Markdown, CSV o un repo en diagrama")
     imp_p.add_argument("source", help="Ruta al archivo, directorio de repositorio o texto crudo")
-    imp_p.add_argument("--output", "-o", default="imported_diagram.svg", help="Ruta de salida (.svg o .excalidraw)")
+    imp_p.add_argument("--output", "-o", default="imported_diagram.svg", help="Ruta de salida (.svg, .excalidraw, .png, .pdf o .mmd)")
     imp_p.add_argument("--type", default="auto", choices=["auto", "sql", "prisma", "docker_compose", "kubernetes", "openapi", "markdown", "csv", "repo"], help="Tipo de adaptador de entrada")
     imp_p.add_argument("--style", default="tech", choices=list(STYLE_MAP.keys()), help="Tema visual para topologías de grafo")
+    imp_p.add_argument("--dual-theme", action="store_true", help="Exporta _light.svg + _dark.svg + snippet HTML <picture>")
     imp_p.add_argument("--title", default=None, help="Título personalizado del diagrama")
     imp_p.add_argument("--remote-assets", action="store_true", help="Habilita descarga bajo demanda desde SVGL e Iconify")
     imp_p.add_argument("--assets", default=None, help="Directorio local de logos del usuario")

@@ -33,6 +33,7 @@ import os
 
 from visual_intelligence.visual_matrix import VisualMatrixEngine, SpatialArchetype
 from visual_intelligence.visual_types_27 import VisualTypes27Engine, VisualType27
+from visual_intelligence.archetypes_v12 import AdvancedArchetypesV12Engine
 from visual_intelligence.visual_composition import VisualCompositionEngine, VisualEntitySpec
 from visual_intelligence.brand_registry import BrandRegistry
 from visual_intelligence.iconography import SemanticIconRegistry
@@ -43,7 +44,7 @@ from render.excalidraw_library import ExcalidrawLibraryManager, ExcalidrawLibrar
 from render.remote_assets import RemoteAssetResolver
 from design.consistency import VisualConsistencyEngine, ConsistencyReport
 from validation.validator import validate_scene
-from export import export_scene
+from export import export_scene, MermaidExporter, PNGExporter, VectorPDFExporter, export_dual_theme
 from .explainability import DesignDecisionTrace
 
 from layout.ports import PortManager, PortPosition, PortDirection, NodeBoundary, PortSpec
@@ -55,11 +56,12 @@ from semantic.retrieval import SemanticRetrievalEngine, RetrievalResult, extract
 from composition.composition_patterns import CompositionPattern, CompositionPatternRegistry
 from composition.diversity_judge import DiversityJudge, DiversityScoreReport
 from composition.narrative_composer import NarrativeComposer, NarrativeBoard, NarrativeSection
+from composition.storyboard_composer import StoryboardComposer, StoryboardDeck, StoryboardPage
 from composition.archetype_fitness import CompositionIntelligenceEngine, ArchetypeRecommendation
 from design.theme_engine import ThemeEngine, VisualStyleType, StyleIntent, SemanticColorRole, VisualDensity, VisualPersonality, StyleDefinition
 from adapters import AdapterResult, parse_source, render_from_source as from_source
 
-__version__ = "12.1.0"
+__version__ = "12.2.0"
 __all__ = [
     "render",
     "validate",
@@ -106,6 +108,14 @@ __all__ = [
     "from_source",
     "parse_source",
     "AdapterResult",
+    "AdvancedArchetypesV12Engine",
+    "StoryboardComposer",
+    "StoryboardDeck",
+    "StoryboardPage",
+    "MermaidExporter",
+    "VectorPDFExporter",
+    "PNGExporter",
+    "export_dual_theme",
 ]
 
 
@@ -140,13 +150,13 @@ class SketionResult:
         return self.trace.to_markdown()
 
     def export(self, path: str, format: str = "auto") -> str:
-        """Exporta el diagrama a .excalidraw, .svg o .miro.json."""
+        """Exporta el diagrama a .excalidraw, .svg, .miro.json, .png, .pdf o .mmd (Mermaid)."""
         if format == "auto":
             ext = os.path.splitext(path)[1].lower()
             if "miro" in path.lower() or ext == ".miro":
                 fmt = "miro"
-            elif ext == ".svg":
-                fmt = "svg"
+            elif ext in (".svg", ".png", ".pdf", ".mmd", ".mermaid"):
+                fmt = ext.lstrip(".")
             else:
                 fmt = "excalidraw"
         else:
@@ -205,8 +215,13 @@ def render(payload: Optional[Dict[str, Any]] = None,
     # 2. Selección Autónoma o Explícita del Tipo Visual
     is_27_type = False
     v27_enum = None
+    v12_arch = None
+    req_style = kwargs.get("style")
 
-    if isinstance(archetype, VisualType27):
+    if isinstance(archetype, str) and AdvancedArchetypesV12Engine.resolve_archetype_name(archetype):
+        v12_arch = AdvancedArchetypesV12Engine.resolve_archetype_name(archetype)
+        arch_rat = f"Arquetipo v12.2 '{v12_arch}' seleccionado explícitamente."
+    elif isinstance(archetype, VisualType27):
         is_27_type = True
         v27_enum = archetype
         arch_rat = f"Tipo Canónico {v27_enum.value} seleccionado explícitamente."
@@ -271,12 +286,39 @@ def render(payload: Optional[Dict[str, Any]] = None,
     ratio_spec = AspectRatioAdapter.get_spec(ratio_enum)
 
     # 4. Construir Escena Excalidraw
+    v12_palette = None
+    if v12_arch is not None:
+        if isinstance(req_style, VisualStyleType):
+            st_v12 = req_style
+        elif isinstance(req_style, str) and req_style.strip():
+            st_map = {
+                "blueprint": VisualStyleType.BLUEPRINT, "dark": VisualStyleType.BLUEPRINT,
+                "mono": VisualStyleType.MONO, "minimal": VisualStyleType.MONO,
+                "institutional": VisualStyleType.INSTITUTIONAL, "executive": VisualStyleType.INSTITUTIONAL,
+                "tech": VisualStyleType.TECH, "engineering": VisualStyleType.ENGINEERING,
+                "education": VisualStyleType.EDUCATION, "neutral": VisualStyleType.NEUTRAL,
+            }
+            st_v12 = st_map.get(req_style.strip().lower(), VisualStyleType.TECH)
+        else:
+            st_v12 = VisualStyleType.TECH
+        v12_palette = ThemeEngine.get_palette(st_v12)
+        final_bg = bg_color or v12_palette.background
+
     scene = ExcalidrawScene(roughness=roughness, bg_color=final_bg)
+    if v12_arch is not None and st_v12 == VisualStyleType.MONO:
+        scene.monochrome = True
     place_reset(max_row_w=3800, gap=140)
 
     fx, fy = place(ratio_spec.base_w, ratio_spec.base_h)
     
-    if is_27_type and v27_enum:
+    if v12_arch is not None:
+        fid = scene.add_frame(effective_title.upper(), fx, fy, ratio_spec.base_w, ratio_spec.base_h)
+        AdvancedArchetypesV12Engine.render(
+            scene, v12_arch, fx, fy, ratio_spec.base_w, ratio_spec.base_h,
+            frame_id=fid, payload=p, title=effective_title, theme=v12_palette,
+        )
+        scene.auto_fit_frame(fid, padding=38.0)
+    elif is_27_type and v27_enum:
         if v27_enum == VisualType27.ARCHITECTURE and (p.get("layers") or p.get("entities") or p.get("nodes")):
             VisualMatrixEngine.render_archetype(
                 scene,
@@ -314,8 +356,8 @@ def render(payload: Optional[Dict[str, Any]] = None,
         ext = os.path.splitext(output)[1].lower()
         if "miro" in output.lower() or ext == ".miro":
             fmt = "miro"
-        elif ext == ".svg":
-            fmt = "svg"
+        elif ext in (".svg", ".png", ".pdf", ".mmd", ".mermaid"):
+            fmt = ext.lstrip(".")
         else:
             fmt = "excalidraw"
         export_scene(scene, output, format=fmt)
@@ -358,7 +400,7 @@ def render(payload: Optional[Dict[str, Any]] = None,
         if b and b.display_name not in matched_brands:
             matched_brands.append(b.display_name)
 
-    selected_arch_str = v27_enum.value if (is_27_type and v27_enum) else (arch_enum.value if 'arch_enum' in locals() else "layered")
+    selected_arch_str = v12_arch or (v27_enum.value if (is_27_type and v27_enum) else (arch_enum.value if 'arch_enum' in locals() else "layered"))
 
     # Medición real de colisiones espaciales para RDS en lugar de 0.0 fijo
     import copy
@@ -398,13 +440,13 @@ def validate(filepath: str):
 
 
 def export(scene_input: Union[Dict[str, Any], Any], output_path: str, format: str = "auto") -> str:
-    """Exporta directamente una escena al formato indicado (.excalidraw, .svg, .miro.json)."""
+    """Exporta directamente una escena al formato indicado (.excalidraw, .svg, .miro.json, .png, .pdf, .mmd)."""
     if format == "auto":
         ext = os.path.splitext(output_path)[1].lower()
         if "miro" in output_path.lower() or ext == ".miro":
             fmt = "miro"
-        elif ext == ".svg":
-            fmt = "svg"
+        elif ext in (".svg", ".png", ".pdf", ".mmd", ".mermaid"):
+            fmt = ext.lstrip(".")
         else:
             fmt = "excalidraw"
     else:

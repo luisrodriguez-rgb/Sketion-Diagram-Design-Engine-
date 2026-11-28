@@ -311,7 +311,12 @@ def render_from_source(source: str,
 
     if output:
         ext = os.path.splitext(output)[1].lower()
-        fmt = "svg" if ext == ".svg" else ("miro" if "miro" in output.lower() else "excalidraw")
+        if "miro" in output.lower() or ext == ".miro":
+            fmt = "miro"
+        elif ext in (".svg", ".png", ".pdf", ".mmd", ".mermaid"):
+            fmt = ext.lstrip(".")
+        else:
+            fmt = "excalidraw"
         export_scene(scene, output, format=fmt)
 
     consistency_rep = VisualConsistencyEngine.evaluate_scene(scene.to_dict())

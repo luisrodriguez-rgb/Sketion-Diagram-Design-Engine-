@@ -1,0 +1,281 @@
+{
+  "version": "v2.0",
+  "generator": "Sketion 11.0 GA (Miro Intelligence Exporter)",
+  "board": {
+    "name": "Sketion Architecture Diagram",
+    "description": "Exported natively from Sketion Diagram Design Engine",
+    "viewMode": "infinite_canvas",
+    "backgroundColor": "#ffffff"
+  },
+  "total_widgets_count": 12,
+  "data": {
+    "items": [
+      {
+        "id": "miro_frame_gdr3HHG1JZFA0R1H",
+        "type": "frame",
+        "data": {
+          "title": "Core Architecture Frame",
+          "format": "custom",
+          "type": "freeform"
+        },
+        "position": {
+          "x": 450.0,
+          "y": 300.0,
+          "origin": "center"
+        },
+        "geometry": {
+          "width": 800.0,
+          "height": 500.0
+        },
+        "style": {
+          "fillColor": "#ffffff"
+        }
+      },
+      {
+        "id": "miro_shape_53pqYcqKpK2mZzm4",
+        "type": "shape",
+        "data": {
+          "shape": "round_rectangle",
+          "content": ""
+        },
+        "position": {
+          "x": 210.0,
+          "y": 200.0,
+          "origin": "center"
+        },
+        "geometry": {
+          "width": 220.0,
+          "height": 100.0
+        },
+        "style": {
+          "fillColor": "#FFFFFF",
+          "borderColor": "#0C0C0C",
+          "borderWidth": 1.5,
+          "borderStyle": "solid"
+        },
+        "parent": {
+          "id": "miro_frame_gdr3HHG1JZFA0R1H"
+        }
+      },
+      {
+        "id": "miro_shape_qzYD0KLSQA6rTT8K",
+        "type": "sticky_note",
+        "data": {
+          "shape": "round_rectangle",
+          "content": ""
+        },
+        "position": {
+          "x": 134.5,
+          "y": 170.0,
+          "origin": "center"
+        },
+        "geometry": {
+          "width": 45.0,
+          "height": 20.0
+        },
+        "style": {
+          "fillColor": "#F1F5F9",
+          "borderColor": "#CBD5E1",
+          "borderWidth": 1.0,
+          "borderStyle": "solid"
+        },
+        "parent": {
+          "id": "miro_frame_gdr3HHG1JZFA0R1H"
+        }
+      },
+      {
+        "id": "miro_text_NwQOyluDWFbRfzYB",
+        "type": "text",
+        "data": {
+          "content": "<p>EXT</p>"
+        },
+        "position": {
+          "x": 145.5,
+          "y": 174.5,
+          "origin": "center"
+        },
+        "geometry": {
+          "width": 80.0
+        },
+        "style": {
+          "color": "#475569",
+          "fontSize": "10",
+          "textAlign": "left"
+        }
+      },
+      {
+        "id": "miro_text_CXcM2QKuoiRACRSo",
+        "type": "text",
+        "data": {
+          "content": "<p>API Gateway</p>"
+        },
+        "position": {
+          "x": 193.10000000000002,
+          "y": 200.5,
+          "origin": "center"
+        },
+        "geometry": {
+          "width": 158.20000000000002
+        },
+        "style": {
+          "color": "#0F172A",
+          "fontSize": "14",
+          "textAlign": "left"
+        }
+      },
+      {
+        "id": "miro_text_l0uVSCDYVbBZfAPp",
+        "type": "text",
+        "data": {
+          "content": "<p>FastAPI Ingress</p>"
+        },
+        "position": {
+          "x": 203.5,
+          "y": 223.4,
+          "origin": "center"
+        },
+        "geometry": {
+          "width": 179.00000000000003
+        },
+        "style": {
+          "color": "#475569",
+          "fontSize": "12",
+          "textAlign": "left"
+        }
+      },
+      {
+        "id": "miro_shape_hI8PMTqajbIPi8GZ",
+        "type": "shape",
+        "data": {
+          "shape": "round_rectangle",
+          "content": ""
+        },
+        "position": {
+          "x": 560.0,
+          "y": 200.0,
+          "origin": "center"
+        },
+        "geometry": {
+          "width": 220.0,
+          "height": 100.0
+        },
+        "style": {
+          "fillColor": "#FFFFFF",
+          "borderColor": "#0C0C0C",
+          "borderWidth": 1.5,
+          "borderStyle": "solid"
+        },
+        "parent": {
+          "id": "miro_frame_gdr3HHG1JZFA0R1H"
+        }
+      },
+      {
+        "id": "miro_shape_lNprVbJTVRj7QC2E",
+        "type": "sticky_note",
+        "data": {
+          "shape": "round_rectangle",
+          "content": ""
+        },
+        "position": {
+          "x": 484.5,
+          "y": 170.0,
+          "origin": "center"
+        },
+        "geometry": {
+          "width": 45.0,
+          "height": 20.0
+        },
+        "style": {
+          "fillColor": "#F1F5F9",
+          "borderColor": "#CBD5E1",
+          "borderWidth": 1.0,
+          "borderStyle": "solid"
+        },
+        "parent": {
+          "id": "miro_frame_gdr3HHG1JZFA0R1H"
+        }
+      },
+      {
+        "id": "miro_text_HsjcSkjww5qv5SXn",
+        "type": "text",
+        "data": {
+          "content": "<p>EXT</p>"
+        },
+        "position": {
+          "x": 495.5,
+          "y": 174.5,
+          "origin": "center"
+        },
+        "geometry": {
+          "width": 80.0
+        },
+        "style": {
+          "color": "#475569",
+          "fontSize": "10",
+          "textAlign": "left"
+        }
+      },
+      {
+        "id": "miro_text_mzFBLMpFgHqGwV1V",
+        "type": "text",
+        "data": {
+          "content": "<p>Ledger Engine</p>"
+        },
+        "position": {
+          "x": 554.3,
+          "y": 200.5,
+          "origin": "center"
+        },
+        "geometry": {
+          "width": 180.60000000000002
+        },
+        "style": {
+          "color": "#0F172A",
+          "fontSize": "14",
+          "textAlign": "left"
+        }
+      },
+      {
+        "id": "miro_text_VVcYoBfFI3fJdWUn",
+        "type": "text",
+        "data": {
+          "content": "<p>Rust Core</p>"
+        },
+        "position": {
+          "x": 524.7,
+          "y": 223.4,
+          "origin": "center"
+        },
+        "geometry": {
+          "width": 121.4
+        },
+        "style": {
+          "color": "#475569",
+          "fontSize": "12",
+          "textAlign": "left"
+        }
+      },
+      {
+        "id": "miro_connector_Oc8Hgc6RGPQ8paLl",
+        "type": "connector",
+        "startItem": null,
+        "endItem": null,
+        "shape": "straight",
+        "style": {
+          "strokeColor": "#2563EB",
+          "strokeWidth": 1.5,
+          "strokeStyle": "normal",
+          "endStrokeCap": "stealth"
+        },
+        "startPosition": {
+          "x": 320.0,
+          "y": 200.0
+        },
+        "endPosition": {
+          "x": 450.0,
+          "y": 200.0
+        }
+      }
+    ]
+  }
+}

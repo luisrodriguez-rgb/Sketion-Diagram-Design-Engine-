@@ -1,72 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40.0 -40.0 1595.0 370.0" width="1595.0" height="370.0">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-40.0 -40.0 1869.8 820.0" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
   <defs>
     <style>
-      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap");
-      text { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+      text:not([font-family]) { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
     </style>
-    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-      <polygon points="0 0, 10 3.5, 0 7" fill="#2563EB" />
+    <marker id="arrowhead-0f172a" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#0F172A" />
     </marker>
-    <marker id="arrowhead-hero" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-      <polygon points="0 0, 10 3.5, 0 7" fill="#D93829" />
+    <marker id="arrowhead-b91c1c" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#B91C1C" />
     </marker>
-    <marker id="arrowhead-danger" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-      <polygon points="0 0, 10 3.5, 0 7" fill="#DC2626" />
+    <marker id="arrowhead-default" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#64748B" />
     </marker>
   </defs>
-  <rect x="-40.0" y="-40.0" width="1595.0" height="370.0" fill="#FFFFFF" />
-  <rect x="0.0" y="0.0" width="1515.0" height="290.0" rx="0.0" fill="transparent" stroke="#CBD5E1" stroke-width="1.5" />
-  <rect x="60.0" y="60.0" width="280.0" height="165.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
-  <rect x="60.0" y="60.0" width="280.0" height="35.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
-  <text x="74.0" y="81.0" fill="#0F172A" font-size="12px" font-weight="400">TABLE: USERS</text>
-  <text x="74.0" y="117.0" fill="#0F172A" font-size="12px" font-weight="400">id</text>
-  <text x="200.0" y="116.0" fill="#64748B" font-size="11px" font-weight="400">UUID [PK]</text>
-  <text x="74.0" y="147.0" fill="#0F172A" font-size="12px" font-weight="400">email</text>
-  <text x="200.0" y="146.0" fill="#64748B" font-size="11px" font-weight="400">VARCHAR(255)</text>
-  <text x="74.0" y="177.0" fill="#0F172A" font-size="12px" font-weight="400">full_name</text>
-  <text x="200.0" y="176.0" fill="#64748B" font-size="11px" font-weight="400">VARCHAR(120)</text>
-  <text x="74.0" y="207.0" fill="#0F172A" font-size="12px" font-weight="400">created_at</text>
-  <text x="200.0" y="206.0" fill="#64748B" font-size="11px" font-weight="400">TIMESTAMP</text>
-  <rect x="440.0" y="60.0" width="280.0" height="195.0" rx="6.0" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.5" />
-  <rect x="440.0" y="60.0" width="280.0" height="35.0" rx="6.0" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1.0" />
-  <text x="454.0" y="81.0" fill="#0F172A" font-size="12px" font-weight="400">TABLE: ORDERS</text>
-  <text x="454.0" y="117.0" fill="#0F172A" font-size="12px" font-weight="400">id</text>
-  <text x="580.0" y="116.0" fill="#64748B" font-size="11px" font-weight="400">UUID [PK]</text>
-  <text x="454.0" y="147.0" fill="#0F172A" font-size="12px" font-weight="400">user_id</text>
-  <text x="580.0" y="146.0" fill="#64748B" font-size="11px" font-weight="400">UUID [FK]</text>
-  <text x="454.0" y="177.0" fill="#0F172A" font-size="12px" font-weight="400">amount</text>
-  <text x="580.0" y="176.0" fill="#64748B" font-size="11px" font-weight="400">DECIMAL(12,2)</text>
-  <text x="454.0" y="207.0" fill="#0F172A" font-size="12px" font-weight="400">status</text>
-  <text x="580.0" y="206.0" fill="#64748B" font-size="11px" font-weight="400">VARCHAR(32)</text>
-  <text x="454.0" y="237.0" fill="#0F172A" font-size="12px" font-weight="400">created_at</text>
-  <text x="580.0" y="236.0" fill="#64748B" font-size="11px" font-weight="400">TIMESTAMP</text>
-  <rect x="840.0" y="60.0" width="280.0" height="195.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
-  <rect x="840.0" y="60.0" width="280.0" height="35.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
-  <text x="854.0" y="81.0" fill="#0F172A" font-size="12px" font-weight="400">TABLE: PAYMENTS</text>
-  <text x="854.0" y="117.0" fill="#0F172A" font-size="12px" font-weight="400">id</text>
-  <text x="980.0" y="116.0" fill="#64748B" font-size="11px" font-weight="400">UUID [PK]</text>
-  <text x="854.0" y="147.0" fill="#0F172A" font-size="12px" font-weight="400">order_id</text>
-  <text x="980.0" y="146.0" fill="#64748B" font-size="11px" font-weight="400">UUID [FK]</text>
-  <text x="854.0" y="177.0" fill="#0F172A" font-size="12px" font-weight="400">processor_tx_id</text>
-  <text x="980.0" y="176.0" fill="#64748B" font-size="11px" font-weight="400">VARCHAR(64)</text>
-  <text x="854.0" y="207.0" fill="#0F172A" font-size="12px" font-weight="400">status</text>
-  <text x="980.0" y="206.0" fill="#64748B" font-size="11px" font-weight="400">VARCHAR(20)</text>
-  <text x="854.0" y="237.0" fill="#0F172A" font-size="12px" font-weight="400">captured_at</text>
-  <text x="980.0" y="236.0" fill="#64748B" font-size="11px" font-weight="400">TIMESTAMP</text>
-  <rect x="1200.0" y="60.0" width="280.0" height="195.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
-  <rect x="1200.0" y="60.0" width="280.0" height="35.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
-  <text x="1214.0" y="81.0" fill="#0F172A" font-size="12px" font-weight="400">TABLE: AUDIT_LOGS</text>
-  <text x="1214.0" y="117.0" fill="#0F172A" font-size="12px" font-weight="400">id</text>
-  <text x="1340.0" y="116.0" fill="#64748B" font-size="11px" font-weight="400">BIGINT [PK]</text>
-  <text x="1214.0" y="147.0" fill="#0F172A" font-size="12px" font-weight="400">entity_id</text>
-  <text x="1340.0" y="146.0" fill="#64748B" font-size="11px" font-weight="400">UUID</text>
-  <text x="1214.0" y="177.0" fill="#0F172A" font-size="12px" font-weight="400">action</text>
-  <text x="1340.0" y="176.0" fill="#64748B" font-size="11px" font-weight="400">VARCHAR(50)</text>
-  <text x="1214.0" y="207.0" fill="#0F172A" font-size="12px" font-weight="400">payload</text>
-  <text x="1340.0" y="206.0" fill="#64748B" font-size="11px" font-weight="400">JSONB</text>
-  <text x="1214.0" y="237.0" fill="#0F172A" font-size="12px" font-weight="400">timestamp</text>
-  <text x="1340.0" y="236.0" fill="#64748B" font-size="11px" font-weight="400">TIMESTAMP</text>
-  <line x1="340.0" y1="105.0" x2="440.0" y2="135.0" stroke="#D93829" stroke-width="1.5" marker-end="url(#arrowhead-hero)" />
-  <line x1="720.0" y1="105.0" x2="840.0" y2="135.0" stroke="#D93829" stroke-width="1.5" marker-end="url(#arrowhead-hero)" />
-  <line x1="1120.0" y1="105.0" x2="1200.0" y2="105.0" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="6,6" marker-end="url(#arrowhead)" />
+  <rect x="-40.0" y="-40.0" width="1869.8" height="820.0" fill="#FFFFFF" />
+  <rect x="0.0" y="0.0" width="1789.8" height="740.0" rx="0.0" fill="transparent" stroke="#CBD5E1" stroke-width="1.5" />
+  <text x="6.0" y="-8.0" fill="#475569" font-size="11.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif">Fintech Clearinghouse</text>
+  <text x="50.0" y="41.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">SKETION 11.0 · RED · EXECUTIVE VALUE CHAIN &amp; STRATEGY</text>
+  <text x="50.0" y="70.0" fill="#0F172A" font-size="20.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">FINTECH CLEARINGHOUSE</text>
+  <rect x="1525.0" y="38.0" width="159.0" height="32.0" rx="6.0" fill="#F8FAFC" stroke="#F8FAFC" stroke-width="1.5" />
+  <text x="1537.0" y="58.0" fill="#0F172A" font-size="12.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">EXECUTIVE KPI VIEW</text>
+  <line x1="50.0" y1="80.0" x2="1710.0" y2="80.0" stroke="#475569" stroke-width="1.2" />
+  <rect x="50.0" y="105.0" width="1660.0" height="170.0" rx="6.0" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.2" />
+  <text x="66.0" y="126.0" fill="#0F172A" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">INGESTA</text>
+  <rect x="80.0" y="141.0" width="788.0" height="118.0" rx="6.0" fill="#F8FAFC" stroke="#F38020" stroke-width="1.5" stroke-dasharray="6,6" />
+  <rect x="80.0" y="141.0" width="788.0" height="32.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <svg x="92.0" y="147.0" width="20.0" height="20.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+  <text x="118.0" y="160.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">CLOUDFLARE WAF (SECURITY EDGE)</text>
+  <text x="96.0" y="194.0" fill="#334155" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">• mTLS 1.3 · Rate Limiting · WAF</text>
+  <rect x="892.0" y="141.0" width="788.0" height="90.0" rx="6.0" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5" />
+  <ellipse cx="922.0" cy="169.0" rx="18.0" ry="18.0" fill="#F1F5F9" stroke="#0F172A" stroke-width="1.2" />
+  <svg x="912.0" y="159.0" width="20.0" height="20.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.85"/></svg>
+  <text x="950.0" y="166.0" fill="#0F172A" font-size="13.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Web Client</text>
+  <text x="950.0" y="181.0" fill="#475569" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">ACTOR</text>
+  <line x1="880.0" y1="275.0" x2="880.0" y2="297.0" stroke="#0F172A" stroke-width="2.0" marker-end="url(#arrowhead-0f172a)" />
+  <rect x="50.0" y="297.0" width="1660.0" height="157.0" rx="6.0" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.8" />
+  <text x="66.0" y="318.0" fill="#B91C1C" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">CORE</text>
+  <rect x="80.0" y="333.0" width="1600.0" height="105.0" rx="0.0" fill="#FFFFFF" stroke="#B91C1C" stroke-width="2.0" />
+  <text x="92.0" y="351.0" fill="#B91C1C" font-size="8.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">[ HERO CORE ]</text>
+  <text x="92.0" y="370.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Payment Saga Core</text>
+  <line x1="880.0" y1="454.0" x2="880.0" y2="476.0" stroke="#B91C1C" stroke-width="2.0" marker-end="url(#arrowhead-b91c1c)" />
+  <rect x="50.0" y="476.0" width="1660.0" height="167.0" rx="6.0" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.2" />
+  <text x="66.0" y="497.0" fill="#0F172A" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">STORAGE</text>
+  <rect x="80.0" y="520.0" width="788.0" height="107.0" rx="6.0" fill="#F8FAFC" stroke="#336791" stroke-width="1.5" />
+  <ellipse cx="474.0" cy="520.0" rx="394.0" ry="8.1" fill="#F8FAFC" stroke="#336791" stroke-width="1.5" />
+  <rect x="94.0" y="536.1" width="105.0" height="18.0" rx="6.0" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.0" />
+  <text x="98.0" y="547.1" fill="#1E40AF" font-size="9.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">DATABASE ACID</text>
+  <svg x="838.0" y="536.1" width="18.0" height="18.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#336791" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+  <text x="94.0" y="573.1" fill="#0F172A" font-size="13.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">PostgreSQL</text>
+  <rect x="892.0" y="512.0" width="788.0" height="115.0" rx="6.0" fill="#F8FAFC" stroke="#231F20" stroke-width="1.8" />
+  <rect x="904.0" y="522.0" width="80.8" height="20.0" rx="6.0" fill="#E5E5E5" stroke="#A3A3A3" stroke-width="1.0" />
+  <text x="908.0" y="534.0" fill="#111111" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">STREAMING</text>
+  <text x="996.8" y="535.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">KAFKA</text>
+  <svg x="1646.0" y="522.0" width="18.0" height="18.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#333333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="4" height="14" rx="1"/><rect x="10" y="5" width="4" height="14" rx="1"/><rect x="17" y="5" width="4" height="14" rx="1"/><line x1="7" y1="12" x2="10" y2="12"/><line x1="14" y1="12" x2="17" y2="12"/></svg>
+  <rect x="907.0" y="550.0" width="758.0" height="67.0" rx="6.0" fill="#FFFFFF" stroke="#231F20" stroke-width="1.0" />
+  <text x="915.0" y="587.0" fill="#1E293B" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">▸ events.v1</text>
+  <text x="50.0" y="680.0" fill="#64748B" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">LEGEND</text>
+  <rect x="120.0" y="669.0" width="24.0" height="14.0" rx="4.9" fill="#FFF5F2" stroke="#B91C1C" stroke-width="1.5" />
+  <text x="150.0" y="681.0" fill="#334155" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Núcleo / Flujo Crítico Hero</text>
+  <rect x="377.5" y="669.0" width="24.0" height="14.0" rx="4.9" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.5" />
+  <text x="407.5" y="681.0" fill="#334155" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Componentes &amp; Persistencia</text>
+  <text x="891.8" y="681.0" fill="#64748B" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Arquitectura en Red: Topología polimórfica desacoplada por capas y dialecto de audiencia.</text>
 </svg>

@@ -2,12 +2,40 @@
 
 <img src="../assets/logo.png" alt="Sketion Official Logo" width="130"/>
 
-# Sketion Visual Showcase Gallery (v10.0 GA)
+# Sketion Visual Showcase Gallery (v11.0 GA)
 
-**Catálogo Canónico de los 27 Tipos Visuales de Diagram Design & Arquitectura Editorial.**  
+**Catálogo Canónico de los 27 Tipos Visuales de Diagram Design & Arquitectura Editorial y Muestrario v11.0.**  
 *Todos los diagramas son generados por el motor de forma 100% autónoma y exportados en formato vectorial web estándar (`.svg`) y editable nativo (`.excalidraw`).*
 
 </div>
+
+---
+
+## 0. Muestrario Destacado Sketion v11.0 (`showcase_v11/`)
+
+Ejemplos end-to-end generados con la arquitectura **Sketion v11.0 GA** (estética BLUEPRINT dark, MONO acromático estricto, Swimlane con `ManhattanRouter`, retención 100% en prompts densos, dominios no-software y modelo ER con carriles U-drop dedicados):
+
+| # | Escenario / Dominio | Motor / Tema | Artefactos |
+| :--- | :--- | :--- | :--- |
+| **01** | **Fintech Zero-Trust Core** | `SECURITY_BARRIER` + `BLUEPRINT` (`#0B1120`) | [SVG](showcase_v11/01_blueprint_fintech_zero_trust.svg) · [Excalidraw](showcase_v11/01_blueprint_fintech_zero_trust.excalidraw) |
+| **02** | **Router Polimórfico Multi-Forma** | `LayoutSolver(HIERARCHICAL)` + `MONO` | [SVG](showcase_v11/02_mono_polymorphic_solver.svg) · [Excalidraw](showcase_v11/02_mono_polymorphic_solver.excalidraw) |
+| **03** | **Triage Clínico por Carriles** | `LayoutSolver(SWIMLANE)` + `ManhattanRouter` | [SVG](showcase_v11/03_swimlane_clinical_manhattan.svg) · [Excalidraw](showcase_v11/03_swimlane_clinical_manhattan.excalidraw) |
+| **04** | **Ecosistema Salud (14 Entidades)** | `render({"prompt": ...})` retención 100% | [SVG](showcase_v11/04_dense_clinical_14_entities.svg) · [Excalidraw](showcase_v11/04_dense_clinical_14_entities.excalidraw) |
+| **05** | **Cadena de Valor Café Especial** | `VALUE_CHAIN` (no-software) + `audience="operations"` | [SVG](showcase_v11/05_coffee_value_chain_non_tech.svg) · [Excalidraw](showcase_v11/05_coffee_value_chain_non_tech.excalidraw) |
+| **06** | **Modelo Relacional Clínico (ER)** | `ER_DATA_MODEL` + U-drop `track_y` | [SVG](showcase_v11/06_er_clinical_relationships.svg) · [Excalidraw](showcase_v11/06_er_clinical_relationships.excalidraw) |
+
+<p align="center">
+  <img src="showcase_v11/01_blueprint_fintech_zero_trust.svg" alt="01 Fintech Zero-Trust BLUEPRINT" width="49%"/>
+  <img src="showcase_v11/02_mono_polymorphic_solver.svg" alt="02 Polymorphic Solver MONO" width="49%"/>
+</p>
+<p align="center">
+  <img src="showcase_v11/03_swimlane_clinical_manhattan.svg" alt="03 Clinical Swimlane ManhattanRouter" width="49%"/>
+  <img src="showcase_v11/04_dense_clinical_14_entities.svg" alt="04 Dense 14 Entities Clinical" width="49%"/>
+</p>
+<p align="center">
+  <img src="showcase_v11/05_coffee_value_chain_non_tech.svg" alt="05 Specialty Coffee Value Chain" width="49%"/>
+  <img src="showcase_v11/06_er_clinical_relationships.svg" alt="06 Clinical ER Data Model" width="49%"/>
+</p>
 
 ---
 

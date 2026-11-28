@@ -19,49 +19,67 @@
 
 ---
 
-## Muestrario Visual Destacado (Generated SVGs)
+## Muestrario Visual Destacado Sketion v11.0 (Generated SVGs)
+
+Todos los diagramas abajo fueron generados directamente por el motor (`VCS >= 99.1`, `0` errores WCAG, `0` colisiones) e inspeccionados en `.svg` y `.excalidraw`:
 
 <div align="center">
 
-### Arquitectura Cloud y Microservicios (`architecture`)
+### 1. Fintech Zero-Trust & Bypass Seguro (`compose` + `BLUEPRINT` `#0B1120`)
 <p align="center">
-  <img src="docs/gallery/27_types/01_architecture.svg" alt="Architecture Cloud Diagram" width="100%"/>
+  <img src="docs/gallery/showcase_v11/01_blueprint_fintech_zero_trust.svg" alt="Fintech Zero-Trust Blueprint Dark Diagram" width="100%"/>
 </p>
+
+[Ver SVG](docs/gallery/showcase_v11/01_blueprint_fintech_zero_trust.svg) · [Abrir Excalidraw](docs/gallery/showcase_v11/01_blueprint_fintech_zero_trust.excalidraw)
 
 ---
 
-### Diagrama de Venn de Conjuntos Cruzados (`venn`)
+### 2. Router Polimórfico Multi-Forma (`LayoutSolver(HIERARCHICAL)` + `MONO` Acromático)
 <p align="center">
-  <img src="docs/gallery/27_types/12_venn.svg" alt="Venn Diagram 3 Sets" width="100%"/>
+  <img src="docs/gallery/showcase_v11/02_mono_polymorphic_solver.svg" alt="Strict Achromatic Mono Polymorphic Layout Solver" width="100%"/>
 </p>
+
+[Ver SVG](docs/gallery/showcase_v11/02_mono_polymorphic_solver.svg) · [Abrir Excalidraw](docs/gallery/showcase_v11/02_mono_polymorphic_solver.excalidraw)
 
 ---
 
-### Modelo Relacional de Base de Datos PK/FK (`er_data_model`)
+### 3. Triage Clínico por Carriles (`LayoutSolver(SWIMLANE)` + `ManhattanRouter`)
 <p align="center">
-  <img src="docs/gallery/27_types/05_er_data_model.svg" alt="ER Data Model" width="100%"/>
+  <img src="docs/gallery/showcase_v11/03_swimlane_clinical_manhattan.svg" alt="Clinical Triage Swimlane ManhattanRouter" width="100%"/>
 </p>
+
+[Ver SVG](docs/gallery/showcase_v11/03_swimlane_clinical_manhattan.svg) · [Abrir Excalidraw](docs/gallery/showcase_v11/03_swimlane_clinical_manhattan.excalidraw)
 
 ---
 
-### Matriz de Permisos y Seguridad por Rol (`dp_security_matrix`)
+### 4. Ecosistema Clínico Denso de 14 Entidades (`render({"prompt": ...})` Retención 100%)
 <p align="center">
-  <img src="docs/gallery/27_types/26_dp_security_matrix.svg" alt="Security Matrix" width="100%"/>
+  <img src="docs/gallery/showcase_v11/04_dense_clinical_14_entities.svg" alt="Dense 14 Entities Clinical Ecosystem" width="100%"/>
 </p>
+
+[Ver SVG](docs/gallery/showcase_v11/04_dense_clinical_14_entities.svg) · [Abrir Excalidraw](docs/gallery/showcase_v11/04_dense_clinical_14_entities.excalidraw)
 
 ---
 
-### Radar Multidimensional de Capacidades (`radar_spider`)
+### 5. Dominio No-Software: Cadena de Valor de Café Especial (`VALUE_CHAIN` + `audience="operations"`)
 <p align="center">
-  <img src="docs/gallery/27_types/16_radar_spider.svg" alt="Radar Spider Polygon" width="100%"/>
+  <img src="docs/gallery/showcase_v11/05_coffee_value_chain_non_tech.svg" alt="Specialty Coffee Value Chain Diagram" width="100%"/>
 </p>
+
+[Ver SVG](docs/gallery/showcase_v11/05_coffee_value_chain_non_tech.svg) · [Abrir Excalidraw](docs/gallery/showcase_v11/05_coffee_value_chain_non_tech.excalidraw)
 
 ---
 
-### Cronograma y Fases con Milestone Gate (`gantt`)
+### 6. Modelo Relacional Clínico PK/FK con Carriles U-Drop (`ER_DATA_MODEL`)
 <p align="center">
-  <img src="docs/gallery/27_types/20_gantt.svg" alt="Gantt Timeline Chart" width="100%"/>
+  <img src="docs/gallery/showcase_v11/06_er_clinical_relationships.svg" alt="Clinical ER Data Model Diagram" width="100%"/>
 </p>
+
+[Ver SVG](docs/gallery/showcase_v11/06_er_clinical_relationships.svg) · [Abrir Excalidraw](docs/gallery/showcase_v11/06_er_clinical_relationships.excalidraw)
+
+---
+
+**[Explorar el catálogo completo de los 27 tipos visuales + Muestrario v11.0](docs/gallery/README.md)**
 
 </div>
 
@@ -245,45 +263,50 @@ pip install -e .
 
 ```python
 import sketion
+from design.theme_engine import ThemeEngine, VisualStyleType
 
-# 1. Renderizar un diagrama solicitando cualquiera de los 27 tipos visuales
-result = sketion.render(
-    payload={
-        "title": "Global Fintech Settlement Platform",
-        "layers": [
-            {
-                "name": "1. Perímetro Zero-Trust",
-                "entities": [
-                    {"label": "Cloudflare Global WAF", "role": "security"},
-                    {"label": "React.js Web Portal", "role": "actor"}
-                ]
-            },
-            {
-                "name": "2. High-Throughput Core",
-                "entities": [
-                    {"label": "Payment Saga Orchestrator", "role": "service", "is_hero": True}
-                ]
-            },
-            {
-                "name": "3. Streaming & Persistencia",
-                "entities": [
-                    {"label": "Apache Kafka Event Bus", "role": "stream"},
-                    {"label": "Aurora PostgreSQL", "role": "database"}
-                ]
-            }
-        ]
-    },
-    audience="engineer",        # engineer | executive | operations | auditor
-    archetype="architecture",   # Cualquiera de los 27 tipos o 'auto'
-    aspect_ratio="16:9"         # 16:9 | 4:3 | 1:1 | 3:4 | auto
+# A. Composición autónoma desde lenguaje natural + tema visual
+#    Estilos oficiales: NEUTRAL (EDITORIAL), INSTITUTIONAL, TECH, ENGINEERING, EDUCATION, MONO, BLUEPRINT
+comp = sketion.compose(
+    prompt=(
+        "Arquitectura Fintech Zero-Trust: Cloudflare WAF filtra tráfico y lo envía a API Gateway, "
+        "que enruta al Core de Pagos para publicar eventos en Kafka y persistir en Aurora Ledger DB."
+    ),
+    style=VisualStyleType.BLUEPRINT,
 )
+print(f"VCS={comp.vcs_score:.1f} | certified={comp.loop_report.is_certified}")
+comp.export("fintech_blueprint.excalidraw")
+comp.export("fintech_blueprint.svg", format="svg")
 
-# 2. Imprimir la traza explicable de diseño (Explainability)
-print(result.explain())
+# B. Renderizado directo de cualquiera de los 27 tipos visuales con payload estructurado
+er_res = sketion.render(
+    payload={
+        "title": "Modelo Relacional Clínico",
+        "entities": [
+            {"name": "pacientes", "fields": [("id", "UUID [PK]"), ("documento", "VARCHAR(32)")]},
+            {"name": "citas", "is_hero": True, "fields": [("id", "UUID [PK]"), ("paciente_id", "UUID [FK]")]},
+        ],
+        "relationships": [
+            {"from": "pacientes", "to": "citas", "cardinality": "1:N agenda"},
+        ],
+    },
+    archetype=sketion.VisualType27.ER_DATA_MODEL,
+    audience="engineer",
+)
+print(er_res.explain())
+er_res.export("modelo_clinico.svg", format="svg")
 
-# 3. Exportar a formato Excalidraw nativo o SVG vectorial estándar
-result.export("fintech_architecture.excalidraw")
-result.export("fintech_architecture.svg", format="svg")
+# C. Layout polimórfico por carriles (SWIMLANE + ManhattanRouter)
+palette = ThemeEngine.get_palette(VisualStyleType.INSTITUTIONAL)
+scene = sketion.ExcalidrawScene(roughness=0, bg_color=palette.background)
+fid = scene.add_frame("TRIAGE CLINICO", 20.0, 20.0, 1400.0, 620.0)
+solver = sketion.LayoutSolver(algorithm=sketion.LayoutAlgorithm.SWIMLANE, origin_x=60.0, origin_y=90.0)
+solver.add_node("pac", "Recepción Urgencias", role="actor", shape="actor", layer_index=0, group="ADMISION", description="Validación EPS")
+solver.add_node("tri", "Comité Triaje IA", role="service", is_hero=True, badge="HERO TRIAGE", layer_index=1, group="EVALUACION", description="Prioridad I-V")
+solver.connect("pac", "tri", label="clasificar")
+solver.render_to_scene(scene, frame_id=fid, theme=palette)
+scene.auto_fit_frame(fid, padding=42.0)
+sketion.export(scene, "triage_swimlane.svg", format="svg")
 ```
 
 ---

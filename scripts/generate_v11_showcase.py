@@ -244,6 +244,56 @@ def generate_showcase():
     )
     sc_poly.auto_fit_frame(fid_poly, padding=40.0)
     _export_and_verify("08_polymorphic_shapes_and_user_assets", sc_poly)
+
+    # 9. Real Input Adapter: docker-compose.yml -> BLUEPRINT Topology (v12.1)
+    sample_compose = """
+services:
+  web_portal:
+    image: nextjs:14-alpine
+    ports:
+      - "3000:3000"
+    depends_on:
+      - edge_gateway
+  edge_gateway:
+    image: nginx:1.27-alpine
+    ports:
+      - "443:443"
+    depends_on:
+      - fastapi_core
+  fastapi_core:
+    image: python:3.12-fastapi
+    depends_on:
+      - openai_worker
+      - kafka_bus
+      - postgres_db
+      - redis_cache
+  openai_worker:
+    image: openai/agent-worker:latest
+    depends_on:
+      - kafka_bus
+  kafka_bus:
+    image: bitnami/kafka:3.7
+  postgres_db:
+    image: postgres:16-alpine
+  redis_cache:
+    image: redis:7-alpine
+"""
+    res_dc = sketion.from_source(
+        sample_compose,
+        source_type="docker_compose",
+        style=VisualStyleType.BLUEPRINT,
+        title="DOCKER COMPOSE -> TOPOLOGIA CLOUD (ADAPTER v12.1)",
+    )
+    _export_and_verify("09_adapter_docker_compose_infra", res_dc.scene)
+
+    # 10. Real Input Adapter: Repository AST Scanner on Sketion's own codebase (v12.1)
+    res_repo = sketion.from_source(
+        workspace_dir,
+        source_type="repo",
+        style=VisualStyleType.INSTITUTIONAL,
+        title="SKETION CODEBASE — MAPA AST DE MODULOS (ADAPTER v12.1)",
+    )
+    _export_and_verify("10_adapter_repo_architecture_map", res_repo.scene)
     print("=" * 95)
 
 

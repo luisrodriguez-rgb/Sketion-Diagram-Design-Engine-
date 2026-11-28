@@ -169,9 +169,9 @@ class ThemeEngine:
         # 6. SKETION_MONO (Grayscale puro)
         VisualStyleType.MONO: SemanticColorRole(
             background="#FFFFFF", surface="#F8F8F8", surface_elevated="#EEEEEE",
-            border="#CCCCCC", primary="#111111", secondary="#666666", accent="#333333",
-            success="#333333", warning="#666666", danger="#111111",
-            neutral="#999999", connector="#111111", text_main="#111111", text_muted="#666666",
+            border="#CCCCCC", primary="#111111", secondary="#555555", accent="#333333",
+            success="#333333", warning="#555555", danger="#111111",
+            neutral="#777777", connector="#111111", text_main="#111111", text_muted="#555555",
             data="#333333", ai="#333333", security="#111111",
             process_val_added="#333333", process_waste="#111111"
         ),

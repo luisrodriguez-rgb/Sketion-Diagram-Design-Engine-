@@ -125,7 +125,7 @@ class SVGExporter:
         arrow_colors: Set[str] = set()
         for el in elements:
             if el.get("type") == "arrow":
-                stroke = el.get("strokeColor", "#64748B")
+                stroke = el.get("strokeColor", "#555555")
                 arrow_colors.add(stroke)
 
         svg_parts: List[str] = [
@@ -147,9 +147,9 @@ class SVGExporter:
             svg_parts.append(f'      <polygon points="0 0, 10 3.5, 0 7" fill="{html.escape(c, quote=True)}" />')
             svg_parts.append('    </marker>')
 
-        # Marcador por defecto
+        # Marcador por defecto (acromático para compatibilidad MONO y claridad WCAG)
         svg_parts.append('    <marker id="arrowhead-default" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">')
-        svg_parts.append('      <polygon points="0 0, 10 3.5, 0 7" fill="#64748B" />')
+        svg_parts.append('      <polygon points="0 0, 10 3.5, 0 7" fill="#555555" />')
         svg_parts.append('    </marker>')
         svg_parts.append('  </defs>')
 
@@ -193,8 +193,8 @@ class SVGExporter:
 
             if t == "frame":
                 rx = min(6.0, max(0.0, min(w, h) * 0.25)) if el.get("roundness") else 0.0
-                f_stroke = "#475569" if (canvas_is_dark and str(stroke).upper() in ("#CBD5E1", "#0F172A", "#E2E8F0")) else stroke
-                f_label_col = "#CBD5E1" if canvas_is_dark else "#475569"
+                f_stroke = "#555555" if (canvas_is_dark and str(stroke).upper() in ("#CBD5E1", "#0F172A", "#E2E8F0", "#CCCCCC")) else stroke
+                f_label_col = "#D4D4D4" if canvas_is_dark else "#555555"
                 svg_parts.append(
                     f'  <rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx:.1f}" '
                     f'fill="{html.escape(str(bg), quote=True)}" stroke="{html.escape(str(f_stroke), quote=True)}" '

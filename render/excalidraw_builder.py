@@ -214,9 +214,9 @@ class ExcalidrawScene:
             "locked": False
         }
 
-    def add_frame(self, name: str, x: float, y: float, w: float, h: float) -> str:
+    def add_frame(self, name: str, x: float, y: float, w: float, h: float, stroke: str = "#CCCCCC") -> str:
         """Crea un frame contenedor en el canvas."""
-        elem = self._base_element("frame", x, y, w, h, stroke_color="#CBD5E1", bg_color="transparent")
+        elem = self._base_element("frame", x, y, w, h, stroke_color=stroke, bg_color="transparent")
         elem["name"] = name
         self.elements.append(elem)
         return elem["id"]
@@ -388,6 +388,7 @@ class ExcalidrawScene:
         final_bg = "#FFF5F2" if is_hero else bg
         stroke_w = 2.0 if is_hero else 1.5
         is_dark = self._is_bg_dark(final_bg)
+        is_mono = (not is_dark) and _is_gray_hex(final_bg) and _is_gray_hex(final_stroke)
 
         usable_w = max(80.0, w - 32.0)
         tit_avail_w = max(60.0, w - 58.0) if icon else usable_w
@@ -403,19 +404,24 @@ class ExcalidrawScene:
         container = self.add_rect(x, y, w, eff_h, bg=final_bg, stroke=final_stroke, stroke_w=stroke_w, roundness_type=3, frame_id=frame_id)
 
         if badge:
-            b_bg = "#1E293B" if is_dark else ("#FEE2E2" if is_hero else "#F1F5F9")
-            b_str = final_stroke if is_dark else ("#FCA5A5" if is_hero else "#CBD5E1")
-            b_col = "#F8FAFC" if is_dark else ("#B91C1C" if is_hero else "#334155")
+            if is_dark:
+                b_bg, b_str, b_col = "#1E293B", final_stroke, "#F8FAFC"
+            elif is_mono:
+                b_bg, b_str, b_col = "#E5E5E5", "#A3A3A3", "#111111"
+            else:
+                b_bg = "#FEE2E2" if is_hero else "#F1F5F9"
+                b_str = "#FCA5A5" if is_hero else "#CBD5E1"
+                b_col = "#B91C1C" if is_hero else "#334155"
             bw = max(60.0, len(badge) * 7.2 + 16.0)
             self.add_rect(x + 14.0, y + 12.0, bw, 20.0, bg=b_bg, stroke=b_str, stroke_w=1.0, roundness_type=3, frame_id=frame_id)
             self.add_text(x + 18.0, y + 14.0, badge, font_size=10, font_family=2, color=b_col, frame_id=frame_id)
 
         if icon:
-            ico_col = "#E2E8F0" if is_dark else final_stroke
+            ico_col = "#E2E8F0" if is_dark else ("#333333" if is_mono else final_stroke)
             self.add_icon(icon, x + w - 38.0, y + 12.0, size=22.0, color=ico_col, frame_id=frame_id)
 
-        tit_col = "#F8FAFC" if is_dark else "#0F172A"
-        bul_col = "#CBD5E1" if is_dark else "#334155"
+        tit_col = "#F8FAFC" if is_dark else ("#111111" if is_mono else "#0F172A")
+        bul_col = "#CBD5E1" if is_dark else ("#333333" if is_mono else "#334155")
         self.add_text(x + 16.0, y + tit_offset, wrapped_title, font_size=15, font_family=2, color=tit_col, frame_id=frame_id)
         if wrapped_bullets:
             self.add_text(x + 16.0, y + bullets_offset, "\n".join(wrapped_bullets), font_size=12, font_family=2, color=bul_col, frame_id=frame_id)
@@ -529,9 +535,10 @@ class ExcalidrawScene:
 
             # Fondo protector adaptado a tema claro u oscuro y texto WCAG >= 4.5:1
             dark_canvas = _is_dark_hex(self.bg_color)
+            mono_arrow = (not dark_canvas) and _is_gray_hex(stroke) and _is_gray_hex(self.bg_color)
             pill_bg_col = "#1E293B" if dark_canvas else "#FFFFFF"
-            pill_stroke_col = stroke if dark_canvas else "#CBD5E1"
-            pill_txt_col = _ensure_readable_fg(stroke, pill_bg_col)
+            pill_stroke_col = stroke if dark_canvas else ("#CCCCCC" if mono_arrow else "#CBD5E1")
+            pill_txt_col = _ensure_readable_fg(stroke, pill_bg_col, mono=mono_arrow)
             pill_bg = self.add_rect(mid_x, mid_y, pill_w, pill_h, bg=pill_bg_col,
                                     stroke=pill_stroke_col, stroke_w=1.0, roundness_type=3, frame_id=frame_id)
 
@@ -843,10 +850,10 @@ class ExcalidrawScene:
             card_stroke = "#D93829" if (is_hero and stroke == "#0C0C0C") else stroke
         card_stroke_w = 2.0 if is_hero else 1.5
         is_dark = self._is_bg_dark(card_bg)
-        is_mono = (_is_gray_hex(card_bg) and _is_gray_hex(card_stroke) and _is_gray_hex(text_color) and not is_hero) or (_is_gray_hex(card_bg) and _is_gray_hex(card_stroke) and text_color in ("#111111", "#333333"))
+        is_mono = (not is_dark) and _is_gray_hex(card_bg) and _is_gray_hex(card_stroke) and _is_gray_hex(text_color)
 
         eff_text_col = "#F8FAFC" if (is_dark and text_color in ("#0F172A", "#0C0C0C")) else text_color
-        eff_sub_col = "#CBD5E1" if is_dark else "#475569"
+        eff_sub_col = "#CBD5E1" if is_dark else ("#555555" if is_mono else "#475569")
 
         tit_fs = font_size if font_size is not None else (14 if w < 320.0 else 15)
         usable_text_w = max(60.0, w - 28.0)
@@ -1054,9 +1061,10 @@ class ExcalidrawScene:
             final_stroke, final_bg = stroke, bg
         stroke_w = 2.0 if is_hero else 1.5
         is_dark = self._is_bg_dark(final_bg)
+        is_mono = (not is_dark) and _is_gray_hex(final_bg) and _is_gray_hex(final_stroke) and (text_color in (None, "#111111", "#333333", "#0C0C0C"))
 
-        eff_text = text_color or ("#F8FAFC" if is_dark else "#0F172A")
-        eff_sub = "#CBD5E1" if is_dark else "#475569"
+        eff_text = text_color or ("#F8FAFC" if is_dark else ("#111111" if is_mono else "#0F172A"))
+        eff_sub = "#CBD5E1" if is_dark else ("#555555" if is_mono else "#475569")
 
         usable_w = max(80.0, w - 28.0)
         wrapped_title = _wrap_text(title, usable_w, 13)
@@ -1077,7 +1085,6 @@ class ExcalidrawScene:
 
         # 3. Badge & Icono en cabecera
         bw = max(55.0, len(badge) * 7.0 + 14.0)
-        is_mono = _is_gray_hex(final_bg) and _is_gray_hex(final_stroke) and (text_color in (None, "#111111", "#333333"))
         if is_dark:
             b_bg, b_str = "#1E293B", final_stroke
             b_col = _ensure_readable_fg(final_stroke, b_bg)
@@ -1116,7 +1123,8 @@ class ExcalidrawScene:
         else:
             final_stroke, final_bg = stroke, bg
         is_dark = self._is_bg_dark(final_bg)
-        eff_text = text_color or ("#F8FAFC" if is_dark else "#0F172A")
+        is_mono = (not is_dark) and _is_gray_hex(final_bg) and _is_gray_hex(final_stroke) and (text_color in (None, "#111111", "#333333", "#0C0C0C"))
+        eff_text = text_color or ("#F8FAFC" if is_dark else ("#111111" if is_mono else "#0F172A"))
 
         bw = max(70.0, len(badge) * 7.2 + 16.0)
         head_avail = max(80.0, w - (bw + 66.0))
@@ -1128,7 +1136,6 @@ class ExcalidrawScene:
         container = self.add_rect(x, y, w, eff_h, bg=final_bg, stroke=final_stroke, stroke_w=1.8, roundness_type=3, frame_id=frame_id)
 
         # Cabecera de Stream
-        is_mono = _is_gray_hex(final_bg) and _is_gray_hex(final_stroke) and (text_color in (None, "#111111", "#333333"))
         if is_dark:
             b_bg, b_str = "#1E293B", final_stroke
             b_col = _ensure_readable_fg(final_stroke, b_bg)
@@ -1149,7 +1156,7 @@ class ExcalidrawScene:
         slot_cnt = len(topics)
         slot_w = (w - 30.0 - (slot_cnt - 1) * 8.0) / max(1, slot_cnt)
         slot_bg = "#0F172A" if is_dark else "#FFFFFF"
-        slot_txt = "#E2E8F0" if is_dark else "#1E293B"
+        slot_txt = "#E2E8F0" if is_dark else ("#222222" if is_mono else "#1E293B")
         for i, top in enumerate(topics):
             sx = x + 15.0 + i * (slot_w + 8.0)
             sh = max(32.0, eff_h - (topics_y - y) - 10.0)
@@ -1169,10 +1176,11 @@ class ExcalidrawScene:
         Crea una barrera perimetral de seguridad Zero-Trust con altura automática para sus reglas.
         """
         is_dark = self._is_bg_dark(bg)
-        eff_text = text_color or ("#F8FAFC" if is_dark else "#0F172A")
-        eff_rule_col = "#CBD5E1" if is_dark else "#334155"
-        head_bg = "#1E293B" if is_dark else "#F1F5F9"
-        head_stroke = stroke if is_dark else "#CBD5E1"
+        is_mono = (not is_dark) and _is_gray_hex(bg) and _is_gray_hex(stroke) and (text_color in (None, "#111111", "#333333", "#0C0C0C"))
+        eff_text = text_color or ("#F8FAFC" if is_dark else ("#111111" if is_mono else "#0F172A"))
+        eff_rule_col = "#CBD5E1" if is_dark else ("#333333" if is_mono else "#334155")
+        head_bg = "#1E293B" if is_dark else ("#EEEEEE" if is_mono else "#F1F5F9")
+        head_stroke = stroke if is_dark else ("#CCCCCC" if is_mono else "#CBD5E1")
 
         wrapped_rules = [_wrap_text(f"• {r}", max(80.0, w - 32.0), 11) for r in rules]
         total_rule_lines = sum(len(wr.split("\n")) for wr in wrapped_rules)
@@ -1208,10 +1216,11 @@ class ExcalidrawScene:
         else:
             final_bg, final_stroke = bg, stroke
         is_dark = self._is_bg_dark(final_bg)
-        eff_text = text_color or ("#F8FAFC" if is_dark else "#0F172A")
-        eff_sub = "#CBD5E1" if is_dark else "#475569"
-        avatar_bg = "#1E293B" if is_dark else "#F1F5F9"
-        icon_col = ("#E2E8F0" if _is_dark_hex(final_stroke) else final_stroke) if is_dark else ("#334155" if _is_gray_hex(final_stroke) else final_stroke)
+        is_mono = (not is_dark) and _is_gray_hex(final_bg) and _is_gray_hex(final_stroke) and (text_color in (None, "#111111", "#333333", "#0C0C0C"))
+        eff_text = text_color or ("#F8FAFC" if is_dark else ("#111111" if is_mono else "#0F172A"))
+        eff_sub = "#CBD5E1" if is_dark else ("#555555" if is_mono else "#475569")
+        avatar_bg = "#1E293B" if is_dark else ("#EEEEEE" if is_mono else "#F1F5F9")
+        icon_col = ("#E2E8F0" if _is_dark_hex(final_stroke) else final_stroke) if is_dark else ("#333333" if is_mono else ("#334155" if _is_gray_hex(final_stroke) else final_stroke))
 
         usable_w = max(60.0, w - 70.0)
         wrapped_name = _wrap_text(name, usable_w, 13)
@@ -1503,11 +1512,18 @@ class ExcalidrawScene:
     def add_legend_footer(self, x: float, y: float, w: float,
                           swatches: Optional[List[Dict[str, Any]]] = None,
                           note: Optional[str] = None,
+                          mono: Optional[bool] = None,
                           frame_id: Optional[str] = None):
-        """Crea el bloque inferior de leyenda estructurada y filosofía editorial con adaptación a tema oscuro."""
+        """Crea el bloque inferior de leyenda estructurada y filosofía editorial con adaptación a tema oscuro y monocromo."""
         dark_canvas = _is_dark_hex(self.bg_color)
-        muted_col = "#94A3B8" if dark_canvas else "#64748B"
-        txt_col = "#E2E8F0" if dark_canvas else "#334155"
+        is_mono = bool(mono) if mono is not None else (
+            (not dark_canvas)
+            and _is_gray_hex(self.bg_color)
+            and bool(swatches)
+            and all(_is_gray_hex(str(sw.get("bg", "#FFFFFF"))) and _is_gray_hex(str(sw.get("stroke", "#111111"))) for sw in swatches)
+        )
+        muted_col = "#94A3B8" if dark_canvas else ("#555555" if is_mono else "#475569")
+        txt_col = "#E2E8F0" if dark_canvas else ("#222222" if is_mono else "#334155")
         self.add_text(x, y, "LEGEND", font_size=11, font_family=2, color=muted_col, frame_id=frame_id)
         
         cur_x = x + 70.0

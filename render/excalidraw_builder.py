@@ -7,12 +7,94 @@ Generador de escenas .excalidraw con:
 - Vinculación estricta containerId <-> boundElements
 """
 
+import base64
+import hashlib
 import json
-import random
-import string
 import math
+import os
+import random
+import re
+import string
+import struct
+import textwrap
 from typing import List, Dict, Any, Optional, Tuple, Union
 from layout.routing import compute_orthogonal_arrow
+
+
+def _is_dark_hex(color: Optional[str]) -> bool:
+    """Retorna True si un color hexadecimal representa un fondo oscuro."""
+    if not color or not isinstance(color, str):
+        return False
+    c = color.strip()
+    if c.startswith("#") and len(c) == 7:
+        try:
+            r = int(c[1:3], 16)
+            g = int(c[3:5], 16)
+            b = int(c[5:7], 16)
+            return (0.299 * r + 0.587 * g + 0.114 * b) < 120.0
+        except ValueError:
+            return False
+    return False
+
+
+def _is_gray_hex(color: Optional[str]) -> bool:
+    """Retorna True si el color hex pertenece a escala de grises pura (R≈G≈B)."""
+    if not color or not isinstance(color, str):
+        return False
+    c = color.strip()
+    if c.startswith("#") and len(c) == 7:
+        try:
+            r, g, b = int(c[1:3], 16), int(c[3:5], 16), int(c[5:7], 16)
+            return max(r, g, b) - min(r, g, b) <= 6
+        except ValueError:
+            return False
+    return False
+
+
+def _rel_luminance(color: str) -> float:
+    c = color.strip().lstrip("#")
+    if len(c) != 6:
+        return 1.0
+    rgb = []
+    for ch in (c[0:2], c[2:4], c[4:6]):
+        v = int(ch, 16) / 255.0
+        rgb.append(v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
+
+
+def _ensure_readable_fg(fg: str, bg: str, mono: bool = False) -> str:
+    """Garantiza contraste WCAG AA (>= 4.5:1) y respeta escala de grises si mono=True."""
+    if mono:
+        return "#F8FAFC" if _is_dark_hex(bg) else "#111111"
+    try:
+        l1, l2 = _rel_luminance(fg), _rel_luminance(bg)
+        ratio = (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
+        if ratio >= 4.5:
+            return fg
+    except Exception:
+        pass
+    return "#F8FAFC" if _is_dark_hex(bg) else "#0F172A"
+
+
+def _wrap_text(text: str, max_width: float, font_size: int) -> str:
+    """Envuelve texto largo al ancho útil de una caja sin romper palabras salvo extremo."""
+    if not text:
+        return ""
+    char_w = max(4.6, float(font_size) * 0.58)
+    max_chars = max(12, int(max_width / char_w))
+    wrapped_lines: List[str] = []
+    for paragraph in str(text).split("\n"):
+        if not paragraph:
+            wrapped_lines.append("")
+            continue
+        lines = textwrap.wrap(
+            paragraph,
+            width=max_chars,
+            break_long_words=True,
+            break_on_hyphens=False,
+        )
+        wrapped_lines.extend(lines or [paragraph])
+    return "\n".join(wrapped_lines)
 
 def rid(length: int = 16) -> str:
     """Genera un identificador único aleatorio para Excalidraw."""
@@ -215,34 +297,48 @@ class ExcalidrawScene:
                        font_family: int = 2, align: str = "center",
                        stroke_w: float = 1.5, stroke_style: str = "solid",
                        roundness_type: Optional[int] = 3, frame_id: Optional[str] = None) -> Tuple[Dict[str, Any], Dict[str, Any]]:
-        """Crea una tarjeta con texto perfectamente centrado vertical y horizontalmente."""
-        container = self.add_rect(x, y, w, h, bg=bg, stroke=stroke, stroke_w=stroke_w,
+        """Crea una tarjeta con texto envuelto, centrado y altura autoexpandida."""
+        lines = _wrap_text(str(text), max(40.0, w - 20.0), font_size).split('\n')
+        wrapped_str = "\n".join(lines)
+        text_h = len(lines) * font_size * 1.35
+        eff_h = max(h, text_h + 18.0)
+
+        container = self.add_rect(x, y, w, eff_h, bg=bg, stroke=stroke, stroke_w=stroke_w,
                                   stroke_style=stroke_style, roundness_type=roundness_type,
                                   frame_id=frame_id)
-        
+
         text_id = rid()
         container["boundElements"].append({"id": text_id, "type": "text"})
 
-        lines = str(text).split('\n')
-        text_h = len(lines) * font_size * 1.35
-        text_y = y + max(0.0, (h - text_h) * 0.5)
+        text_y = y + max(0.0, (eff_h - text_h) * 0.5)
+        final_txt_color = text_color
+        if final_txt_color in ("#0C0C0C", "#0F172A") and self._is_bg_dark(bg):
+            final_txt_color = "#F8FAFC"
 
-        text_elem = self._base_element("text", x, text_y, w, text_h, text_color, "transparent", frame_id=frame_id)
+        text_x = x + 10.0 if align == "left" else x
+        text_w = max(40.0, w - 20.0) if align == "left" else w
+        text_elem = self._base_element("text", text_x, text_y, text_w, text_h, final_txt_color, "transparent", frame_id=frame_id)
         text_elem["id"] = text_id
         text_elem.update({
             "fontSize": font_size,
             "fontFamily": font_family,
-            "text": str(text),
+            "text": wrapped_str,
             "textAlign": align,
             "verticalAlign": "middle",
             "containerId": container["id"],
-            "originalText": str(text),
+            "originalText": wrapped_str,
             "lineHeight": 1.25,
             "baseline": font_size,
             "autoResize": True
         })
         self.elements.append(text_elem)
         return container, text_elem
+
+    def _is_bg_dark(self, bg: Optional[str]) -> bool:
+        """Verifica si el color de fondo efectivo (o el canvas si es transparente) es oscuro."""
+        if not bg or str(bg).lower() == "transparent":
+            return _is_dark_hex(self.bg_color)
+        return _is_dark_hex(bg)
 
     def add_stack_layer(self, x: float, y: float, w: float, h: float,
                         layer_num: str, title: str, doc_count: str,
@@ -286,35 +382,43 @@ class ExcalidrawScene:
                          is_hero: bool = False, bg: str = "#FFFFFF",
                          stroke: str = "#CBD5E1", frame_id: Optional[str] = None) -> Dict[str, Any]:
         """
-        Crea una tarjeta de contenido densa y balanceada con título, icono y viñetas explicativas.
+        Crea una tarjeta de contenido densa con wrapping automático y expansión vertical real.
         """
         final_stroke = "#D93829" if is_hero else stroke
         final_bg = "#FFF5F2" if is_hero else bg
         stroke_w = 2.0 if is_hero else 1.5
+        is_dark = self._is_bg_dark(final_bg)
 
-        container = self.add_rect(x, y, w, h, bg=final_bg, stroke=final_stroke, stroke_w=stroke_w, roundness_type=3, frame_id=frame_id)
+        usable_w = max(80.0, w - 32.0)
+        tit_avail_w = max(60.0, w - 58.0) if icon else usable_w
+        wrapped_title = _wrap_text(str(title), tit_avail_w, 15)
+        wrapped_bullets = [_wrap_text(f"• {b}", usable_w, 12) for b in bullets]
 
-        # Badge
+        tit_lines = len(wrapped_title.split("\n"))
+        bullet_line_cnt = sum(len(wb.split("\n")) for wb in wrapped_bullets)
+        tit_offset = 40.0 if badge else 16.0
+        bullets_offset = tit_offset + tit_lines * 20.0 + 8.0
+        eff_h = max(h, bullets_offset + bullet_line_cnt * 17.5 + 14.0)
+
+        container = self.add_rect(x, y, w, eff_h, bg=final_bg, stroke=final_stroke, stroke_w=stroke_w, roundness_type=3, frame_id=frame_id)
+
         if badge:
-            b_bg = "#FEE2E2" if is_hero else "#F1F5F9"
-            b_str = "#FCA5A5" if is_hero else "#CBD5E1"
-            b_col = "#D93829" if is_hero else "#475569"
+            b_bg = "#1E293B" if is_dark else ("#FEE2E2" if is_hero else "#F1F5F9")
+            b_str = final_stroke if is_dark else ("#FCA5A5" if is_hero else "#CBD5E1")
+            b_col = "#F8FAFC" if is_dark else ("#B91C1C" if is_hero else "#334155")
             bw = max(60.0, len(badge) * 7.2 + 16.0)
             self.add_rect(x + 14.0, y + 12.0, bw, 20.0, bg=b_bg, stroke=b_str, stroke_w=1.0, roundness_type=3, frame_id=frame_id)
             self.add_text(x + 18.0, y + 14.0, badge, font_size=10, font_family=2, color=b_col, frame_id=frame_id)
 
-        # Icono
         if icon:
-            self.add_icon(icon, x + w - 38.0, y + 12.0, size=22.0, color=final_stroke, frame_id=frame_id)
+            ico_col = "#E2E8F0" if is_dark else final_stroke
+            self.add_icon(icon, x + w - 38.0, y + 12.0, size=22.0, color=ico_col, frame_id=frame_id)
 
-        # Título
-        tit_y = y + 36.0 if badge else y + 16.0
-        self.add_text(x + 16.0, tit_y, title, font_size=15, font_family=2, color="#0F172A", frame_id=frame_id)
-
-        # Bullets
-        bullets_y = tit_y + 24.0
-        bullet_lines = "\n".join([f"• {b}" for b in bullets])
-        self.add_text(x + 16.0, bullets_y, bullet_lines, font_size=12, font_family=2, color="#334155", frame_id=frame_id)
+        tit_col = "#F8FAFC" if is_dark else "#0F172A"
+        bul_col = "#CBD5E1" if is_dark else "#334155"
+        self.add_text(x + 16.0, y + tit_offset, wrapped_title, font_size=15, font_family=2, color=tit_col, frame_id=frame_id)
+        if wrapped_bullets:
+            self.add_text(x + 16.0, y + bullets_offset, "\n".join(wrapped_bullets), font_size=12, font_family=2, color=bul_col, frame_id=frame_id)
 
         return container
 
@@ -423,12 +527,15 @@ class ExcalidrawScene:
                 mid_x = x1 + dx * 0.5 - (pill_w * 0.5)
                 mid_y = y1 + dy * 0.5 - (pill_h * 0.5)
 
-            # Fondo protector blanco
-            pill_bg = self.add_rect(mid_x, mid_y, pill_w, pill_h, bg="#FFFFFF",
-                                    stroke="#CBD5E1", stroke_w=1.0, roundness_type=3, frame_id=frame_id)
-            
-            # Texto centrado sobre la pastilla
-            pill_text = self._base_element("text", mid_x, mid_y, pill_w, pill_h, stroke, "transparent", frame_id=frame_id)
+            # Fondo protector adaptado a tema claro u oscuro y texto WCAG >= 4.5:1
+            dark_canvas = _is_dark_hex(self.bg_color)
+            pill_bg_col = "#1E293B" if dark_canvas else "#FFFFFF"
+            pill_stroke_col = stroke if dark_canvas else "#CBD5E1"
+            pill_txt_col = _ensure_readable_fg(stroke, pill_bg_col)
+            pill_bg = self.add_rect(mid_x, mid_y, pill_w, pill_h, bg=pill_bg_col,
+                                    stroke=pill_stroke_col, stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+
+            pill_text = self._base_element("text", mid_x, mid_y, pill_w, pill_h, pill_txt_col, "transparent", frame_id=frame_id)
             pill_text_id = rid()
             pill_bg["boundElements"].append({"id": pill_text_id, "type": "text"})
             pill_text["id"] = pill_text_id
@@ -487,6 +594,7 @@ class ExcalidrawScene:
         angle_rad = angle_deg * (3.14159265 / 180.0)
         container = self.add_rect(x, y, w, h, bg=bg, stroke=stroke, stroke_w=1.0, roundness_type=None, frame_id=frame_id)
         container["angle"] = angle_rad
+        container["customData"] = {"is_sticky": True}
         
         text_id = rid()
         container["boundElements"].append({"id": text_id, "type": "text"})
@@ -517,10 +625,9 @@ class ExcalidrawScene:
                          label: str = "Captura de Pantalla / Evidencia",
                          bg: str = "#EDEDED", stroke: str = "#F05A5A",
                          frame_id: Optional[str] = None) -> Dict[str, Any]:
-        """Crea un slot de captura con marco rojo discontinuo estilo Miro."""
+        """Crea un slot de captura con marco discontinuo sobrio (0 emojis)."""
         box = self.add_rect(x, y, w, h, bg=bg, stroke=stroke, stroke_w=1.5, stroke_style="dashed", roundness_type=3, frame_id=frame_id)
-        # Texto central
-        self.add_text(x + 20, y + h * 0.5 - 10, f"📷 {label}", font_size=13, font_family=2, color="#666666", frame_id=frame_id)
+        self.add_text(x + 20, y + h * 0.5 - 10, f"[ CAPTURE ] {label}", font_size=13, font_family=2, color="#666666", frame_id=frame_id)
         return box
 
     def add_banner(self, x: float, y: float, w: float, h: float, text: str,
@@ -563,11 +670,24 @@ class ExcalidrawScene:
         self.add_text(x + 10, y + 9, full_txt, font_size=12, font_family=2, color=text_color, frame_id=frame_id)
         return pill
 
+    def add_badge(self, x: float, y: float, text: str,
+                  text_color: str = "#2563EB", bg: str = "#EFF6FF",
+                  frame_id: Optional[str] = None) -> Dict[str, Any]:
+        """Crea un badge o etiqueta compacta."""
+        w = max(80.0, len(text) * 7.5 + 24.0)
+        h = 32.0
+        pill = self.add_rect(x, y, w, h, bg=bg, stroke=bg, roundness_type=3, frame_id=frame_id)
+        self.add_text(x + 12, y + 8, text, font_size=12, font_family=2, color=text_color, frame_id=frame_id)
+        return pill
+
     def add_icon(self, icon_name: str, x: float, y: float, size: float = 24.0,
                  color: str = "#0C0C0C", frame_id: Optional[str] = None) -> Dict[str, Any]:
         """Incrusta un icono vectorial monocromático de la biblioteca Tabler/SimpleIcons."""
         from .icons import get_icon_data_url
-        file_id, data_url = get_icon_data_url(icon_name, color=color)
+        eff_col = color
+        if self._is_bg_dark(None) and _is_dark_hex(color):
+            eff_col = "#E2E8F0"
+        file_id, data_url = get_icon_data_url(icon_name, color=eff_col)
         
         # Registrar archivo en el diccionario global files de la escena
         if file_id not in self.files:
@@ -584,6 +704,99 @@ class ExcalidrawScene:
             "fileId": file_id,
             "status": "saved",
             "scale": [1.0, 1.0]
+        })
+        self.elements.append(elem)
+        return elem
+
+    def add_image(self, source: str, x: float, y: float,
+                  w: Optional[float] = None, h: Optional[float] = None,
+                  mime_type: Optional[str] = None,
+                  frame_id: Optional[str] = None) -> Dict[str, Any]:
+        """
+        Incrusta una imagen externa (PNG, JPG, WebP, SVG) desde ruta de archivo,
+        string SVG inline o dataURL en la escena y en `self.files`.
+        """
+        src = str(source).strip()
+        raw_bytes = b""
+        detected_mime = mime_type
+
+        if src.startswith("data:"):
+            data_url = src
+            m_mime = re.match(r"data:([^;]+);base64,(.*)", src, flags=re.DOTALL)
+            if not detected_mime and m_mime:
+                detected_mime = m_mime.group(1)
+            if m_mime:
+                try:
+                    raw_bytes = base64.b64decode(m_mime.group(2))
+                except Exception:
+                    raw_bytes = b""
+        elif src.lstrip().startswith("<svg") or (src.lstrip().startswith("<?xml") and "<svg" in src.lower()):
+            detected_mime = detected_mime or "image/svg+xml"
+            raw_bytes = src.encode("utf-8")
+            b64 = base64.b64encode(raw_bytes).decode("utf-8")
+            data_url = f"data:{detected_mime};base64,{b64}"
+        else:
+            if not os.path.exists(src):
+                raise FileNotFoundError(f"Imagen no encontrada: {src}")
+            ext = os.path.splitext(src)[1].lower()
+            ext_map = {
+                ".png": "image/png",
+                ".jpg": "image/jpeg",
+                ".jpeg": "image/jpeg",
+                ".webp": "image/webp",
+                ".svg": "image/svg+xml",
+            }
+            detected_mime = detected_mime or ext_map.get(ext, "image/png")
+            with open(src, "rb") as f:
+                raw_bytes = f.read()
+            b64 = base64.b64encode(raw_bytes).decode("utf-8")
+            data_url = f"data:{detected_mime};base64,{b64}"
+
+        nat_w, nat_h = 120.0, 120.0
+        if detected_mime == "image/png" and len(raw_bytes) >= 24 and raw_bytes[:8] == b"\x89PNG\r\n\x1a\n":
+            pw, ph = struct.unpack(">II", raw_bytes[16:24])
+            if pw > 0 and ph > 0:
+                nat_w, nat_h = float(pw), float(ph)
+        elif detected_mime == "image/svg+xml" and raw_bytes:
+            svg_txt = raw_bytes.decode("utf-8", errors="replace")
+            vb = re.search(r'viewBox\s*=\s*["\']\s*[\d.\-]+\s+[\d.\-]+\s+([\d.]+)\s+([\d.]+)', svg_txt)
+            if vb:
+                nat_w, nat_h = max(1.0, float(vb.group(1))), max(1.0, float(vb.group(2)))
+            else:
+                wm = re.search(r'\bwidth\s*=\s*["\']([\d.]+)', svg_txt, flags=re.IGNORECASE)
+                hm = re.search(r'\bheight\s*=\s*["\']([\d.]+)', svg_txt, flags=re.IGNORECASE)
+                if wm and hm:
+                    nat_w, nat_h = max(1.0, float(wm.group(1))), max(1.0, float(hm.group(1)))
+
+        if w is None and h is None:
+            final_w, final_h = min(320.0, nat_w), min(320.0, nat_h)
+            if nat_w > 320.0:
+                final_h = final_w * (nat_h / nat_w)
+        elif w is not None and h is None:
+            final_w = float(w)
+            final_h = final_w * (nat_h / max(1.0, nat_w))
+        elif h is not None and w is None:
+            final_h = float(h)
+            final_w = final_h * (nat_w / max(1.0, nat_h))
+        else:
+            final_w, final_h = float(w), float(h)
+
+        digest = hashlib.md5(data_url.encode("utf-8")).hexdigest()[:12]
+        file_id = f"img_{digest}"
+        if file_id not in self.files:
+            self.files[file_id] = {
+                "mimeType": detected_mime or "image/png",
+                "id": file_id,
+                "dataURL": data_url,
+                "created": 1723766400000,
+            }
+
+        elem = self._base_element("image", x, y, final_w, final_h, stroke_color="transparent",
+                                  bg_color="transparent", frame_id=frame_id)
+        elem.update({
+            "fileId": file_id,
+            "status": "saved",
+            "scale": [1.0, 1.0],
         })
         self.elements.append(elem)
         return elem
@@ -619,25 +832,54 @@ class ExcalidrawScene:
                       is_hero: bool = False,
                       frame_id: Optional[str] = None) -> Tuple[Dict[str, Any], Dict[str, Any]]:
         """
-        Crea la Tarjeta Editorial con Zonas de Disposición Vertical Estrictas:
-        - Zona de Cabecera (Y+10 a Y+32): Badge a la izquierda + Icono a la derecha.
-        - Zona de Título (Y+38): Título bold limpio sin colisión de badge.
-        - Zona de Subtítulo (Y+62+): Subtítulo explicativo en 12px apilado con holgura.
+        Crea la Tarjeta Editorial con Zonas de Disposición Vertical Estrictas,
+        wrapping automático y contraste adaptativo para temas claros y oscuros.
         """
-        card_bg = "#FFF5F2" if is_hero else bg
-        card_stroke = "#D93829" if is_hero else stroke
+        if is_hero and bg == "#FFFFFF" and stroke == "#0C0C0C":
+            card_bg = "#FFF5F2"
+            card_stroke = "#D93829"
+        else:
+            card_bg = bg
+            card_stroke = "#D93829" if (is_hero and stroke == "#0C0C0C") else stroke
         card_stroke_w = 2.0 if is_hero else 1.5
-        
-        container = self.add_rect(x, y, w, h, bg=card_bg, stroke=card_stroke,
+        is_dark = self._is_bg_dark(card_bg)
+        is_mono = (_is_gray_hex(card_bg) and _is_gray_hex(card_stroke) and _is_gray_hex(text_color) and not is_hero) or (_is_gray_hex(card_bg) and _is_gray_hex(card_stroke) and text_color in ("#111111", "#333333"))
+
+        eff_text_col = "#F8FAFC" if (is_dark and text_color in ("#0F172A", "#0C0C0C")) else text_color
+        eff_sub_col = "#CBD5E1" if is_dark else "#475569"
+
+        tit_fs = font_size if font_size is not None else (14 if w < 320.0 else 15)
+        usable_text_w = max(60.0, w - 28.0)
+        wrapped_title = _wrap_text(title, usable_text_w, tit_fs)
+        tit_lines = wrapped_title.split("\n")
+        tit_h = len(tit_lines) * tit_fs * 1.35
+
+        body_y = y + 38.0 if (badge or icon) else y + 16.0
+        wrapped_sub = _wrap_text(sublabel, usable_text_w, 12) if sublabel else ""
+        sub_y = body_y + tit_h + 4.0
+        sub_h = (len(wrapped_sub.split("\n")) * 12 * 1.3) if wrapped_sub else 0.0
+        pills_pad = 32.0 if pills else 12.0
+        eff_h = max(h, (sub_y - y) + sub_h + pills_pad)
+
+        container = self.add_rect(x, y, w, eff_h, bg=card_bg, stroke=card_stroke,
                                   stroke_w=card_stroke_w, roundness_type=3, frame_id=frame_id)
-        
+
         # 1. Top-Left Badge
         if badge:
             badge_font = 10
             bw = max(45.0, len(badge) * 7.2 + 16.0)
-            badge_bg = "#FEE2E2" if is_hero else "#F1F5F9"
-            badge_stroke = "#FCA5A5" if is_hero else "#CBD5E1"
-            badge_text_col = "#D93829" if is_hero else "#475569"
+            if is_dark:
+                badge_bg = "#1E293B"
+                badge_stroke = card_stroke
+                badge_text_col = _ensure_readable_fg(card_stroke if is_hero else "#E2E8F0", badge_bg)
+            elif is_mono:
+                badge_bg = "#E5E5E5"
+                badge_stroke = "#A3A3A3"
+                badge_text_col = "#111111"
+            else:
+                badge_bg = "#FEE2E2" if is_hero else "#F1F5F9"
+                badge_stroke = "#FCA5A5" if is_hero else "#CBD5E1"
+                badge_text_col = "#B91C1C" if is_hero else "#334155"
             self.add_rect(x + 12.0, y + 10.0, bw, 20.0, bg=badge_bg, stroke=badge_stroke,
                           stroke_w=1.0, roundness_type=3, frame_id=frame_id)
             self.add_text(x + 16.0, y + 12.0, badge,
@@ -646,35 +888,42 @@ class ExcalidrawScene:
         # 2. Top-Right Icon
         if icon:
             icon_size = 22.0
-            icon_col = "#D93829" if is_hero else card_stroke
+            if is_dark:
+                icon_col = "#E2E8F0" if _is_dark_hex(card_stroke) else card_stroke
+            elif is_mono:
+                icon_col = "#333333"
+            else:
+                icon_col = "#B91C1C" if is_hero else card_stroke
             self.add_icon(icon, x + w - icon_size - 14.0, y + 10.0, size=icon_size, color=icon_col, frame_id=frame_id)
 
-        # 3. Zonas de Contenido Vertical Estricto (Sin Montajes)
-        tit_fs = font_size if font_size is not None else (14 if w < 320.0 else 15)
-        body_y = y + 38.0 if (badge or icon) else y + 16.0
+        # 3. Título y Subtítulo wrapped
+        title_elem = self.add_text(x + 14.0, body_y, wrapped_title, font_size=tit_fs, font_family=2, color=eff_text_col, frame_id=frame_id)
+        if wrapped_sub:
+            self.add_text(x + 14.0, sub_y, wrapped_sub, font_size=12, font_family=2, color=eff_sub_col, frame_id=frame_id)
 
-        # Título
-        title_elem = self.add_text(x + 14.0, body_y, title, font_size=tit_fs, font_family=2, color=text_color, frame_id=frame_id)
-
-        # Subtítulo (Calculado debajo del título con holgura segura)
-        if sublabel:
-            tit_lines = title.split('\n')
-            tit_h = len(tit_lines) * tit_fs * 1.35
-            sub_y = body_y + tit_h + 4.0
-            self.add_text(x + 14.0, sub_y, sublabel, font_size=12, font_family=2, color="#475569", frame_id=frame_id)
-
-        # 4. Bottom Data Pills (Optional)
+        # 4. Bottom Data Pills (sin solapamiento en tarjetas estrechas)
         if pills:
-            if len(pills) >= 1:
-                p1 = pills[0]
-                pw1 = max(30.0, len(p1) * 7.5 + 12.0)
-                self.add_rect(x + 14.0, y + h - 24.0, pw1, 16.0, bg="#E2E8F0", stroke="#94A3B8", stroke_w=1.0, roundness_type=3, frame_id=frame_id)
-                self.add_text(x + 18.0, y + h - 23.0, p1, font_size=10, font_family=2, color="#334155", frame_id=frame_id)
-            if len(pills) >= 2:
-                p2 = pills[1]
-                pw2 = max(30.0, len(p2) * 7.5 + 12.0)
-                self.add_rect(x + w - pw2 - 14.0, y + h - 24.0, pw2, 16.0, bg="#E2E8F0", stroke="#94A3B8", stroke_w=1.0, roundness_type=3, frame_id=frame_id)
-                self.add_text(x + w - pw2 - 10.0, y + h - 23.0, p2, font_size=10, font_family=2, color="#334155", frame_id=frame_id)
+            p_bg = "#1E293B" if is_dark else ("#E5E5E5" if is_mono else "#E2E8F0")
+            p_str = "#475569" if is_dark else ("#A3A3A3" if is_mono else "#94A3B8")
+            p_col = "#E2E8F0" if is_dark else ("#111111" if is_mono else "#1E293B")
+            if len(pills) == 1:
+                p1 = str(pills[0])
+                pw1 = min(max(30.0, len(p1) * 7.5 + 12.0), max(40.0, w - 28.0))
+                self.add_rect(x + 14.0, y + eff_h - 24.0, pw1, 16.0, bg=p_bg, stroke=p_str, stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+                self.add_text(x + 18.0, y + eff_h - 23.0, p1, font_size=10, font_family=2, color=p_col, frame_id=frame_id)
+            else:
+                p1, p2 = str(pills[0]), str(pills[1])
+                slot_max = max(36.0, (w - 36.0) * 0.48)
+                pw1 = min(max(30.0, len(p1) * 7.5 + 12.0), slot_max)
+                pw2 = min(max(30.0, len(p2) * 7.5 + 12.0), slot_max)
+                max_c1 = max(4, int((pw1 - 8.0) / 6.2))
+                max_c2 = max(4, int((pw2 - 8.0) / 6.2))
+                p1_disp = p1 if len(p1) <= max_c1 else p1[:max(3, max_c1 - 1)] + "…"
+                p2_disp = p2 if len(p2) <= max_c2 else p2[:max(3, max_c2 - 1)] + "…"
+                self.add_rect(x + 14.0, y + eff_h - 24.0, pw1, 16.0, bg=p_bg, stroke=p_str, stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+                self.add_text(x + 18.0, y + eff_h - 23.0, p1_disp, font_size=10, font_family=2, color=p_col, frame_id=frame_id)
+                self.add_rect(x + w - pw2 - 14.0, y + eff_h - 24.0, pw2, 16.0, bg=p_bg, stroke=p_str, stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+                self.add_text(x + w - pw2 - 10.0, y + eff_h - 23.0, p2_disp, font_size=10, font_family=2, color=p_col, frame_id=frame_id)
 
         return container, title_elem
 
@@ -739,25 +988,85 @@ class ExcalidrawScene:
             
             # Círculo numerado
             self.add_ellipse(cx - 12.0, y, 24.0, 24.0, bg=bg, stroke=stroke, stroke_w=1.5, frame_id=frame_id)
-            is_first = (i == 0)
-            is_last = (i == stage_count - 1)
-            self.add_rect(sx, y, stage_w, h, bg=bg, stroke="#334155", stroke_w=1.0, roundness_type=3, frame_id=frame_id)
-            lbl_w = len(sname) * 7.5
-            self.add_text(sx + (stage_w - lbl_w) * 0.5, y + (h - 14.0) * 0.5, sname,
-                          font_size=12, font_family=2, color=text_color, frame_id=frame_id)
+            num_str = str(i + 1)
+            num_offset_x = 4.0 if len(num_str) == 1 else 7.0
+            self.add_text(cx - num_offset_x, y + 4.0, num_str,
+                          font_size=12, font_family=2, color=tcol, frame_id=frame_id)
+            
+            # Texto del paso debajo del círculo
+            lbl_w = len(stxt) * 7.0
+            self.add_text(cx - (lbl_w * 0.5), y + 28.0, stxt,
+                          font_size=11, font_family=2, color="#334155" if not is_hero else "#E03A2F", frame_id=frame_id)
+
+    def add_chip(self, x: float, y: float, w: float, h: float,
+                 number: str, label: str, bg: str = "#0F172A",
+                 text_color: str = "#FFFFFF", frame_id: Optional[str] = None) -> Dict[str, Any]:
+        """Crea un chip de KPI/Dashboard con número gigante arriba y etiqueta chica abajo."""
+        card = self.add_rect(x, y, w, h, bg=bg, stroke=bg, roundness_type=3, frame_id=frame_id)
+        # Número gigante
+        self.add_text(x + 20.0, y + 15.0, number, font_size=42, font_family=2, color=text_color, frame_id=frame_id)
+        # Etiqueta abajo
+        self.add_text(x + 22.0, y + h - 35.0, label, font_size=13, font_family=2, color=text_color, frame_id=frame_id)
+        return card
+
+    def add_sticky_label(self, x: float, y: float, text: str,
+                         bg: str = "#FEF08A", stroke: str = "#0C0C0C",
+                         font_size: int = 16, angle_deg: float = -2.0,
+                         frame_id: Optional[str] = None) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+        """Crea una etiqueta tipo Post-It rotada sutilmente (-2 a 2 grados)."""
+        w = max(220.0, len(text) * font_size * 0.6)
+        h = 55.0
+        angle_rad = math.radians(angle_deg)
+        container = self._base_element("rectangle", x, y, w, h, stroke, bg, 1.5, "solid",
+                                       frame_id, angle_rad, {"type": 1})
+        self.elements.append(container)
+        text_id = rid()
+        container["boundElements"].append({"id": text_id, "type": "text"})
+        text_elem = self._base_element("text", x, y, w, h, stroke, "transparent", frame_id=frame_id, angle=angle_rad)
+        text_elem["id"] = text_id
+        text_elem.update({
+            "fontSize": font_size,
+            "fontFamily": 2,
+            "text": text,
+            "textAlign": "center",
+            "verticalAlign": "middle",
+            "containerId": container["id"],
+            "originalText": text,
+            "lineHeight": 1.25,
+            "baseline": font_size
+        })
+        self.elements.append(text_elem)
+        return container, text_elem
 
     def add_database_cylinder(self, x: float, y: float, w: float, h: float,
                               title: str, sublabel: Optional[str] = None,
                               badge: str = "DATABASE", is_hero: bool = False,
                               bg: str = "#EFF6FF", stroke: str = "#2563EB",
+                              text_color: Optional[str] = None,
                               frame_id: Optional[str] = None) -> Dict[str, Any]:
         """
-        Crea una primitiva morfológica de Cilindro / Base de Datos con tapa elíptica proporcionada y disco inferior.
+        Crea una primitiva morfológica de Cilindro / Base de Datos con tapa elíptica proporcionada,
+        wrapping de texto y contraste adaptativo.
         """
-        final_stroke = "#D93829" if is_hero else stroke
-        final_bg = "#FFF5F2" if is_hero else bg
+        if is_hero and bg == "#EFF6FF" and stroke == "#2563EB":
+            final_stroke, final_bg = "#D93829", "#FFF5F2"
+        else:
+            final_stroke, final_bg = stroke, bg
         stroke_w = 2.0 if is_hero else 1.5
-        effective_h = max(h, 105.0)
+        is_dark = self._is_bg_dark(final_bg)
+
+        eff_text = text_color or ("#F8FAFC" if is_dark else "#0F172A")
+        eff_sub = "#CBD5E1" if is_dark else "#475569"
+
+        usable_w = max(80.0, w - 28.0)
+        wrapped_title = _wrap_text(title, usable_w, 13)
+        wrapped_sub = _wrap_text(sublabel, usable_w, 10) if sublabel else ""
+        tit_lines = len(wrapped_title.split("\n"))
+        sub_lines = len(wrapped_sub.split("\n")) if wrapped_sub else 0
+
+        cap_h = 16.0
+        min_needed_h = cap_h + 36.0 + tit_lines * 17.5 + sub_lines * 14.0 + 14.0
+        effective_h = max(h, 105.0, min_needed_h)
         cap_h = min(20.0, max(12.0, effective_h * 0.14))
 
         # 1. Cuerpo del cilindro
@@ -768,17 +1077,28 @@ class ExcalidrawScene:
 
         # 3. Badge & Icono en cabecera
         bw = max(55.0, len(badge) * 7.0 + 14.0)
-        b_bg = "#FEE2E2" if is_hero else "#DBEAFE"
-        b_str = "#FCA5A5" if is_hero else "#93C5FD"
-        b_col = "#D93829" if is_hero else "#1D4ED8"
+        is_mono = _is_gray_hex(final_bg) and _is_gray_hex(final_stroke) and (text_color in (None, "#111111", "#333333"))
+        if is_dark:
+            b_bg, b_str = "#1E293B", final_stroke
+            b_col = _ensure_readable_fg(final_stroke, b_bg)
+            ico_col = "#E2E8F0" if _is_dark_hex(final_stroke) else final_stroke
+        elif is_mono:
+            b_bg, b_str, b_col, ico_col = "#E5E5E5", "#A3A3A3", "#111111", "#333333"
+        else:
+            b_bg = "#FEE2E2" if is_hero else "#DBEAFE"
+            b_str = "#FCA5A5" if is_hero else "#93C5FD"
+            b_col = "#B91C1C" if is_hero else "#1E40AF"
+            ico_col = "#B91C1C" if is_hero else final_stroke
         self.add_rect(x + 14.0, y + cap_h + 8.0, bw, 18.0, bg=b_bg, stroke=b_str, stroke_w=1.0, roundness_type=3, frame_id=frame_id)
         self.add_text(x + 18.0, y + cap_h + 10.0, badge, font_size=9, font_family=2, color=b_col, frame_id=frame_id)
-        self.add_icon("database", x + w - 30.0, y + cap_h + 8.0, size=18.0, color=final_stroke, frame_id=frame_id)
+        self.add_icon("database", x + w - 30.0, y + cap_h + 8.0, size=18.0, color=ico_col, frame_id=frame_id)
 
         # 4. Título y Subtítulo en zona central despejada
-        self.add_text(x + 14.0, y + cap_h + 32.0, title, font_size=13, font_family=2, color="#0F172A", frame_id=frame_id)
-        if sublabel:
-            self.add_text(x + 14.0, y + cap_h + 52.0, sublabel, font_size=10, font_family=1, color="#475569", frame_id=frame_id)
+        tit_y = y + cap_h + 32.0
+        self.add_text(x + 14.0, tit_y, wrapped_title, font_size=13, font_family=2, color=eff_text, frame_id=frame_id)
+        if wrapped_sub:
+            sub_y = tit_y + tit_lines * 17.5 + 3.0
+            self.add_text(x + 14.0, sub_y, wrapped_sub, font_size=10, font_family=2, color=eff_sub, frame_id=frame_id)
 
         return container
 
@@ -786,73 +1106,129 @@ class ExcalidrawScene:
                            title: str, topics: List[str],
                            badge: str = "STREAMING", is_hero: bool = False,
                            bg: str = "#EEF2FF", stroke: str = "#4F46E5",
+                           text_color: Optional[str] = None,
                            frame_id: Optional[str] = None) -> Dict[str, Any]:
         """
-        Crea una primitiva morfológica de Tubería / Cola / Bus de Eventos segmentado (Kafka/RabbitMQ/Flink).
+        Crea una primitiva morfológica de Tubería / Cola / Bus de Eventos segmentado.
         """
-        final_stroke = "#D93829" if is_hero else stroke
-        final_bg = "#FFF5F2" if is_hero else bg
+        if is_hero and bg == "#EEF2FF" and stroke == "#4F46E5":
+            final_stroke, final_bg = "#D93829", "#FFF5F2"
+        else:
+            final_stroke, final_bg = stroke, bg
+        is_dark = self._is_bg_dark(final_bg)
+        eff_text = text_color or ("#F8FAFC" if is_dark else "#0F172A")
 
-        # Contenedor cápsula
-        container = self.add_rect(x, y, w, h, bg=final_bg, stroke=final_stroke, stroke_w=1.8, roundness_type=3, frame_id=frame_id)
+        bw = max(70.0, len(badge) * 7.2 + 16.0)
+        head_avail = max(80.0, w - (bw + 66.0))
+        wrapped_title = _wrap_text(title.upper(), head_avail, 11)
+        head_lines = len(wrapped_title.split("\n"))
+        topics_y = y + 38.0 + max(0, head_lines - 1) * 14.0
+        eff_h = max(h, (topics_y - y) + 46.0)
+
+        container = self.add_rect(x, y, w, eff_h, bg=final_bg, stroke=final_stroke, stroke_w=1.8, roundness_type=3, frame_id=frame_id)
 
         # Cabecera de Stream
-        bw = max(70.0, len(badge) * 7.2 + 16.0)
-        self.add_rect(x + 12.0, y + 10.0, bw, 20.0, bg="#E0E7FF", stroke="#C7D2FE", stroke_w=1.0, roundness_type=3, frame_id=frame_id)
-        self.add_text(x + 16.0, y + 12.0, badge, font_size=10, font_family=2, color="#3730A3", frame_id=frame_id)
-        self.add_text(x + 16.0 + bw + 10.0, y + 12.0, title.upper(), font_size=12, font_family=2, color="#0F172A", frame_id=frame_id)
-        self.add_icon("terminal", x + w - 34.0, y + 10.0, size=18.0, color=final_stroke, frame_id=frame_id)
+        is_mono = _is_gray_hex(final_bg) and _is_gray_hex(final_stroke) and (text_color in (None, "#111111", "#333333"))
+        if is_dark:
+            b_bg, b_str = "#1E293B", final_stroke
+            b_col = _ensure_readable_fg(final_stroke, b_bg)
+            ico_col = "#E2E8F0" if _is_dark_hex(final_stroke) else final_stroke
+        elif is_mono:
+            b_bg, b_str, b_col, ico_col = "#E5E5E5", "#A3A3A3", "#111111", "#333333"
+        else:
+            b_bg = "#E0E7FF"
+            b_str = "#C7D2FE"
+            b_col = "#3730A3"
+            ico_col = final_stroke
+        self.add_rect(x + 12.0, y + 10.0, bw, 20.0, bg=b_bg, stroke=b_str, stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+        self.add_text(x + 16.0, y + 12.0, badge, font_size=10, font_family=2, color=b_col, frame_id=frame_id)
+        self.add_text(x + 16.0 + bw + 8.0, y + 12.0, wrapped_title, font_size=11, font_family=2, color=eff_text, frame_id=frame_id)
+        self.add_icon("queue", x + w - 34.0, y + 10.0, size=18.0, color=ico_col, frame_id=frame_id)
 
         # Slots de partición horizontal
         slot_cnt = len(topics)
         slot_w = (w - 30.0 - (slot_cnt - 1) * 8.0) / max(1, slot_cnt)
+        slot_bg = "#0F172A" if is_dark else "#FFFFFF"
+        slot_txt = "#E2E8F0" if is_dark else "#1E293B"
         for i, top in enumerate(topics):
             sx = x + 15.0 + i * (slot_w + 8.0)
-            sy = y + 38.0
-            sh = h - 48.0
-            self.add_rect(sx, sy, slot_w, sh, bg="#FFFFFF", stroke=final_stroke, stroke_w=1.0, roundness_type=3, frame_id=frame_id)
-            self.add_text(sx + 8.0, sy + (sh * 0.5) - 7.0, f"▸ {top}", font_size=11, font_family=3, color="#1E293B", frame_id=frame_id)
+            sh = max(32.0, eff_h - (topics_y - y) - 10.0)
+            self.add_rect(sx, topics_y, slot_w, sh, bg=slot_bg, stroke=final_stroke, stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+            top_wrapped = _wrap_text(f"▸ {top}", max(40.0, slot_w - 14.0), 10)
+            self.add_text(sx + 8.0, topics_y + max(6.0, (sh - len(top_wrapped.split("\n")) * 13.0) * 0.5), top_wrapped, font_size=10, font_family=3, color=slot_txt, frame_id=frame_id)
 
         return container
 
     def add_security_barrier(self, x: float, y: float, w: float, h: float,
                              title: str, rules: List[str],
                              badge: str = "WAF / FIREWALL",
+                             bg: str = "#F8FAFC", stroke: str = "#64748B",
+                             text_color: Optional[str] = None,
                              frame_id: Optional[str] = None) -> Dict[str, Any]:
         """
-        Crea una barrera perimetral de seguridad Zero-Trust con franja de almenas.
+        Crea una barrera perimetral de seguridad Zero-Trust con altura automática para sus reglas.
         """
-        container = self.add_rect(x, y, w, h, bg="#F8FAFC", stroke="#64748B", stroke_w=1.5, stroke_style="dashed", roundness_type=3, frame_id=frame_id)
-        
-        # Barra superior con escudo
-        self.add_rect(x, y, w, 32.0, bg="#F1F5F9", stroke="#CBD5E1", stroke_w=1.0, roundness_type=3, frame_id=frame_id)
-        self.add_icon("shield", x + 12.0, y + 6.0, size=20.0, color="#0F172A", frame_id=frame_id)
-        self.add_text(x + 38.0, y + 8.0, f"{title.upper()} ({badge})", font_size=12, font_family=2, color="#0F172A", frame_id=frame_id)
+        is_dark = self._is_bg_dark(bg)
+        eff_text = text_color or ("#F8FAFC" if is_dark else "#0F172A")
+        eff_rule_col = "#CBD5E1" if is_dark else "#334155"
+        head_bg = "#1E293B" if is_dark else "#F1F5F9"
+        head_stroke = stroke if is_dark else "#CBD5E1"
 
-        # Reglas
-        for r_i, rule in enumerate(rules):
-            self.add_text(x + 16.0, y + 42.0 + r_i * 22.0, f"• {rule}", font_size=11, font_family=2, color="#334155", frame_id=frame_id)
+        wrapped_rules = [_wrap_text(f"• {r}", max(80.0, w - 32.0), 11) for r in rules]
+        total_rule_lines = sum(len(wr.split("\n")) for wr in wrapped_rules)
+        effective_h = max(h, 46.0 + max(1, total_rule_lines) * 20.0 + 12.0)
+
+        container = self.add_rect(x, y, w, effective_h, bg=bg, stroke=stroke, stroke_w=1.5, stroke_style="dashed", roundness_type=3, frame_id=frame_id)
+
+        # Barra superior con escudo
+        self.add_rect(x, y, w, 32.0, bg=head_bg, stroke=head_stroke, stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+        self.add_icon("shield", x + 12.0, y + 6.0, size=20.0, color=eff_text, frame_id=frame_id)
+        hdr_txt = _wrap_text(f"{title.upper()} ({badge})", max(80.0, w - 50.0), 11).split("\n")[0]
+        self.add_text(x + 38.0, y + 8.0, hdr_txt, font_size=11, font_family=2, color=eff_text, frame_id=frame_id)
+
+        # Reglas sin desbordamiento ni colisión con el borde inferior
+        cur_ry = y + 42.0
+        for wr in wrapped_rules:
+            self.add_text(x + 16.0, cur_ry, wr, font_size=11, font_family=2, color=eff_rule_col, frame_id=frame_id)
+            cur_ry += len(wr.split("\n")) * 19.0 + 3.0
 
         return container
 
     def add_actor_node(self, x: float, y: float, w: float, h: float,
                        name: str, role: str, icon: str = "user",
-                       is_hero: bool = False, frame_id: Optional[str] = None) -> Dict[str, Any]:
+                       is_hero: bool = False,
+                       bg: str = "#FFFFFF", stroke: str = "#94A3B8",
+                       text_color: Optional[str] = None,
+                       frame_id: Optional[str] = None) -> Dict[str, Any]:
         """
         Crea un nodo de Actor / Usuario en pastilla compacta con avatar integrado.
         """
-        final_bg = "#FFF5F2" if is_hero else "#FFFFFF"
-        final_stroke = "#D93829" if is_hero else "#94A3B8"
+        if is_hero and bg == "#FFFFFF" and stroke == "#94A3B8":
+            final_bg, final_stroke = "#FFF5F2", "#D93829"
+        else:
+            final_bg, final_stroke = bg, stroke
+        is_dark = self._is_bg_dark(final_bg)
+        eff_text = text_color or ("#F8FAFC" if is_dark else "#0F172A")
+        eff_sub = "#CBD5E1" if is_dark else "#475569"
+        avatar_bg = "#1E293B" if is_dark else "#F1F5F9"
+        icon_col = ("#E2E8F0" if _is_dark_hex(final_stroke) else final_stroke) if is_dark else ("#334155" if _is_gray_hex(final_stroke) else final_stroke)
 
-        container = self.add_rect(x, y, w, h, bg=final_bg, stroke=final_stroke, stroke_w=1.5, roundness_type=3, frame_id=frame_id)
+        usable_w = max(60.0, w - 70.0)
+        wrapped_name = _wrap_text(name, usable_w, 13)
+        wrapped_role = _wrap_text(role.upper(), usable_w, 9)
+        n_lines = len(wrapped_name.split("\n"))
+        r_lines = len(wrapped_role.split("\n"))
+        eff_h = max(h, 24.0 + n_lines * 18.0 + r_lines * 13.0)
+
+        container = self.add_rect(x, y, w, eff_h, bg=final_bg, stroke=final_stroke, stroke_w=1.5, roundness_type=3, frame_id=frame_id)
 
         # Avatar circular
-        self.add_ellipse(x + 12.0, y + 10.0, 36.0, 36.0, bg="#F1F5F9", stroke=final_stroke, stroke_w=1.2, frame_id=frame_id)
-        self.add_icon(icon, x + 20.0, y + 18.0, size=20.0, color=final_stroke, frame_id=frame_id)
+        self.add_ellipse(x + 12.0, y + 10.0, 36.0, 36.0, bg=avatar_bg, stroke=final_stroke, stroke_w=1.2, frame_id=frame_id)
+        self.add_icon(icon, x + 20.0, y + 18.0, size=20.0, color=icon_col, frame_id=frame_id)
 
         # Texto
-        self.add_text(x + 58.0, y + 12.0, name, font_size=14, font_family=2, color="#0F172A", frame_id=frame_id)
-        self.add_text(x + 58.0, y + 30.0, role.upper(), font_size=10, font_family=3, color="#64748B", frame_id=frame_id)
+        self.add_text(x + 58.0, y + 12.0, wrapped_name, font_size=13, font_family=2, color=eff_text, frame_id=frame_id)
+        self.add_text(x + 58.0, y + 14.0 + n_lines * 17.0, wrapped_role, font_size=9, font_family=3, color=eff_sub, frame_id=frame_id)
 
         return container
 
@@ -923,8 +1299,8 @@ class ExcalidrawScene:
             self.add_text(rx + 16.0, y + 52.0 + j * 26.0, f"[+] {ritem}", font_size=12, font_family=2, color="#15803D", frame_id=frame_id)
 
         # Conector central VS
-        self.add_ellipse(x + col_w + 5.0, y + (h * 0.5) - 15.0, 30.0, 30.0, bg="#0F172A", stroke="#0F172A", stroke_w=1.0, frame_id=frame_id)
-        self.add_text(x + col_w + 12.0, y + (h * 0.5) - 7.0, "VS", font_size=10, font_family=3, color="#FFFFFF", frame_id=frame_id)
+        self.add_rect(x + col_w + 3.0, y + (h * 0.5) - 14.0, 34.0, 28.0, bg="#0F172A", stroke="#0F172A", stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+        self.add_text(x + col_w + 11.0, y + (h * 0.5) - 7.0, "VS", font_size=10, font_family=3, color="#FFFFFF", frame_id=frame_id)
 
     def add_code_block(self, x: float, y: float, w: float, h: float,
                        title: str, code_lines: Union[List[str], str],
@@ -965,34 +1341,35 @@ class ExcalidrawScene:
                       methods: Optional[List[str]] = None,
                       is_hero: bool = False,
                       frame_id: Optional[str] = None):
-        """Crea una clase UML completa con 3 compartimentos (Nombre, Atributos, Métodos)."""
+        """Crea una clase UML completa con 3 compartimentos y altura autoajustada."""
         final_bg = "#FFF5F2" if is_hero else "#FFFFFF"
         final_stroke = "#D93829" if is_hero else "#0F172A"
-        
-        # Contenedor principal
-        self.add_rect(x, y, w, h, bg=final_bg, stroke=final_stroke, stroke_w=1.8 if is_hero else 1.5, roundness_type=3, frame_id=frame_id)
-        
-        # Cabecera
         header_h = 38.0 if stereotype else 28.0
+        attr_cnt = len(attributes) if attributes else 0
+        meth_cnt = len(methods) if methods else 0
+        needed_h = header_h + 10.0 + attr_cnt * 18.0 + 16.0 + meth_cnt * 18.0 + 12.0
+        eff_h = max(h, needed_h)
+
+        # Contenedor principal
+        self.add_rect(x, y, w, eff_h, bg=final_bg, stroke=final_stroke, stroke_w=1.8 if is_hero else 1.5, roundness_type=3, frame_id=frame_id)
+
+        # Cabecera
         self.add_rect(x, y, w, header_h, bg="#F1F5F9" if not is_hero else "#FFE4E1", stroke=final_stroke, stroke_w=1.0, roundness_type=3, frame_id=frame_id)
         if stereotype:
-            self.add_text(x + 10.0, y + 4.0, f"<<{stereotype}>>", font_size=9, font_family=3, color="#64748B", frame_id=frame_id)
+            self.add_text(x + 10.0, y + 4.0, f"<<{stereotype}>>", font_size=9, font_family=3, color="#475569", frame_id=frame_id)
             self.add_text(x + 10.0, y + 18.0, class_name, font_size=12, font_family=3, color="#0F172A", frame_id=frame_id)
         else:
             self.add_text(x + 10.0, y + 6.0, class_name, font_size=12, font_family=3, color="#0F172A", frame_id=frame_id)
-            
+
         cur_y = y + header_h + 8.0
-        # Atributos
         if attributes:
             for attr in attributes:
                 self.add_text(x + 12.0, cur_y, f"+ {attr}", font_size=10, font_family=3, color="#334155", frame_id=frame_id)
                 cur_y += 18.0
-        
-        # Separador
+
         self.add_line(x, cur_y + 4.0, x + w, cur_y + 4.0, stroke="#CBD5E1", stroke_w=1.0, frame_id=frame_id)
         cur_y += 12.0
-        
-        # Métodos
+
         if methods:
             for meth in methods:
                 self.add_text(x + 12.0, cur_y, f"+ {meth}()", font_size=10, font_family=3, color="#0F172A", frame_id=frame_id)
@@ -1002,24 +1379,26 @@ class ExcalidrawScene:
                      node_name: str, role: str = "Worker Node",
                      pods: Optional[List[Dict[str, str]]] = None,
                      is_hero: bool = False, frame_id: Optional[str] = None):
-        """Crea un nodo de Kubernetes con Kubelet, Kube-Proxy y cápsulas Pod encapsuladas."""
+        """Crea un nodo de Kubernetes con Kubelet, Kube-Proxy y cápsulas Pod simétricas."""
         final_bg = "#F8FAFC" if not is_hero else "#FFF5F2"
-        final_stroke = "#0284C7" if not is_hero else "#D93829"
-        
+        final_stroke = "#0369A1" if not is_hero else "#B91C1C"
+
         self.add_rect(x, y, w, h, bg=final_bg, stroke=final_stroke, stroke_w=1.8, stroke_style="dashed", roundness_type=3, frame_id=frame_id)
         self.add_rect(x, y, w, 32.0, bg="#E0F2FE" if not is_hero else "#FFE4E1", stroke=final_stroke, stroke_w=1.0, roundness_type=3, frame_id=frame_id)
-        self.add_text(x + 12.0, y + 8.0, f"NODE: {node_name.upper()} ({role.upper()})", font_size=11, font_family=3, color="#0369A1" if not is_hero else "#D93829", frame_id=frame_id)
-        
-        # Kubelet & Proxy
-        self.add_rect(x + 12.0, y + 42.0, (w - 32.0) * 0.48, 26.0, bg="#FFFFFF", stroke="#94A3B8", stroke_w=1.0, roundness_type=3, frame_id=frame_id)
-        self.add_text(x + 18.0, y + 48.0, "kubelet (Agent)", font_size=9, font_family=3, color="#475569", frame_id=frame_id)
-        
-        self.add_rect(x + 16.0 + (w - 32.0) * 0.48, y + 42.0, (w - 32.0) * 0.48, 26.0, bg="#FFFFFF", stroke="#94A3B8", stroke_w=1.0, roundness_type=3, frame_id=frame_id)
-        self.add_text(x + 22.0 + (w - 32.0) * 0.48, y + 48.0, "kube-proxy (IPVS)", font_size=9, font_family=3, color="#475569", frame_id=frame_id)
-        
-        # Pods
+        self.add_text(x + 12.0, y + 8.0, f"NODE: {node_name.upper()} ({role.upper()})", font_size=11, font_family=3, color="#0369A1" if not is_hero else "#B91C1C", frame_id=frame_id)
+
+        # Kubelet & Proxy simétricos
+        kp_w = (w - 32.0) * 0.5
+        self.add_rect(x + 12.0, y + 42.0, kp_w, 26.0, bg="#FFFFFF", stroke="#94A3B8", stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+        self.add_text(x + 18.0, y + 48.0, "kubelet (Agent)", font_size=9, font_family=3, color="#334155", frame_id=frame_id)
+
+        self.add_rect(x + 20.0 + kp_w, y + 42.0, kp_w, 26.0, bg="#FFFFFF", stroke="#94A3B8", stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+        self.add_text(x + 26.0 + kp_w, y + 48.0, "kube-proxy (IPVS)", font_size=9, font_family=3, color="#334155", frame_id=frame_id)
+
+        # Pods simétricos (12px margen izq/der)
         if pods:
-            pod_w = (w - 32.0) / len(pods) - 8.0
+            n_pods = len(pods)
+            pod_w = max(50.0, (w - 24.0 - (n_pods - 1) * 8.0) / n_pods)
             for p_idx, pod in enumerate(pods):
                 px = x + 12.0 + p_idx * (pod_w + 8.0)
                 py = y + 78.0
@@ -1027,9 +1406,9 @@ class ExcalidrawScene:
                 p_name = pod if isinstance(pod, str) else pod.get('name', 'app')
                 p_img = "v1.28" if isinstance(pod, str) else pod.get('image', 'v1')
                 p_status = "Running" if isinstance(pod, str) else pod.get('status', 'Running')
-                self.add_rect(px, py, pod_w, ph, bg="#FFFFFF", stroke="#0284C7", stroke_w=1.2, roundness_type=3, frame_id=frame_id)
-                self.add_text(px + 8.0, py + 8.0, f"POD: {p_name}", font_size=10, font_family=3, color="#0284C7", frame_id=frame_id)
-                self.add_text(px + 8.0, py + 26.0, f"Image: {p_img}\nStatus: {p_status}", font_size=9, font_family=3, color="#64748B", frame_id=frame_id)
+                self.add_rect(px, py, pod_w, ph, bg="#FFFFFF", stroke="#0369A1", stroke_w=1.2, roundness_type=3, frame_id=frame_id)
+                self.add_text(px + 8.0, py + 8.0, f"POD: {p_name}", font_size=10, font_family=3, color="#0369A1", frame_id=frame_id)
+                self.add_text(px + 8.0, py + 26.0, f"Image: {p_img}\nStatus: {p_status}", font_size=9, font_family=3, color="#475569", frame_id=frame_id)
 
     def add_cornell_notes(self, x: float, y: float, w: float, h: float,
                           topic: str, cues: List[str], notes: List[str], summary: str,
@@ -1125,15 +1504,18 @@ class ExcalidrawScene:
                           swatches: Optional[List[Dict[str, Any]]] = None,
                           note: Optional[str] = None,
                           frame_id: Optional[str] = None):
-        """Crea el bloque inferior de leyenda estructurada y filosofía editorial con envoltura segura."""
-        self.add_text(x, y, "LEGEND", font_size=11, font_family=2, color="#64748B", frame_id=frame_id)
+        """Crea el bloque inferior de leyenda estructurada y filosofía editorial con adaptación a tema oscuro."""
+        dark_canvas = _is_dark_hex(self.bg_color)
+        muted_col = "#94A3B8" if dark_canvas else "#64748B"
+        txt_col = "#E2E8F0" if dark_canvas else "#334155"
+        self.add_text(x, y, "LEGEND", font_size=11, font_family=2, color=muted_col, frame_id=frame_id)
         
         cur_x = x + 70.0
         if swatches:
             for sw in swatches:
                 label = sw.get("label", "")
-                bg = sw.get("bg", "#FFFFFF")
-                stroke = sw.get("stroke", "#0C0C0C")
+                bg = sw.get("bg", "#1E293B" if dark_canvas else "#FFFFFF")
+                stroke = sw.get("stroke", "#38BDF8" if dark_canvas else "#0C0C0C")
                 is_dashed = sw.get("dashed", False)
                 is_arrow = sw.get("is_arrow", False)
                 
@@ -1144,7 +1526,7 @@ class ExcalidrawScene:
                     self.add_rect(cur_x, y, 24.0, 14.0, bg=bg, stroke=stroke, stroke_w=1.5, roundness_type=3, frame_id=frame_id)
                     cur_x += 30.0
                     
-                self.add_text(cur_x, y + 1.0, label, font_size=11, font_family=2, color="#334155", frame_id=frame_id)
+                self.add_text(cur_x, y + 1.0, label, font_size=11, font_family=2, color=txt_col, frame_id=frame_id)
                 cur_x += len(label) * 7.5 + 25.0
                 
         if note:
@@ -1152,9 +1534,9 @@ class ExcalidrawScene:
             note_w = max((len(l) for l in note_lines), default=4) * (11 * 0.80) + 35.0
             # Si no cabe a la derecha de los swatches, ubicarlo en la siguiente línea
             if cur_x + note_w > x + w - 20.0:
-                self.add_text(x, y + 24.0, note, font_size=11, font_family=2, color="#64748B", frame_id=frame_id)
+                self.add_text(x, y + 24.0, note, font_size=11, font_family=2, color=muted_col, frame_id=frame_id)
             else:
-                self.add_text(x + w - note_w, y + 1.0, note, font_size=11, font_family=2, color="#64748B", frame_id=frame_id)
+                self.add_text(x + w - note_w, y + 1.0, note, font_size=11, font_family=2, color=muted_col, frame_id=frame_id)
 
     def add_radar_chart(self, cx: float, cy: float, rad: float,
                         axes: List[str], scores: List[float],
@@ -1198,6 +1580,104 @@ class ExcalidrawScene:
             p2 = pts[(i + 1) % len(pts)]
             self.add_line(p1[0], p1[1], p2[0], p2[1], stroke="#D93829", stroke_w=2.2, frame_id=frame_id)
             self.add_ellipse(p1[0] - 4.0, p1[1] - 4.0, 8.0, 8.0, bg="#D93829", stroke="#FFFFFF", stroke_w=1.5, frame_id=frame_id)
+
+    # ═════════════════════════════════════════════════════════════════════════
+    # VARIANTES DE RENDERIZADO DE COMPONENTES (ANTI-DASHBOARD GRAMMARS)
+    # ═════════════════════════════════════════════════════════════════════════
+
+    def add_technical_node(self, x: float, y: float, w: float, h: float,
+                           title: str, sublabel: str = "",
+                           node_type: str = "SERVICE",
+                           is_hero: bool = False,
+                           stroke: str = "#0F172A",
+                           bg: str = "#FFFFFF",
+                           title_color: Optional[str] = None,
+                           sublabel_color: Optional[str] = None,
+                           badge_color: Optional[str] = None,
+                           frame_id: Optional[str] = None) -> str:
+        """
+        Renderiza un nodo técnico de ingeniería de sistemas puro con wrapping,
+        desplazamiento vertical dinámico anti-colisión y contraste adaptativo.
+        """
+        if is_hero and bg == "#FFFFFF" and stroke == "#0F172A":
+            final_stroke, final_bg = "#2563EB", "#F8FAFC"
+        else:
+            final_stroke = "#2563EB" if (is_hero and stroke == "#0F172A") else stroke
+            final_bg = bg
+        final_stroke_w = 2.0 if is_hero else 1.2
+        is_dark = self._is_bg_dark(final_bg)
+
+        eff_badge_col = badge_color or (final_stroke if (is_hero or is_dark) else "#64748B")
+        eff_title_col = title_color or ("#F8FAFC" if is_dark else "#0F172A")
+        eff_sub_col = sublabel_color or ("#94A3B8" if is_dark else "#475569")
+
+        usable_w = max(60.0, w - 24.0)
+        wrapped_title = _wrap_text(title, usable_w, 11)
+        wrapped_sub = _wrap_text(sublabel, usable_w, 8) if sublabel else ""
+
+        title_y = y + 26.0 if node_type else y + 12.0
+        tit_lines = len(wrapped_title.split("\n"))
+        sub_y = title_y + tit_lines * (11 * 1.35) + 4.0
+        sub_lines = len(wrapped_sub.split("\n")) if wrapped_sub else 0
+        eff_h = max(h, (sub_y - y) + (sub_lines * (8 * 1.35) if sub_lines else 0.0) + 12.0)
+
+        container = self.add_rect(x, y, w, eff_h, bg=final_bg, stroke=final_stroke, stroke_w=final_stroke_w, roundness_type=None, frame_id=frame_id)
+
+        if node_type:
+            self.add_text(x + 12.0, y + 10.0, f"[ {node_type.upper()} ]", font_size=8, font_family=3, color=eff_badge_col, frame_id=frame_id)
+
+        self.add_text(x + 12.0, title_y, wrapped_title, font_size=11, font_family=2, color=eff_title_col, frame_id=frame_id)
+
+        if wrapped_sub:
+            self.add_text(x + 12.0, sub_y, wrapped_sub, font_size=8, font_family=2, color=eff_sub_col, frame_id=frame_id)
+
+        return container
+
+    def add_compact_node(self, x: float, y: float, w: float, h: float,
+                         title: str, sublabel: str = "",
+                         stroke: str = "#334155",
+                         bg: str = "#FFFFFF",
+                         frame_id: Optional[str] = None) -> str:
+        """Renderiza una caja compacta sobria con wrapping seguro."""
+        is_dark = self._is_bg_dark(bg)
+        eff_title = "#F8FAFC" if is_dark else "#0F172A"
+        eff_sub = "#94A3B8" if is_dark else "#64748B"
+        usable_w = max(50.0, w - 20.0)
+        w_tit = _wrap_text(title, usable_w, 10)
+        w_sub = _wrap_text(sublabel, usable_w, 8) if sublabel else ""
+        tit_lines = len(w_tit.split("\n"))
+        sub_y = y + 10.0 + tit_lines * 13.5 + 3.0
+        eff_h = max(h, (sub_y - y) + (len(w_sub.split("\n")) * 11.0 if w_sub else 0.0) + 10.0)
+
+        container = self.add_rect(x, y, w, eff_h, bg=bg, stroke=stroke, stroke_w=1.0, roundness_type=None, frame_id=frame_id)
+        self.add_text(x + 10.0, y + 10.0, w_tit, font_size=10, font_family=2, color=eff_title, frame_id=frame_id)
+        if w_sub:
+            self.add_text(x + 10.0, sub_y, w_sub, font_size=8, font_family=2, color=eff_sub, frame_id=frame_id)
+        return container
+
+    def add_minimal_wire_node(self, x: float, y: float, w: float, h: float,
+                              title: str,
+                              stroke: str = "#0F172A",
+                              frame_id: Optional[str] = None) -> str:
+        """Renderiza un nodo alámbrico ultra-limpio sin relleno."""
+        container = self.add_rect(x, y, w, h, bg="transparent", stroke=stroke, stroke_w=1.0, roundness_type=None, frame_id=frame_id)
+        self.add_text(x + 12.0, y + (h / 2.0) - 6.0, title, font_size=10, font_family=3, color=stroke, frame_id=frame_id)
+        return container
+
+    def add_system_boundary(self, x: float, y: float, w: float, h: float,
+                            label: str,
+                            stroke: str = "#94A3B8",
+                            dashed: bool = True,
+                            label_bg: Optional[str] = None,
+                            frame_id: Optional[str] = None) -> str:
+        """Renderiza un límite de sistema o VPC con línea discontinua sobria."""
+        dark_canvas = _is_dark_hex(self.bg_color)
+        pill_bg = label_bg or (self.bg_color if dark_canvas else "#FFFFFF")
+        txt_col = "#CBD5E1" if _is_dark_hex(pill_bg) else "#475569"
+        container = self.add_rect(x, y, w, h, bg="transparent", stroke=stroke, stroke_w=1.0, stroke_style="dashed" if dashed else "solid", roundness_type=None, frame_id=frame_id)
+        self.add_rect(x + 10.0, y - 9.0, len(label) * 6.5 + 16.0, 18.0, bg=pill_bg, stroke=stroke, stroke_w=1.0, roundness_type=None, frame_id=frame_id)
+        self.add_text(x + 16.0, y - 6.0, label.upper(), font_size=8, font_family=3, color=txt_col, frame_id=frame_id)
+        return container
 
     def to_dict(self) -> Dict[str, Any]:
         """Genera el diccionario del archivo .excalidraw completo."""

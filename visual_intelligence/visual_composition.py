@@ -99,7 +99,7 @@ class VisualCompositionEngine:
             shape_type=shape_type,
             brand=brand,
             icon=icon,
-            badge=badge_obj.symbol_prefix or badge_text,
+            badge=badge_text,
             badge_type=badge_obj.badge_type,
             is_hero=is_hero,
             description=desc,
@@ -174,10 +174,8 @@ class VisualCompositionEngine:
             kpi_spec = KPICardSpec(val, unit, sub, col, spec.badge)
             return LightDataVizEngine.render_kpi_card(scene, x, y, w, h, kpi_spec, frame_id=frame_id)
 
-        elif spec.is_hero or len(spec.description) > 60:
-            bullets = [l.strip() for l in spec.description.split("\n") if l.strip()]
-            if not bullets:
-                bullets = [spec.description]
+        elif spec.metadata.get("bullets"):
+            bullets = list(spec.metadata["bullets"])
             return scene.add_feature_card(
                 x, y, w, h,
                 title=spec.label,
@@ -237,24 +235,25 @@ class VisualCompositionEngine:
             scene.add_text(fx + padding_x + 14.0, cur_y + 7.0, layer_name.upper(), font_size=11, font_family=2, color="#334155", frame_id=fid)
             cur_y += 38.0
 
-            # Renderizar entidades de la capa en cuadrícula responsiva
+            # Renderizar entidades de la capa fila a fila midiendo altura real para evitar colisiones
             cnt = len(entities)
             cols = min(4, cnt)
             gap = 20.0
             card_w = (usable_w - (cols - 1) * gap) / cols
-            card_h = 135.0
+            base_card_h = 135.0
 
-            for i, raw_e in enumerate(entities):
-                c_idx = i % cols
-                r_idx = i // cols
-                cx = fx + padding_x + c_idx * (card_w + gap)
-                cy = cur_y + r_idx * (card_h + gap)
-
-                spec = cls.analyze_entity(raw_e)
-                cls.render_entity_node(scene, cx, cy, card_w, card_h, spec, frame_id=fid)
-
-            rows = math.ceil(cnt / cols)
-            cur_y += rows * (card_h + gap) + 15.0
+            for r_start in range(0, cnt, cols):
+                row_ents = entities[r_start:r_start + cols]
+                row_pre = len(scene.elements)
+                for c_idx, raw_e in enumerate(row_ents):
+                    cx = fx + padding_x + c_idx * (card_w + gap)
+                    spec = cls.analyze_entity(raw_e)
+                    cls.render_entity_node(scene, cx, cur_y, card_w, base_card_h, spec, frame_id=fid)
+                new_rects = [float(e.get("height", base_card_h)) for e in scene.elements[row_pre:] if e.get("type") == "rectangle"]
+                new_texts = [float(e.get("y", cur_y)) + float(e.get("height", 20.0)) - cur_y for e in scene.elements[row_pre:] if e.get("type") == "text"]
+                row_used_h = max([base_card_h] + new_rects + new_texts)
+                cur_y += row_used_h + gap
+            cur_y += 15.0
 
         # Footer con leyenda
         scene.add_legend_footer(fx + padding_x, cur_y + 10.0, usable_w, swatches=[

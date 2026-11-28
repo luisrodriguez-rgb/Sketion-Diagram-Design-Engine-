@@ -29,18 +29,18 @@ class SemanticIconRegistry:
         # ═══════════════════════════════════════════════════════════════════════════
         # 1. PERSONAS & ROLES (25+)
         # ═══════════════════════════════════════════════════════════════════════════
-        "user": {"category": IconCategory.PERSONAS, "icon": "users", "symbol": "USER"},
-        "admin": {"category": IconCategory.PERSONAS, "icon": "users", "symbol": "ADMIN"},
-        "customer": {"category": IconCategory.PERSONAS, "icon": "users", "symbol": "CLIENT"},
-        "developer": {"category": IconCategory.PERSONAS, "icon": "laptop", "symbol": "DEV"},
+        "user": {"category": IconCategory.PERSONAS, "icon": "user", "symbol": "USER"},
+        "admin": {"category": IconCategory.PERSONAS, "icon": "admin", "symbol": "ADMIN"},
+        "customer": {"category": IconCategory.PERSONAS, "icon": "user", "symbol": "CLIENT"},
+        "developer": {"category": IconCategory.PERSONAS, "icon": "terminal", "symbol": "DEV"},
         "auditor": {"category": IconCategory.PERSONAS, "icon": "lock", "symbol": "AUDIT"},
         "manager": {"category": IconCategory.PERSONAS, "icon": "users", "symbol": "MGR"},
-        "operator": {"category": IconCategory.PERSONAS, "icon": "server", "symbol": "OPS"},
+        "operator": {"category": IconCategory.PERSONAS, "icon": "desktop", "symbol": "OPS"},
         "ciso": {"category": IconCategory.PERSONAS, "icon": "shield", "symbol": "CISO"},
         "dpo": {"category": IconCategory.PERSONAS, "icon": "lock", "symbol": "DPO"},
-        "analyst": {"category": IconCategory.PERSONAS, "icon": "laptop", "symbol": "DATA"},
+        "analyst": {"category": IconCategory.PERSONAS, "icon": "monitoring", "symbol": "DATA"},
         "architect": {"category": IconCategory.PERSONAS, "icon": "laptop", "symbol": "ARCH"},
-        "devops": {"category": IconCategory.PERSONAS, "icon": "server", "symbol": "DEVOPS"},
+        "devops": {"category": IconCategory.PERSONAS, "icon": "pipeline", "symbol": "DEVOPS"},
         "qa_engineer": {"category": IconCategory.PERSONAS, "icon": "shield", "symbol": "QA"},
         "finance_director": {"category": IconCategory.PERSONAS, "icon": "card", "symbol": "CFO"},
         "sales_rep": {"category": IconCategory.PERSONAS, "icon": "users", "symbol": "SALES"},
@@ -50,49 +50,49 @@ class SemanticIconRegistry:
         "cto": {"category": IconCategory.PERSONAS, "icon": "laptop", "symbol": "TECH"},
         "merchant": {"category": IconCategory.PERSONAS, "icon": "users", "symbol": "MERCH"},
         "partner": {"category": IconCategory.PERSONAS, "icon": "users", "symbol": "PARTNER"},
-        "bot": {"category": IconCategory.PERSONAS, "icon": "laptop", "symbol": "BOT"},
-        "guest": {"category": IconCategory.PERSONAS, "icon": "users", "symbol": "GUEST"},
-        "subscriber": {"category": IconCategory.PERSONAS, "icon": "users", "symbol": "SUB"},
-        "lead": {"category": IconCategory.PERSONAS, "icon": "users", "symbol": "LEAD"},
+        "bot": {"category": IconCategory.PERSONAS, "icon": "robot", "symbol": "BOT"},
+        "guest": {"category": IconCategory.PERSONAS, "icon": "user", "symbol": "GUEST"},
+        "subscriber": {"category": IconCategory.PERSONAS, "icon": "user", "symbol": "SUB"},
+        "lead": {"category": IconCategory.PERSONAS, "icon": "user", "symbol": "LEAD"},
 
         # ═══════════════════════════════════════════════════════════════════════════
         # 2. SISTEMAS & INFRAESTRUCTURA (35+)
         # ═══════════════════════════════════════════════════════════════════════════
-        "api": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "API"},
+        "api": {"category": IconCategory.SYSTEMS, "icon": "api", "symbol": "API"},
         "server": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "SRV"},
         "database": {"category": IconCategory.SYSTEMS, "icon": "database", "symbol": "DB"},
-        "cloud": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "CLOUD"},
-        "service": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "SVC"},
-        "microservice": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "MSVC"},
-        "gateway": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "GW"},
-        "queue": {"category": IconCategory.SYSTEMS, "icon": "terminal", "symbol": "QUEUE"},
+        "cloud": {"category": IconCategory.SYSTEMS, "icon": "cloud", "symbol": "CLOUD"},
+        "service": {"category": IconCategory.SYSTEMS, "icon": "service", "symbol": "SVC"},
+        "microservice": {"category": IconCategory.SYSTEMS, "icon": "service", "symbol": "MSVC"},
+        "gateway": {"category": IconCategory.SYSTEMS, "icon": "gateway", "symbol": "GW"},
+        "queue": {"category": IconCategory.SYSTEMS, "icon": "queue", "symbol": "QUEUE"},
         "worker": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "WRK"},
-        "router": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "ROUTER"},
-        "load_balancer": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "ALB"},
-        "firewall": {"category": IconCategory.SYSTEMS, "icon": "shield", "symbol": "FW"},
-        "cdn": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "CDN"},
-        "cluster": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "CLUSTER"},
-        "pod": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "POD"},
-        "container": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "DOCKER"},
-        "lambda_func": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "LAMBDA"},
-        "vm": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "VM"},
-        "vpc": {"category": IconCategory.SYSTEMS, "icon": "shield", "symbol": "VPC"},
-        "dns": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "DNS"},
-        "switch": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "SWITCH"},
-        "hub": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "HUB"},
-        "lakehouse": {"category": IconCategory.SYSTEMS, "icon": "database", "symbol": "LAKE"},
+        "router": {"category": IconCategory.SYSTEMS, "icon": "gateway", "symbol": "ROUTER"},
+        "load_balancer": {"category": IconCategory.SYSTEMS, "icon": "load-balancer", "symbol": "ALB"},
+        "firewall": {"category": IconCategory.SYSTEMS, "icon": "firewall", "symbol": "FW"},
+        "cdn": {"category": IconCategory.SYSTEMS, "icon": "cdn", "symbol": "CDN"},
+        "cluster": {"category": IconCategory.SYSTEMS, "icon": "kubernetes", "symbol": "CLUSTER"},
+        "pod": {"category": IconCategory.SYSTEMS, "icon": "pod", "symbol": "POD"},
+        "container": {"category": IconCategory.SYSTEMS, "icon": "container", "symbol": "DOCKER"},
+        "lambda_func": {"category": IconCategory.SYSTEMS, "icon": "aws", "symbol": "LAMBDA"},
+        "vm": {"category": IconCategory.SYSTEMS, "icon": "vm", "symbol": "VM"},
+        "vpc": {"category": IconCategory.SYSTEMS, "icon": "vpn", "symbol": "VPC"},
+        "dns": {"category": IconCategory.SYSTEMS, "icon": "dns", "symbol": "DNS"},
+        "switch": {"category": IconCategory.SYSTEMS, "icon": "load-balancer", "symbol": "SWITCH"},
+        "hub": {"category": IconCategory.SYSTEMS, "icon": "dns", "symbol": "HUB"},
+        "lakehouse": {"category": IconCategory.SYSTEMS, "icon": "minio", "symbol": "LAKE"},
         "warehouse": {"category": IconCategory.SYSTEMS, "icon": "database", "symbol": "DWH"},
-        "cache": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "CACHE"},
-        "broker": {"category": IconCategory.SYSTEMS, "icon": "terminal", "symbol": "BROKER"},
-        "proxy": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "PROXY"},
-        "mesh": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "MESH"},
-        "edge": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "EDGE"},
-        "endpoint": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "EP"},
-        "iot_device": {"category": IconCategory.SYSTEMS, "icon": "laptop", "symbol": "IOT"},
+        "cache": {"category": IconCategory.SYSTEMS, "icon": "cache", "symbol": "CACHE"},
+        "broker": {"category": IconCategory.SYSTEMS, "icon": "queue", "symbol": "BROKER"},
+        "proxy": {"category": IconCategory.SYSTEMS, "icon": "gateway", "symbol": "PROXY"},
+        "mesh": {"category": IconCategory.SYSTEMS, "icon": "service", "symbol": "MESH"},
+        "edge": {"category": IconCategory.SYSTEMS, "icon": "cdn", "symbol": "EDGE"},
+        "endpoint": {"category": IconCategory.SYSTEMS, "icon": "api", "symbol": "EP"},
+        "iot_device": {"category": IconCategory.SYSTEMS, "icon": "phone", "symbol": "IOT"},
         "pos_terminal": {"category": IconCategory.SYSTEMS, "icon": "card", "symbol": "POS"},
-        "mobile_app": {"category": IconCategory.SYSTEMS, "icon": "laptop", "symbol": "APP"},
-        "spa_web": {"category": IconCategory.SYSTEMS, "icon": "laptop", "symbol": "WEB"},
-        "webhook": {"category": IconCategory.SYSTEMS, "icon": "server", "symbol": "HOOK"},
+        "mobile_app": {"category": IconCategory.SYSTEMS, "icon": "phone", "symbol": "APP"},
+        "spa_web": {"category": IconCategory.SYSTEMS, "icon": "browser", "symbol": "WEB"},
+        "webhook": {"category": IconCategory.SYSTEMS, "icon": "api", "symbol": "HOOK"},
 
         # ═══════════════════════════════════════════════════════════════════════════
         # 3. ACCIONES & OPERACIONES (30+)
@@ -208,39 +208,66 @@ class SemanticIconRegistry:
 
     @classmethod
     def resolve_icon(cls, concept: str) -> str:
-        """Resuelve el ícono vectorial nativo más cercano a partir de un concepto semántico."""
+        """Resuelve el ícono vectorial nativo más cercano usando límites de palabra y SVG directos."""
+        import re
+        from render.icons import ICON_SVGS
+
         c = concept.lower().strip()
         if c in cls._ICON_MAP:
             return cls._ICON_MAP[c]["icon"]
 
-        # Mapeos contextuales limpios
-        if any(w in c for w in ["user", "client", "customer", "shopper", "buyer", "persona"]):
-            return "users"
-        if any(w in c for w in ["admin", "root", "super"]):
-            return "users"
-        if any(w in c for w in ["ciso", "security_officer", "dpo"]):
+        def _has(words: list) -> bool:
+            return any(re.search(rf"(?<![\w]){re.escape(w)}(?![\w])", c) for w in words)
+
+        # Priorizar iconos específicos exactos en ICON_SVGS cuando no es un descriptor compuesto ("postgres database")
+        tokens = re.findall(r"[a-z0-9_]+", c)
+        if len(tokens) == 1 and tokens[0] in ICON_SVGS:
+            return tokens[0]
+
+        # Mapeos contextuales con límites de palabra estrictos (evita "lock" en "clock", "ios" en "estudios")
+        if _has(["clock", "timer", "schedule", "cronograma"]):
+            return "clock"
+        if _has(["trash", "delete", "cleanup", "remove"]):
+            return "trash"
+        if _has(["arrow", "direction", "next", "flow"]):
+            return "arrow"
+        if _has(["waf", "ddos", "shield", "protect", "defense", "zero_trust", "firewall"]):
             return "shield"
-        if any(w in c for w in ["auth", "jwt", "session", "key", "token"]):
-            return "key"
-        if any(w in c for w in ["pci", "vault", "encrypt", "hsm", "secret", "lock"]):
+        if _has(["pci", "vault", "encrypt", "hsm", "secret", "lock"]):
             return "lock"
-        if any(w in c for w in ["waf", "ddos", "shield", "protect", "defense", "zero_trust"]):
-            return "shield"
-        if any(w in c for w in ["kafka", "stream", "queue", "rabbitmq", "bus", "event", "topic"]):
-            return "terminal"
-        if any(w in c for w in ["postgres", "aurora", "mysql", "db", "database", "sql", "clickhouse", "mongo", "redis", "dynamo"]):
+        if _has(["postgres", "aurora", "mysql", "db", "database", "sql", "clickhouse", "mongo", "redis", "dynamo"]):
             return "database"
-        if any(w in c for w in ["audit", "compliance", "soc2", "log", "dian", "report", "tax"]):
-            return "file"
-        if any(w in c for w in ["cloud", "aws", "gcp", "azure", "kubernetes", "eks", "vpc"]):
-            return "server"
-        if any(w in c for w in ["gateway", "kong", "envoy", "alb", "ingress", "router", "load_balancer"]):
-            return "server"
-        if any(w in c for w in ["worker", "reconciliation", "cron", "job", "task"]):
-            return "server"
-        if any(w in c for w in ["card", "payment", "checkout", "pos", "visa", "mastercard"]):
+        if _has(["aws"]) and "aws" in ICON_SVGS and len(tokens) <= 2:
+            return "aws"
+        if _has(["kubernetes", "eks", "k8s"]):
+            return "kubernetes"
+        if _has(["kafka", "stream", "queue", "rabbitmq", "bus", "event", "topic"]):
+            return "queue"
+        if _has(["cloud", "aws", "gcp", "azure", "vpc"]):
+            return "cloud"
+        if _has(["gateway", "kong", "envoy", "alb", "ingress", "router", "load_balancer"]):
+            return "gateway"
+        if _has(["user", "client", "customer", "shopper", "buyer", "persona", "admin", "root", "super"]):
+            return "users"
+        if _has(["ciso", "security_officer", "dpo"]):
+            return "shield"
+        if _has(["auth", "jwt", "session", "key", "token"]):
+            return "key"
+        if _has(["audit", "compliance", "soc2", "log", "dian", "report", "tax"]):
+            return "log" if _has(["log", "logs"]) else "file"
+        if _has(["mobile", "phone", "ios", "android"]):
+            return "phone"
+        if _has(["browser", "web", "spa", "frontend"]):
+            return "browser"
+        if _has(["metric", "kpi", "chart", "monitor", "grafana", "telemetry", "monitoring"]):
+            return "monitoring"
+        if _has(["ai", "llm", "agent", "rag", "robot", "bot"]):
+            return "robot"
+        if _has(["worker", "reconciliation", "cron", "job", "task"]):
+            return "pipeline"
+        if _has(["card", "payment", "checkout", "pos", "visa", "mastercard"]):
             return "card"
-        if any(w in c for w in ["alert", "warning", "circuit", "timeout", "pagerduty", "error"]):
+        if _has(["alert", "warning", "circuit", "timeout", "pagerduty", "error"]):
             return "alert"
         if any(w in c for w in ["ledger", "double_entry", "accounting"]):
             return "database"

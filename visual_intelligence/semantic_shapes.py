@@ -48,52 +48,56 @@ class SemanticShapeClassifier:
 
     @classmethod
     def classify_entity(cls, label: str, domain: Optional[str] = None, is_hero: bool = False) -> SemanticShapeSpec:
+        import re
         lbl = label.lower().strip()
-        dom = (domain or "").upper().strip()
+        dom = (domain or "").lower().strip()
+
+        def _has(words: List[str], txt: str) -> bool:
+            return any(re.search(rf"(?<![\w]){re.escape(w)}(?![\w])", txt) for w in words)
 
         # 1. Base de Datos / Storage -> DATABASE_CYLINDER
         db_keywords = ["postgres", "aurora", "mysql", "database", "clickhouse", "s3", "minio", "dynamo", "redis", "db", "warehouse", "storage", "lakehouse"]
-        if any(w in lbl or w in dom.lower() for w in db_keywords):
+        if _has(db_keywords, lbl) or dom == "database":
             return SemanticShapeSpec(
                 shape_type=SemanticShapeType.DATABASE_CYLINDER,
                 primary_icon="database",
-                accent_color="#D93829" if is_hero else "#2563EB",
+                accent_color="#B91C1C" if is_hero else "#2563EB",
                 bg_color="#FFF5F2" if is_hero else "#EFF6FF",
                 border_style="solid"
             )
 
         # 2. Streaming / Queues -> STREAMING_PIPE
-        if any(w in lbl for w in ["kafka", "stream", "flink", "rabbitmq", "queue", "event bus", "sqs", "pulsar"]):
+        if _has(["kafka", "stream", "flink", "rabbitmq", "queue", "event bus", "sqs", "pulsar"], lbl) or dom in ("stream", "queue"):
             return SemanticShapeSpec(
                 shape_type=SemanticShapeType.STREAMING_PIPE,
                 primary_icon="terminal",
-                accent_color="#D93829" if is_hero else "#4F46E5",
+                accent_color="#B91C1C" if is_hero else "#4F46E5",
                 bg_color="#FFF5F2" if is_hero else "#EEF2FF",
                 border_style="solid"
             )
 
         # 3. Seguridad / WAF / Firewalls -> SECURITY_BARRIER
-        if any(w in lbl for w in ["waf", "ddos", "firewall", "cloudflare", "mtls", "tokenizer vault", "hsm", "secret vault"]):
+        if _has(["waf", "ddos", "firewall", "cloudflare", "mtls", "tokenizer vault", "hsm", "secret vault", "zero-trust"], lbl) or dom in ("security", "security_gate"):
             return SemanticShapeSpec(
                 shape_type=SemanticShapeType.SECURITY_BARRIER,
                 primary_icon="shield",
-                accent_color="#D93829" if is_hero else "#64748B",
+                accent_color="#B91C1C" if is_hero else "#475569",
                 bg_color="#FFF5F2" if is_hero else "#F8FAFC",
                 border_style="dashed"
             )
 
         # 4. Actores / Clientes -> ACTOR_PILL
-        if any(w in lbl for w in ["web client", "ios", "android", "pos", "whatsapp", "user", "customer", "admin dashboard", "dispute desk"]):
+        if _has(["web client", "ios", "android", "pos", "whatsapp", "user", "customer", "admin dashboard", "dispute desk", "cliente", "usuario", "paciente", "tienda directa"], lbl) or dom == "actor":
             return SemanticShapeSpec(
                 shape_type=SemanticShapeType.ACTOR_PILL,
-                primary_icon="users" if "desk" in lbl or "whatsapp" in lbl else ("card" if "pos" in lbl else "laptop"),
-                accent_color="#D93829" if is_hero else "#2563EB",
+                primary_icon="users" if ("desk" in lbl or "whatsapp" in lbl) else ("card" if _has(["pos"], lbl) else "laptop"),
+                accent_color="#B91C1C" if is_hero else "#2563EB",
                 bg_color="#FFF5F2" if is_hero else "#FFFFFF",
                 border_style="solid"
             )
 
         # 5. Métricas & SLAs -> METRIC_CARD / DATA_VIZ_KPI
-        if any(w in lbl for w in ["sla:", "latencia:", "throughput:", "volumen:", "uptime", "tps", "p99", "kpi"]):
+        if _has(["sla", "latencia", "throughput", "volumen", "uptime", "tps", "p99", "kpi"], lbl):
             return SemanticShapeSpec(
                 shape_type=SemanticShapeType.DATA_VIZ_KPI,
                 primary_icon="laptop" if "latencia" in lbl else ("server" if "sla" in lbl else "database"),
@@ -103,11 +107,11 @@ class SemanticShapeClassifier:
             )
 
         # 6. Sistemas Externos & Redes Bancarias -> EXTERNAL_BOUNDARY
-        if any(w in lbl for w in ["visa", "mastercard", "ach", "sepa", "pix", "pse", "sap erp", "dian", "pagerduty"]):
+        if _has(["visa", "mastercard", "ach", "sepa", "pix", "pse", "sap erp", "dian", "pagerduty"], lbl):
             return SemanticShapeSpec(
                 shape_type=SemanticShapeType.EXTERNAL_BOUNDARY,
-                primary_icon="card" if "visa" in lbl or "pix" in lbl else "server",
-                accent_color="#D93829" if is_hero else "#64748B",
+                primary_icon="card" if ("visa" in lbl or "pix" in lbl) else "server",
+                accent_color="#B91C1C" if is_hero else "#475569",
                 bg_color="#FFF5F2" if is_hero else "#F8FAFC",
                 border_style="dashed"
             )
@@ -116,7 +120,7 @@ class SemanticShapeClassifier:
         return SemanticShapeSpec(
             shape_type=SemanticShapeType.STANDARD_CARD,
             primary_icon="server",
-            accent_color="#D93829" if is_hero else "#2563EB",
+            accent_color="#B91C1C" if is_hero else "#2563EB",
             bg_color="#FFF5F2" if is_hero else "#FFFFFF",
             border_style="solid"
         )

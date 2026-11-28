@@ -9,11 +9,11 @@
 
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![CI Tests](https://img.shields.io/badge/CI%20Tests-27%2F27%20PASS-brightgreen.svg)](tests/test_regression_ci.py)
-[![Visual Consistency](https://img.shields.io/badge/VCS%20Score-99.2%2F100-success.svg)](design/consistency.py)
+[![CI Tests](https://img.shields.io/badge/CI%20Tests-39%2F39%20PASS-brightgreen.svg)](tests/test_regression_ci.py)
+[![Visual Consistency](https://img.shields.io/badge/VCS%20holdout-99.3%2F100-success.svg)](design/consistency.py)
 [![27 Visual Types](https://img.shields.io/badge/Canonical%20Types-27%20Supported-purple.svg)](docs/gallery/README.md)
 [![20 Composition Patterns](https://img.shields.io/badge/Composition%20Patterns-20%20Structural-blue.svg)](composition/composition_patterns.py)
-[![Human Preference](https://img.shields.io/badge/Human%20Preference-100%25%20vs%20Excalidraw-orange.svg)](tests/holdout/comparative_benchmark.py)
+[![Baseline Benchmark](https://img.shields.io/badge/vs%20flat--box%20baseline-50%2F50-orange.svg)](tests/holdout/comparative_benchmark.py)
 
 </div>
 
@@ -106,7 +106,7 @@ Los generadores tradicionales de diagramas (incluyendo los plugins estándar de 
 
 ---
 
-## 🏛️ Blueprints Arquitectónicos del Motor (Excalidraw & SVG)
+## Blueprints Arquitectónicos del Motor (Excalidraw & SVG)
 
 Hemos generado la documentación visual completa del funcionamiento del motor en dos niveles de profundidad:
 
@@ -148,7 +148,7 @@ Hemos generado la documentación visual completa del funcionamiento del motor en
                                  (8 Temas HSL + 0 Emojis + Inter Font)
                                                     │
                                          VALIDATION & VCS REPAIR
-                                 (VCS >= 99.2/100 + Closed-Loop Repair)
+                                 (VCS medido + Closed-Loop Repair certificado solo si pasa)
                                                     │
                                          DUAL VECTOR SERIALIZER
                                  (.excalidraw JSON + .svg Vectorial Puro)
@@ -218,7 +218,7 @@ Sketion no limita los componentes a cajas estándar; utiliza una rica biblioteca
 > **¿Quieres aprender a integrar y ejecutar Sketion en tu entorno favorito?**  
 > Hemos preparado una guía completa paso a paso con recetas listas para usar en cualquier plataforma:
 > 
-> 👉 **[ABRIR GUIA DE USO UNIVERSAL (GUIA_DE_USO_UNIVERSAL.md)](GUIA_DE_USO_UNIVERSAL.md)**
+> **[ABRIR GUIA DE USO UNIVERSAL (GUIA_DE_USO_UNIVERSAL.md)](GUIA_DE_USO_UNIVERSAL.md)**
 > 
 > * **100% Gratuito vs Planes Pro:** Descubre cómo ejecutar el motor en local con 0 costo de API o tokens frente a integraciones web.
 > * **Python SDK y CLI Local:** Renderizado determinista con cálculo de coordenadas a 90°, márgenes perimetrales y auto-reparación.
@@ -314,23 +314,24 @@ python3 sketion_cli.py validate payments.excalidraw
 
 ## Certificación Cuantitativa y Benchmarks Auditados
 
-| Dimensión de Calidad | Resultado Auditado | Estado |
+| Dimensión de Calidad | Resultado Medido (2026-11-28) | Fuente |
 | :--- | :---: | :---: |
-| **Grand Blind Holdout (160 Prompts Ciegos en 8 Dominios)** | **100.0% Pass Rate** (160 / 160 casos) · 6.785 elementos | **CERTIFIED** |
-| **Blind Comparative vs Excalidraw Text-to-Diagram** | **100.0% Human Preference Rate (HPR)** (50 / 50 victorias) | **CERTIFIED** |
-| **Visual Consistency Score (VCS)** | **97.7 / 100** (Escalas formales de tipografía, spacing y color) | **CERTIFIED** |
-| **Tasa de Reparación Manual (RDS)** | **0.00** (100% de Autonomía en Generación — Cero reparaciones) | **FROZEN** |
-| **Retención Semántica Global** | **100.0%** (Cero pérdida de entidades ni relaciones) | **FROZEN** |
-| **Velocidad de Renderizado** | **0.002s / diagrama** (0.35s para 160 diagramas completos) | **OPTIMIZED** |
-| **27 Tipos Visuales Canónicos** | **27 / 27 soportados nativamente en el core** | **CERTIFIED** |
-| **Suite de Integración Continua (CI)** | **27 / 27 pruebas aprobadas (100.0% PASS)** en 0.010s | **PRODUCTION READY** |
+| **Grand Blind Holdout (160 prompts sintéticos, 8 dominios)** | 160 / 160 pasan VCS >= 85 y `validate_scene` · VCS medio 99.32 · 5.481 elementos | `tests/holdout/holdout_runner.py` |
+| **Comparativa vs baseline de cajas planas (no humana)** | 50 / 50 casos ganados con evaluadores automáticos · diversidad estructural 34.4 vs 12.0 | `tests/holdout/comparative_benchmark.py` |
+| **Retención semántica (holdout)** | 805 / 805 entidades presentes en el lienzo | `tests/holdout/holdout_runner.py` |
+| **Velocidad de renderizado** | 1.32 s para 160 diagramas (0.008 s / diagrama) | `tests/holdout/holdout_runner.py` |
+| **Suite de regresión CI** | 39 / 39 checks aprobados, incluye gate negativo de evaluadores | `tests/test_regression_ci.py` |
+| **27 tipos visuales** | 27 registrados; los renderers de `flowchart`, `sequence`, `state_machine`, `er_data_model` y `timeline` consumen el payload; el resto son plantillas ilustrativas | `visual_intelligence/visual_types_27.py` |
+
+> [!NOTE]
+> Estas métricas provienen de evaluadores automáticos del propio motor (VCS, `validate_scene`, PatternAuthenticity, DiversityJudge). No existe todavía una evaluación ciega con personas; cualquier cifra de "preferencia humana" anterior fue retirada.
 
 ---
 
 ## Documentación Adicional
 
-* [**SKETION_10_GA_CERTIFICATION.md**](SKETION_10_GA_CERTIFICATION.md): Reporte oficial de auditoría cuantitativa, protocolos y certificación de producto.
-* [**ROADMAP.md**](ROADMAP.md): Hoja de ruta estratégica completa y matriz de certificación de módulos (v8.0 -> v10.5).
+* [**SKETION_10_GA_CERTIFICATION.md**](docs/SKETION_10_GA_CERTIFICATION.md): Reporte oficial de auditoría cuantitativa, protocolos y certificación de producto.
+* [**ROADMAP.md**](ROADMAP.md): Hoja de ruta estratégica completa y matriz de certificación de módulos (v11.0).
 * [**GUIA_DE_USO_UNIVERSAL.md**](GUIA_DE_USO_UNIVERSAL.md): Guía maestra de integración en Antigravity IDE, Cursor, Claude Code y Web LLMs.
 * [**docs/gallery/README.md**](docs/gallery/README.md): Galería visual interactiva con los 27 tipos en formato SVG.
 

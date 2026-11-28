@@ -1,8 +1,8 @@
-# Sketion Diagram Design Engine — Hoja de Ruta Estratégica y Certificación de Producto (v8.0 -> v10.5)
+# Sketion Diagram Design Engine — Hoja de Ruta Estratégica y Estado de Producto (v11.0)
 
-**Sketion v10.0 GA — Autonomous Diagram Design Engine for Software Architecture and Complex Systems.**
+**Sketion v11.0 — Autonomous Diagram Design Engine for Software Architecture and Complex Systems.**
 
-Este documento certifica el estado técnico inmutable del Core, la auditoría cuantitativa del Design System y la **hoja de ruta de evaluación humana a gran escala (v10.1 -> v10.5)**.
+Este documento resume el estado técnico medido del motor y la hoja de ruta pendiente. Las versiones por módulo indican en qué iteración se introdujo cada capa; las métricas se actualizaron tras la re-auditoría crítica de noviembre 2026.
 
 ---
 
@@ -18,16 +18,16 @@ Este documento certifica el estado técnico inmutable del Core, la auditoría cu
 | **Visual Composition Core** | v8.3 | **CERTIFIED** | Orquestación autónoma y zonas verticales estrictas anti-colisión. |
 | **Visual Matrix (4 Arquetipos)** | v8.4 | **CERTIFIED** | `LAYERED`, `PIPELINE`, `RADIAL_HUB` (The Brain), `SPLIT_DUEL` (Score: 98/100). |
 | **Design System Tokens** | v8.5 | **CERTIFIED** | Tokens formales y selector contextual (`design/visual_tokens.py`). |
-| **Visual Consistency Engine** | v8.6 | **CERTIFIED** | **Visual Consistency Score (VCS): 97.7 / 100** (`design/consistency.py`). |
+| **Visual Consistency Engine** | v8.6 | **CERTIFIED** | VCS medio 99.32 en holdout; rechaza escenas vacías, monocultivos desconectados y contraste < 2.5:1 (`design/consistency.py`). |
 | **Adaptive Aspect Ratio** | v9.0 | **CERTIFIED** | Ratios `16:9`, `4:3`, `1:1`, `3:4` con invariancia semántica garantizada. |
 | **Export Intelligence** | v9.1 | **CERTIFIED** | Exportación de alta fidelidad a `.svg` y `.excalidraw` (`export/`). |
 | **Visual Language Engine** | v9.2 | **CERTIFIED** | 4 Dialectos (Technical, Executive, Operations, Security) (`visual_language.py`). |
 | **Explainability Engine** | v9.3 | **CERTIFIED** | Trazas explicativas de diseño (`result.explain()`, `explainability.py`). |
-| **Grand Blind Holdout (160 Prompts)** | v9.5 | **CERTIFIED** | **100% Pass Rate (160/160), VCS 93.4, RDS 0.00** en 8 dominios (`tests/holdout/`). |
-| **Blind A/B Preference Benchmark** | v9.6 | **CERTIFIED** | **100% Human Preference Rate (HPR)** en 50 casos evaluados vs Baseline. |
-| **E2E Regression & CI Suite** | v9.8 | **CERTIFIED** | 27 / 27 pruebas aprobadas (100.0% PASS) en 0.014s (`tests/`). |
-| **27 Canonical Visual Types** | v10.0 | **CERTIFIED** | 27 geometrías canónicas de Diagram Design integradas nativamente (`visual_types_27.py`). |
-| **Production SDK & CLI** | v10.0 | **PRODUCTION READY** | SDK Python (`import sketion`), CLI 2.0 y certificación formal ([`SKETION_10_GA_CERTIFICATION.md`](SKETION_10_GA_CERTIFICATION.md)). |
+| **Grand Blind Holdout (160 Prompts)** | v9.5 | **CERTIFIED** | 160/160 pasan VCS >= 85, VCS medio 99.32, 805/805 entidades retenidas (`tests/holdout/`). |
+| **Benchmark automático vs baseline plano** | v9.6 | **MEDIDO** | 50/50 casos ganados con evaluadores automáticos. No es una evaluación humana. |
+| **E2E Regression & CI Suite** | v9.8 | **CERTIFIED** | 39 / 39 checks aprobados, incluido gate negativo de evaluadores (`tests/test_regression_ci.py`). |
+| **27 Canonical Visual Types** | v10.0 | **CERTIFIED** | 27 tipos registrados; 5 consumen payload real, 22 siguen siendo plantillas ilustrativas (`visual_types_27.py`). |
+| **Production SDK & CLI** | v10.0 | **PRODUCTION READY** | SDK Python (`import sketion`), CLI 2.0 y certificación formal ([`docs/SKETION_10_GA_CERTIFICATION.md`](docs/SKETION_10_GA_CERTIFICATION.md)). |
 
 ---
 
@@ -54,7 +54,7 @@ v10.4: Extended Multi-Platform Regression Suite
    |
 v10.5: Independent Third-Party Evaluation & Comparative Publication
    |
-v11.0: Next Intelligence Layer (EN ESPERA hasta completar v10.5)
+v11.0: Re-auditoría crítica y corrección de motor (ACTUAL); v10.1-v10.5 siguen pendientes
 ```
 
 ---
@@ -67,7 +67,7 @@ Evaluación a ciegas a gran escala con evaluadores independientes, dominios vari
 4. *Which diagram better represents relationships and data flows?*
 5. *Which diagram looks more professionally designed?*
 6. *Which diagram would you use in an executive presentation or technical doc?*
-7. **Overall Preference:** Cálculo del **Human Preference Rate (HPR)** y **Design Advantage Score (DAS)**.
+7. **Overall Preference:** Cálculo de una tasa de preferencia humana real (pendiente, aún no medida) y del Design Advantage Score (DAS).
 
 ---
 

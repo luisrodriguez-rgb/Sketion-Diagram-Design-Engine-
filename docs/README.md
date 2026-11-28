@@ -1,10 +1,10 @@
-# 📚 Centro de Documentación Sketion (v11.0 GA)
+# Centro de Documentación Sketion (v11.0 GA)
 
 Bienvenido a la documentación oficial del motor **Sketion Visual Composition Engine (v11.0 GA)**.
 
 ---
 
-## 🏛️ Blueprints Arquitectónicos del Motor
+## Blueprints Arquitectónicos del Motor
 
 Disponemos de dos vistas completas del sistema diseñadas con el propio motor Sketion:
 
@@ -25,7 +25,7 @@ Disponemos de dos vistas completas del sistema diseñadas con el propio motor Sk
 ### 2. [Guía Visual Intuitiva para Todo Público](file:///Users/leonfeliperodriguez/Desktop/Trabajos/Sketion%20SKILL/docs/sketion_guia_no_tecnica.svg)
 * **Público Objetivo:** Directores de Empresa, Gerentes de Producto, Equipos de Negocio y Clientes.
 * **Contenido:**
-  * **El Viaje de tu Idea en 4 Pasos:** *El Lector Inteligente* ➔ *El Arquitecto de Ideas* ➔ *El Urbanista del Lienzo* ➔ *El Diseñador Ejecutivo*.
+  * **El Viaje de tu Idea en 4 Pasos:** *El Lector Inteligente* -> *El Arquitecto de Ideas* -> *El Urbanista del Lienzo* -> *El Diseñador Ejecutivo*.
   * **Duelo Visual Antes vs Después:** El problema de los diagramas manuales desordenados vs la claridad de Sketion.
   * **Los 4 Superpoderes:** Cero monotonía (20+ formas visuales), flechas sin enredos, diseño ejecutivo y 100% editable.
   * **Casos de Uso Reales:** Ventas, Operaciones Industriales, Estrategia de Equipos y Asistentes de IA.
@@ -36,10 +36,10 @@ Disponemos de dos vistas completas del sistema diseñadas con el propio motor Sk
 
 ---
 
-## 🎨 Galerías y Plantillas Disponibles
+## Galerías y Plantillas Disponibles
 
 * [**Galería de los 27 Tipos Visuales Nativos (`docs/gallery/README.md`)**](gallery/README.md)
 * [**Biblioteca Central de 62 Plantillas (`templates/README.md`)**](../templates/README.md)
 * [**Biblioteca de Expansión de 150 Plantillas Especializadas (`templates_2/README.md`)**](../templates_2/README.md)
 * [**Guía de Uso Universal Paso a Paso (`GUIA_DE_USO_UNIVERSAL.md`)**](../GUIA_DE_USO_UNIVERSAL.md)
-* [**Informe de Diagnóstico y Diversidad (`INFORME_DIAGNOSTICO_Y_DIVERSIDAD_212_PLANTILLAS.md`)**](../INFORME_DIAGNOSTICO_Y_DIVERSIDAD_212_PLANTILLAS.md)
+* [**Informe de Diagnóstico y Diversidad (`docs/INFORME_DIAGNOSTICO_Y_DIVERSIDAD_212_PLANTILLAS.md`)**](INFORME_DIAGNOSTICO_Y_DIVERSIDAD_212_PLANTILLAS.md)

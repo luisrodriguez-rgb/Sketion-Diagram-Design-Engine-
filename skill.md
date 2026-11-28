@@ -1,138 +1,140 @@
 ---
-name: sketion-diagram-design
-description: Motor empresarial autónomo de composición visual para diagramas de arquitectura de software, infraestructura, sistemas complejos, negocios y estrategia (v11.0 GA). Arquitectura desacoplada: Semantic Model -> Content Model -> Visual Composition Engine (20 Patrones) -> Diversity Judge (VDS Multidimensional) -> Declarative Layout Solver (Multi-Algoritmo) -> Manhattan A* Connector Router con Puertos Magnéticos -> Theme & Style Engine (8 Estilos + Style Lock) -> Iconografía Vectorial Pura (155+ iconos, 0 emojis) -> Narrative & Presentation Composer -> Exportación Multiformato (.excalidraw & .svg).
-license: MIT
-metadata:
-  version: "11.0"
+name: sketion
+description: Motor autónomo de composición visual y generación de diagramas de arquitectura de software, ingeniería de procesos, sistemas complejos, negocios y estrategia en Excalidraw y SVG (v11.0 GA). Úsalo cuando el usuario pida diseñar, generar, diagramar o visualizar arquitecturas, flujos, secuencias, bases de datos o diagramas Excalidraw / SVG.
 ---
 
 # Sketion Visual Composition Engine (v11.0 GA)
 
-Sketion es el motor de composición visual autónomo para diseñar diagramas de arquitectura de software, sistemas complejos, procesos de ingeniería y estrategias corporativas en formato `.excalidraw` y `.svg` vectorial puro, con **0 emojis**, enrutamiento Manhattan A* sin colisiones, 20 patrones de composición estructurales y 8 temas semánticos con *Style Lock*.
+Sketion es un motor de compilación geométrica y diseño editorial para diagramas vectoriales (`.excalidraw`, `.svg` con tipografía `Inter`/`JetBrains Mono` e imágenes embebidas, y `.miro.json`), con **0 emojis**, **ruteo ortogonal Manhattan A*** a 90° sin colisiones, **formas polimórficas reales** y **diversidad topológica estricta**.
 
 ---
 
-## 🏛️ Pipeline de Generación Sketion 11.0
+## MANDATOS INMUTABLES ANTI-PEREZA Y ANTI-MONOTONÍA
 
-```text
-USER PROMPT
-    ↓
-SEMANTIC ENGINE (Interpreta entidades y roles)
-    ↓
-CONTENT MODEL (Estructura de datos tipada intermedia)
-    ↓
-COMPOSITION ENGINE (20 Patrones: Layered, Radial, Tree, Matrix, Timeline, etc.)
-    ↓
-DIVERSITY JUDGE (Score VDS contextual: fit semántico, jerarquía, balance)
-    ↓
-LAYOUT SOLVER (Multi-algoritmo: Sugiyama, Radial, Matrix, Swimlane, Tree)
-    ↓
-CONNECTOR ROUTER (Manhattan A* con minimización de cruces y puertos magnéticos)
-    ↓
-THEME & STYLE ENGINE (8 Estilos semánticos + Style Lock multi-board)
-    ↓
-VALIDATOR & REPAIR (Auditoría de geometría, 0 emojis y VCS >= 99)
-    ↓
-EXCALIDRAW & SVG VECTORIAL BUILDER
-```
+> [!CRITICAL]
+> 1. **PROHIBIDO EL MOLDE MANUAL REPETITIVO (`add_rect` + barra oscura + viñetas):**
+>    Nunca apiles rectángulos idénticos con barras sólidas superiores y listas de texto con coordenadas fijas copiadas de plantillas anteriores. Eso produce diagramas planos idénticos ("hojas de cálculo con bordes").
+> 2. **PROHIBIDO EL "BULLET-POINT DUMP":**
+>    Máximo **2 líneas de texto por nodo** (1 Título + 1 Subtítulo técnico corto). No metas párrafos ni listas largas de viñetas (`•`, `-`) dentro de las cajas. La explicación extensa va en el chat, no en el lienzo.
+> 3. **CERO EMOJIS EN TEXTO, TÍTULOS O CÓDIGO:**
+>    Usa íconos vectoriales puros (`add_icon`, `add_quad_card(..., icon=...)`), marcas (`BrandRegistry`) o formas semánticas, jamás emojis Unicode.
+> 4. **USA PRIMERO EL MOTOR DECLARATIVO (`LayoutSolver`, `sketion.render`, `sketion.compose`):**
+>    Calcula posiciones mediante `LayoutSolver` + `ManhattanRouter` o los motores topológicos antes de recurrir a primitivas manuales.
 
 ---
 
-## 🚀 Uso Rápido en Python
+## SELECCIÓN DEL MODO DE GENERACIÓN ÓPTIMO
 
-### 1. Generación Declarativa con `LayoutSolver` (Sin Coordenadas Fijas)
+Elige el punto de entrada según la naturaleza del diagrama solicitado:
+
+### 1. Arquitectura / Flujo / Grafo Custom con Cero Colisiones (`LayoutSolver` + `ManhattanRouter`)
+Úsalo cuando tengas nodos y relaciones reales y necesites **formas polimórficas** (`actor`, `security`, `diamond`, `database`, `stream`, `card`) y **flechas ortogonales a 90°** que eviten obstáculos automáticamente sin coordenadas manuales.
 
 ```python
 import sketion
-from sketion import LayoutSolver, LayoutAlgorithm, ExcalidrawScene, ThemeEngine, VisualStyleType
+from sketion import LayoutSolver, LayoutAlgorithm, ExcalidrawScene
 
-# 1. Crear el solver con el algoritmo deseado
-solver = LayoutSolver(algorithm=LayoutAlgorithm.HIERARCHICAL, direction="LR")
+solver = LayoutSolver(algorithm=LayoutAlgorithm.HIERARCHICAL, direction="LR", origin_x=80, origin_y=120)
 
-# 2. Declarar nodos
-n_client = solver.add_node("client", "Web Client Portal", role="actor", shape="actor", layer_index=0)
-n_waf = solver.add_node("waf", "Cloudflare WAF", role="security", shape="security", layer_index=1)
-n_core = solver.add_node("core", "Payment Orchestrator", role="service", shape="card", layer_index=2, is_hero=True)
-n_db = solver.add_node("db", "Aurora PostgreSQL", role="database", shape="database", layer_index=3)
+solver.add_node("client", "Portal Web & App", role="actor", shape="actor", layer_index=0)
+solver.add_node("waf", "Cloudflare WAF", role="security", shape="security", layer_index=1, description="TLS 1.3 · Rate Limit")
+solver.add_node("check", "Stock > 0?", role="decision", shape="diamond", layer_index=2)
+solver.add_node("core", "Order Orchestrator", role="service", shape="card", layer_index=3, is_hero=True, description="Saga ACID < 40ms")
+solver.add_node("db", "Aurora PostgreSQL", role="database", shape="database", layer_index=4, description="Master-Replica")
+solver.add_node("bus", "Kafka Event Bus", role="stream", shape="stream", layer_index=4, description="orders.created, tx.settled")
 
-# 3. Declarar conexiones
-solver.connect("client", "waf", label="HTTPS / TLS 1.3")
-solver.connect("waf", "core", label="mTLS Ingress")
-solver.connect("core", "db", label="SQL / Port 5432", relation_type="critical")
+solver.connect("client", "waf", label="HTTPS")
+solver.connect("waf", "check", label="mTLS")
+solver.connect("check", "core", label="YES", relation_type="critical")
+solver.connect("core", "db", label="SQL :5432")
+solver.connect("core", "bus", label="Async Event")
 
-# 4. Renderizar a escena
-scene = ExcalidrawScene()
-fid = scene.add_frame("Fintech Settlement Core", 0, 0, 1440, 900)
+scene = ExcalidrawScene(roughness=0, bg_color="#F8FAFC")
+fid = scene.add_frame("Order Processing Architecture", 0, 0, 1600, 900)
 solver.render_to_scene(scene, frame_id=fid)
+scene.auto_fit_frame(fid, padding=40.0)
 
-# 5. Exportar
-scene.export_svg("architecture.svg")
-scene.export_excalidraw("architecture.excalidraw")
+sketion.export(scene, "order_arch.excalidraw")
+sketion.export(scene, "order_arch.svg", format="svg")
 ```
 
-### 2. Composición Narrativa de Presentación con `NarrativeComposer`
+### 2. Renderizado por Arquetipo / Audiencia / Tipo Canónico (`sketion.render`)
+Soporta los **9 Arquetipos Canónicos** (`matriz`, `board`, `flujo`, `timeline`, `red`, `dashboard`, `cerebro`, `arbol`, `storyboard`), además de los **27 tipos visuales** (`er_data_model`, `flowchart`, `sequence`, `venn`, `radar_spider`, `medallion`, `value_chain`, etc.) y diferenciación real por audiencia (`engineer`, `executive`, `operations`, `auditor`).
 
 ```python
-from sketion import NarrativeComposer, ExcalidrawScene, VisualStyleType
+import sketion
 
-# Crear historia técnica de 6 fases
-board = NarrativeComposer.create_standard_story("Modernización de Arquitectura Cloud", domain="software")
+payload = {
+    "title": "Plataforma de Trazabilidad Cafetera",
+    "layers": [
+        {"name": "1. Origen & Captura", "entities": [
+            {"label": "App Caficultor", "role": "actor", "description": "Registro de lotes"},
+            {"label": "Gateway API", "role": "security", "description": "OAuth2 + Rate Limit"}
+        ]},
+        {"name": "2. Procesamiento Central", "entities": [
+            {"label": "Motor de Calidad SCA", "role": "service", "is_hero": True, "description": "Scoring y trazabilidad"},
+            {"label": "Bus de Eventos Kafka", "role": "stream", "description": "lote.creado, catacion.ok"}
+        ]},
+        {"name": "3. Persistencia", "entities": [
+            {"label": "PostgreSQL Ledger", "role": "database", "description": "Registro inmutable ACID"}
+        ]}
+    ]
+}
 
-scene = ExcalidrawScene()
-# Vista Tablero Deep-Dive (un solo lienzo conectado)
-NarrativeComposer.render_deep_dive_board(board, scene, style=VisualStyleType.EDITORIAL)
-
-# O Vista Presentación (Slides coordinadas con StyleLock)
-# NarrativeComposer.render_presentation_slides(board, scene, style=VisualStyleType.EXECUTIVE)
-
-scene.export_svg("narrative_board.svg")
+res = sketion.render(
+    payload=payload,
+    archetype="red",        # o "flujo", "cerebro", "matriz", "dashboard", "er_data_model", "auto"
+    audience="executive",   # "engineer", "executive", "operations", "auditor"
+    aspect_ratio="16:9"
+)
+res.export("cafetera.excalidraw")
+res.export("cafetera.svg", format="svg")
 ```
 
+### 3. Composición Autónoma desde Prompt + Temas (`sketion.compose`)
+Extrae entidades del prompt, selecciona patrón, aplica tema (`TECH`, `NEUTRAL`, `INSTITUTIONAL`, `ENGINEERING`, `EDUCATION`, `MONO`, `BLUEPRINT`) y ejecuta reparación en bucle cerrado.
+
+```python
+import sketion
+from sketion import VisualStyleType
+
+res = sketion.compose(
+    prompt="Pipeline RAG: Ingesta PDF, Chunking, Embeddings, Milvus Vector DB, Guardrails y LLM Gateway",
+    domain_hint="software",
+    style=VisualStyleType.BLUEPRINT  # Tema oscuro técnico (#0B1120) o TECH / MONO / EDITORIAL
+)
+res.export("rag_blueprint.excalidraw")
+res.export("rag_blueprint.svg", format="svg")
+```
+
+### 4. Imágenes Externas, Logos Propios y Primitivas Polimórficas (`ExcalidrawScene`)
+Cuando necesites un layout editorial a medida o incrustar un logotipo/imagen externa (`.png`, `.jpg`, `.svg`):
+- **Incrustar imagen o logo externo:** `scene.add_image("assets/logo.png", x=60, y=40, w=120, frame_id=fid)`
+- **Formas semánticas:** `add_database_cylinder`, `add_streaming_pipe`, `add_security_barrier`, `add_actor_node`, `add_diamond`, `add_quad_card`, `add_technical_node` (todas envuelven texto automáticamente y adaptan el contraste si usas fondo oscuro).
+
 ---
 
-## 🎨 8 Estilos Visuales Desacoplados
+## MATRIZ CANÓNICA DE LOS 9 ARQUETIPOS ESPACIALES
 
-1. **`editorial`:** Mucho espacio negativo, blanco/negro/terracota (`#D93829`), tipografía Inter fuerte.
-2. **`technical`:** Azul/cyan/slate/verde, cuadrícula marcada y conectores en azul cobalto (`#2563EB`).
-3. **`executive`:** Minimalista, slate oscuro, acento único terracota, alto contraste corporativo.
-4. **`blueprint`:** Fondo azul marino (`#0B2545`), líneas blancas técnicas y acentos cian/verde flúor.
-5. **`academic`:** Jerárquico, escala de grises sobria y pasteles discretos para papers y tesis.
-6. **`workshop`:** Notas adhesivas amarillas/rosas, agrupaciones orgánicas de ideación ágil.
-7. **`data_dense`:** Gauges, métricas KPI, tablas y distribuciones de alta densidad.
-8. **`minimal`:** Líneas finas, máximo espacio libre y cero elementos decorativos.
-
----
-
-## 📐 20 Patrones de Composición Estructural & Catálogo Visual
-
-`layered_architecture`, `radial_hub`, `hierarchical_tree`, `pipeline_flow`, `matrix_2x2`, `swimlane_process`, `dual_split`, `timeline_roadmap`, `cornell_notes`, `a3_report`, `kanban_board`, `radar_spider`, `hexagonal_ports`, `k8s_topology`, `uml_class_model`, `service_blueprint`, `funnel_conversion`, `data_lakehouse`, `security_barrier`, `narrative_board`.
+| Arquetipo | Casos de Uso | Firma Geométrica Obligatoria |
+| :--- | :--- | :--- |
+| **`matriz`** | SWOT/FODA, Lean Canvas, RICE, Eisenhower, Dual Split | Cuadrantes 2x2 con ejes ortogonales o Lean Canvas de 9 bloques |
+| **`board`** | Kanban, Scrum, Sales Pipelines | Columnas verticales paralelas con límites WIP y badges |
+| **`flujo`** | User Journeys, Service Blueprints, SOPs, Secuencias | Carriles horizontales (Swimlanes) con pasos secuenciales |
+| **`timeline`** | Roadmaps Q1-Q4, Gantt, Milestones | Espina horizontal central con nodos ancla arriba/abajo |
+| **`red`** | Arquitectura Cloud, Microservicios, RAG, C4 | Capas desacopladas con WAF, cilindros DB y tuberías de eventos |
+| **`dashboard`** | Cockpits ejecutivos, DORA, Golden Signals | Fila superior de KPI chips + paneles operativos y estado |
+| **`cerebro`** | Mind Maps, Hub & Spoke, Ecosistemas | Núcleo central Hero con satélites radiales 360° |
+| **`arbol`** | Organigramas, Taxonomías, WBS, Decision Trees | Pirámide top-down con bifurcaciones ortogonales a 90° |
+| **`storyboard`** | Pitch Decks, Antes vs Después, Narrativas | Secuencia horizontal de diapositivas con takeaways clave |
 
 ---
 
-## 🧠 Guía de Selección Topológica Inteligente (Anti-Monotonía & Alta Fidelidad)
+## REGLAS DE ORO DE DISEÑO Y VERIFICACIÓN OBLIGATORIA
 
-El motor Sketion NO debe recaer por defecto en el patrón genérico de capas horizontales ("sandwich"). Debe analizar la naturaleza semántica del problema y seleccionar la morfología visual que mejor comunica el modelo mental del dominio:
-
-1. **Plataformas Distribuidas & Omnicanal (e.g., Banca, Fintech, Telecom):**
-   - **Topología:** *Multi-Zone Decoupled Fabric (3 Columnas Funcionales)*.
-   - **Columna 1:** Perímetro Transaccional Síncrono (Canales -> Edge WAF -> Gateway -> Core ACID DB).
-   - **Columna 2:** Event Mesh & Prevención en Tiempo Real (Kafka -> ML Inferencia <50ms -> Workers).
-   - **Columna 3:** Adaptación Legacy & Analítica (ACL -> Mainframe Host AS/400 + Lakehouse S3 -> Snowflake BI).
-   - **Regla:** Ruteo ortogonal claro; nunca cruzar flechas diagonales sobre tarjetas intermedias.
-
-2. **Diagnósticos Operacionales, Manufactura & TOC (e.g., Lean, VSM, Cuellos de Botella):**
-   - **Topología:** *A3 Problem-Solving Dashboard*.
-   - **Zona Superior:** Value Stream Map (VSM) completo con **todas las estaciones de proceso secuenciales** (e.g., Corte -> Mecanizado -> Ensamblaje -> Inspección -> Empaque) y buffers WIP intermedios destacados + canal inferior para bucles de retrabajo.
-   - **Zona Inferior Izquierda:** Tabla Cuantitativa de Balance de Línea (Capacidad Teórica vs Real, Gaps y Ley de Little).
-   - **Zona Inferior Derecha:** Matriz de Decisión Priorizada (SMED, Poka-Yoke, Heijunka, Asignación de Operadores).
-
-3. **Ecosistemas de IA Empresarial, GenAI & Agentes Autónomos:**
-   - **Topología:** *Split Runtime Loop + Continuous Quality Flywheel*.
-   - **Lienzo Izquierdo (60%):** Pipeline de Ejecución en Vivo (Canales -> SSO -> DLP Guardrail -> SLM Router -> Orquestador -> 3 Rutas Especializadas [RAG / Text-to-SQL / Action HITL] -> Model Gateway -> LLMs -> Trazabilidad Inmutable).
-   - **Lienzo Derecho (40%):** Ciclo de Evaluación Continua & Gobernanza (Golden Dataset -> Automated Evals -> CI/CD Quality Gatekeeper con bloqueo automático -> Observabilidad Langfuse -> Matriz de 4 Equipos).
-
-4. **Reglas Geométricas Inmutables:**
-   - **Cilindros de Base de Datos:** Mantener anchos estándar (180px–280px) con tapa elíptica proporcional (`cap_h = min(20.0, max(12.0, h * 0.14))`) para evitar el efecto de platillo aplastado.
-   - **Textos y Etiquetas:** Las etiquetas de conectores deben tener su propio espacio de canal libre; NUNCA estampar texto flotante sobre títulos o bordes de cajas.
-   - **Completitud de Nodos:** Nunca truncar o colapsar estaciones del proceso por restricciones de ancho; adaptar los anchos (`w=150..170px`) para dar cabida a todo el flujo.
-
+1. **Presupuesto Cromático 90/10:** 90–95% neutros (`#FFFFFF`/`#F8FAFC` en claro o `#0B1120`/`#111827` en `BLUEPRINT`) y 5–10% acento único funcional (ej. `#2563EB`, `#D93829` o `#38BDF8` en oscuro). Prohibido mezclar >4 colores pastel.
+2. **Aire Visual (>= 40%):** Deja margen generoso para que las flechas ortogonales viajen sin pisar textos ni bordes.
+3. **El Detalle va en la Flecha:** Etiqueta las conexiones (`HTTPS POST`, `gRPC mTLS`, `SQL :5432`) en vez de llenar cajas con párrafos.
+4. **Gate de Calidad Obligatorio antes de entregar:**
+   - Ejecuta `sketion.validate(archivo_excalidraw)` y verifica `VisualConsistencyEngine.evaluate_scene(...)` (`passed=True`, 0 colisiones, 0 emojis).
+   - Siempre que estés en macOS, rasteriza el `.svg` exportado con `qlmanage -t -s 1600 -o <dir> <archivo.svg>` e **inspecciona visualmente el `.png`** antes de dar el diagrama por terminado.

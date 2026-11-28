@@ -3,8 +3,8 @@
 
 > [!TIP]
 > **Blueprints Visuales de Arquitectura Disponibles:**
-> * 💻 **[Diagrama de Arquitectura Técnica Integral (`docs/sketion_engine_architecture.svg`)](docs/sketion_engine_architecture.svg)** (Pipeline, ContentModel, Manhattan A*, 20 Patrones, SDK).
-> * 👥 **[Guía Visual Intuitiva para Todo Público (`docs/sketion_guia_no_tecnica.svg`)](docs/sketion_guia_no_tecnica.svg)** (El Viaje en 4 Pasos, Comparativa Antes/Después, 4 Superpoderes).
+> *  **[Diagrama de Arquitectura Técnica Integral (`docs/sketion_engine_architecture.svg`)](docs/sketion_engine_architecture.svg)** (Pipeline, ContentModel, Manhattan A*, 20 Patrones, SDK).
+> *  **[Guía Visual Intuitiva para Todo Público (`docs/sketion_guia_no_tecnica.svg`)](docs/sketion_guia_no_tecnica.svg)** (El Viaje en 4 Pasos, Comparativa Antes/Después, 4 Superpoderes).
 
 ---
 
@@ -61,12 +61,12 @@ Existe una diferencia técnica fundamental entre **ejecutar el motor matemático
  │ • Qué hace bien: Entiende la lógica del negocio o la economía           │
  │   (ej. "Flujo circular de la renta", "Oferta y Demanda", "Cadena B2B"). │
  │ • Limitación real: No puede generar un tablero de 450 elementos como el │
- │   de SEAMOSGENIOS; generará un diagrama útil de 5 a 8 cajas, pero       │
+ │   de un tablero completo; generará un diagrama útil de 5 a 8 cajas, pero       │
  │   visualmente más básico y sin validación matemática en bucle.          │
  └─────────────────────────────────────────────────────────────────────────┘
 ```
 
-### 🎓 El Ejemplo del Estudiante de Economía en ChatGPT Free
+### El Ejemplo del Estudiante de Economía en ChatGPT Free
 Si un estudiante de economía le pide a ChatGPT Free:
 > *"Hazme un diagrama del flujo circular del ingreso con Familias, Empresas, Mercado de Bienes, Mercado de Factores y Gobierno"*
 
@@ -79,7 +79,7 @@ Si un estudiante de economía le pide a ChatGPT Free:
 
 ---
 
-## 📑 Tabla de Contenidos
+## Tabla de Contenidos
 1. [¿Qué es Sketion y cómo funciona internamente?](#1-qué-es-sketion-y-cómo-funciona-internamente)
 2. [Cómo funciona y cómo lo usa el Agente de IA aquí (Antigravity IDE)](#2-cómo-funciona-y-cómo-lo-usa-el-agente-de-ia-aquí-antigravity-ide)
 3. [Uso en ChatGPT / OpenAI (Guía para Plan Gratuito y Plan Plus)](#3-uso-en-chatgpt--openai-guía-para-plan-gratuito-y-plan-plus)
@@ -189,7 +189,7 @@ En este entorno (**Antigravity IDE**), Sketion funciona como una **Skill Nativa*
 > [!IMPORTANT]
 > **Aclaración de Pagos:** La creación de *Custom GPTs* propios y la subida de archivos persistentes de conocimiento (*Knowledge*) requieren una suscripción de pago a **ChatGPT Plus ($20/mes)**. Sin embargo, si estás en el **plan gratuito de ChatGPT (Free Tier)**, puedes usar Sketion al 100% siguiendo el **Método A** sin pagar un solo centavo.
 
-### 🆓 Método A: En ChatGPT GRATIS (Free Tier — GPT-4o / GPT-4o mini)
+### Método A: En ChatGPT GRATIS (Free Tier — GPT-4o / GPT-4o mini)
 Hay dos formas de usarlo gratis:
 
 #### Opción 1: Mediante "Instrucciones Personalizadas" (Configuración Permanente)
@@ -206,15 +206,15 @@ Hay dos formas de usarlo gratis:
 3. Guarda los cambios. A partir de ese momento, **todos tus chats gratuitos de ChatGPT generarán diagramas compatibles con Sketion**.
 
 #### Opción 2: Pegando el Prompt en el Chat
-Si no quieres modificar tus instrucciones generales, simplemente copia el contenido de [`CLAUDE_PROJECT_INSTRUCTIONS.md`](file:///Users/leonfeliperodriguez/Desktop/Trabajos/Sketion%20SKILL/CLAUDE_PROJECT_INSTRUCTIONS.md) y pégalo como primer mensaje en tu chat gratuito.
+Si no quieres modificar tus instrucciones generales, simplemente copia el contenido de [`docs/CLAUDE_PROJECT_INSTRUCTIONS.md`](docs/CLAUDE_PROJECT_INSTRUCTIONS.md) y pégalo como primer mensaje en tu chat gratuito.
 
 ---
 
-### 💎 Método B: En ChatGPT PLUS / TEAM ($20/mes — Custom GPT Dedicado)
+### Método B: En ChatGPT PLUS / TEAM ($20/mes — Custom GPT Dedicado)
 Si tienes ChatGPT Plus, puedes crear un asistente permanente con procesamiento de código:
 1. Ve a **Explore GPTs** $\rightarrow$ **Create a GPT** $\rightarrow$ Pestaña **Configure**.
 2. **Name:** `Sketion Visual Architect`
-3. **Instructions:** Pega el contenido completo de [`skill.md`](file:///Users/leonfeliperodriguez/Desktop/Trabajos/Sketion%20SKILL/skill.md).
+3. **Instructions:** Pega el contenido completo de [`skill.md`](skill.md).
 4. **Capabilities:** Activa *Code Interpreter / Advanced Data Analysis*.
 5. **Knowledge:** Sube los archivos de la carpeta `references/` (`style-guide.md`, `layout-rules.md`, `types-catalog.md`).
 
@@ -225,22 +225,22 @@ Si tienes ChatGPT Plus, puedes crear un asistente permanente con procesamiento d
 > [!IMPORTANT]
 > **Aclaración de Pagos:** La función de *Claude Projects* (proyectos con memoria compartida de archivos) es exclusiva de **Claude Pro / Team ($20/mes)**. Si usas **Claude Free**, puedes usar Sketion de forma 100% gratuita siguiendo el **Método A**.
 
-### 🆓 Método A: En Claude GRATIS (Free Tier en Claude.ai)
+### Método A: En Claude GRATIS (Free Tier en Claude.ai)
 1. Inicia una conversación nueva en [Claude.ai](https://claude.ai).
-2. Adjunta el archivo [`skill.md`](file:///Users/leonfeliperodriguez/Desktop/Trabajos/Sketion%20SKILL/skill.md) o pega el contenido de [`CLAUDE_PROJECT_INSTRUCTIONS.md`](file:///Users/leonfeliperodriguez/Desktop/Trabajos/Sketion%20SKILL/CLAUDE_PROJECT_INSTRUCTIONS.md).
+2. Adjunta el archivo [`skill.md`](skill.md) o pega el contenido de [`docs/CLAUDE_PROJECT_INSTRUCTIONS.md`](docs/CLAUDE_PROJECT_INSTRUCTIONS.md).
 3. Pídele lo que deseas diseñar:
    > *"Diseña un diagrama en formato Excalidraw para un sistema de comercio electrónico con pagos Bold, facturación DIAN y módulo de PQRS."*
 4. Claude te devolverá el bloque JSON de Excalidraw. Cópialo y pégalo en [excalidraw.com](https://excalidraw.com) con `Cmd + V` / `Ctrl + V`.
 
 ---
 
-### 💎 Método B: En Claude PRO / TEAM (Claude Projects)
+### Método B: En Claude PRO / TEAM (Claude Projects)
 1. Ve a **Projects** $\rightarrow$ **Create Project** $\rightarrow$ Nómbralo `Sketion Architecture`.
 2. En **Project Knowledge**, sube:
    * `skill.md`
    * `references/style-guide.md`
    * `references/layout-rules.md`
-3. En **Set Custom Instructions**, pega el contenido de [`CLAUDE_PROJECT_INSTRUCTIONS.md`](file:///Users/leonfeliperodriguez/Desktop/Trabajos/Sketion%20SKILL/CLAUDE_PROJECT_INSTRUCTIONS.md).
+3. En **Set Custom Instructions**, pega el contenido de [`docs/CLAUDE_PROJECT_INSTRUCTIONS.md`](docs/CLAUDE_PROJECT_INSTRUCTIONS.md).
 4. Tendrás un entorno dedicado de diseño gráfico ilimitado.
 
 ---
@@ -271,13 +271,13 @@ Sketion incluye un CLI completo que funciona sin internet y sin gastar créditos
 
 ```bash
 # 1. Instalación en tu terminal:
-curl -fsSL https://raw.githubusercontent.com/luisrodriguez-rgb/Sketion-Diagram-Design-Engine-.git/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/luisrodriguez-rgb/Sketion-Diagram-Design-Engine-/main/install.sh | bash
 
-# 2. Listar arquetipos disponibles:
-sketion types
+# 2. Ver opciones disponibles (subcomandos: generate, benchmark, validate):
+sketion --help
 
 # 3. Generar un diagrama automáticamente:
-sketion generate "Pipeline de Conciliación Bancaria" --type pipeline --output conciliacion.excalidraw --validate
+sketion generate "Pipeline de Conciliación Bancaria" --archetype pipeline --output conciliacion.excalidraw --explain
 
 # 4. Validar y auto-reparar cualquier archivo existente:
 sketion validate mi_diagrama.excalidraw

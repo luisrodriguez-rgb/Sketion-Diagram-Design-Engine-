@@ -48,7 +48,9 @@ STYLE_LOOKUP: Dict[str, VisualStyleType] = {
     "mono": VisualStyleType.MONO,
     "minimal": VisualStyleType.MINIMAL,
     "blueprint": VisualStyleType.BLUEPRINT,
-    "dark": VisualStyleType.DARK,
+    "obsidian": VisualStyleType.OBSIDIAN,
+    "noir": VisualStyleType.OBSIDIAN,
+    "dark": VisualStyleType.OBSIDIAN,
 }
 
 TOOLS_SPEC: List[Dict[str, Any]] = [

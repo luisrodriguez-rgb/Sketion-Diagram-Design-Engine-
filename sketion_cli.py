@@ -54,7 +54,9 @@ STYLE_MAP = {
     "mono": VisualStyleType.MONO,
     "minimal": VisualStyleType.MINIMAL,
     "blueprint": VisualStyleType.BLUEPRINT,
-    "dark": VisualStyleType.DARK,
+    "obsidian": VisualStyleType.OBSIDIAN,
+    "noir": VisualStyleType.OBSIDIAN,
+    "dark": VisualStyleType.OBSIDIAN,
 }
 
 

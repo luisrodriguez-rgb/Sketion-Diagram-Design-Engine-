@@ -54,7 +54,7 @@ def _brand_or_icon(label: str, fallback: str) -> str:
 
 
 def _is_dark(palette: Any) -> bool:
-    return getattr(palette, "style_type", None) == VisualStyleType.BLUEPRINT or str(getattr(palette, "background", "")).lower() in ("#0b1120", "#0f172a", "#111827")
+    return getattr(palette, "style_type", None) in (VisualStyleType.BLUEPRINT, VisualStyleType.OBSIDIAN) or str(getattr(palette, "background", "")).lower() in ("#0a0a0a", "#0b1120", "#0f172a", "#111827", "#141414")
 
 
 def _is_mono(scene: ExcalidrawScene, palette: Any) -> bool:
@@ -193,7 +193,7 @@ class AdvancedArchetypesV12Engine:
         sys_w = 52.0 + cols * card_w + max(0, cols - 1) * c_gap_x + 52.0
         sys_h = 64.0 + rows * card_h + max(0, rows - 1) * c_gap_y + 48.0
 
-        bound_bg = "#0F172A" if dark else ("#F5F5F5" if mono else "#F8FAFC")
+        bound_bg = ("#121212" if (dark and mono) else ("#0F172A" if dark else ("#F5F5F5" if mono else "#F8FAFC")))
         scene.add_rect(sys_x, sys_y, sys_w, sys_h, bg=bound_bg, stroke=pal.accent, stroke_w=1.8, stroke_style="dashed", roundness_type=3, frame_id=frame_id)
         scene.add_text(sys_x + 20.0, sys_y + 14.0, f"[SYSTEM BOUNDARY]  {sys_name.upper()}", font_size=11, font_family=3, color=_ensure_readable_fg(pal.accent, bound_bg, mono=mono), frame_id=frame_id)
 

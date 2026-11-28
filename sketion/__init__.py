@@ -299,7 +299,8 @@ def render(payload: Optional[Dict[str, Any]] = None,
             st_v12 = req_style
         elif isinstance(req_style, str) and req_style.strip():
             st_map = {
-                "blueprint": VisualStyleType.BLUEPRINT, "dark": VisualStyleType.BLUEPRINT,
+                "blueprint": VisualStyleType.BLUEPRINT,
+                "obsidian": VisualStyleType.OBSIDIAN, "noir": VisualStyleType.OBSIDIAN, "dark": VisualStyleType.OBSIDIAN,
                 "mono": VisualStyleType.MONO, "minimal": VisualStyleType.MONO,
                 "institutional": VisualStyleType.INSTITUTIONAL, "executive": VisualStyleType.INSTITUTIONAL,
                 "tech": VisualStyleType.TECH, "engineering": VisualStyleType.ENGINEERING,

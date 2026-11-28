@@ -22,6 +22,7 @@ class VisualStyleType(Enum):
     EDUCATION = "sketion_education"          # Aprendizaje: Concept, Important, Example, Question
     MONO = "sketion_mono"                    # Escala de grises pura, 0 colores de acento
     BLUEPRINT = "sketion_blueprint"          # Oscuro técnico: Alto contraste cian/slate sobre fondo navy
+    OBSIDIAN = "sketion_obsidian"            # Oscuro puro blanco y negro (alto contraste minimalista, chroma=0)
     # Alias retrocompatibles
     EDITORIAL = "sketion_neutral"
     TECHNICAL = "sketion_tech"
@@ -29,6 +30,7 @@ class VisualStyleType(Enum):
     ACADEMIC = "sketion_education"
     MINIMAL = "sketion_mono"
     DARK = "sketion_blueprint"
+    NOIR = "sketion_obsidian"
 
 
 class VisualDensity(Enum):
@@ -183,7 +185,16 @@ class ThemeEngine:
             neutral="#64748B", connector="#38BDF8", text_main="#F8FAFC", text_muted="#94A3B8",
             data="#22D3EE", ai="#A78BFA", security="#F87171",
             process_val_added="#34D399", process_waste="#F87171"
-        )
+        ),
+        # 8. SKETION_OBSIDIAN (Tema oscuro puro blanco y negro — minimalista de alto contraste)
+        VisualStyleType.OBSIDIAN: SemanticColorRole(
+            background="#0A0A0A", surface="#141414", surface_elevated="#1F1F1F",
+            border="#3A3A3A", primary="#FFFFFF", secondary="#A3A3A3", accent="#FFFFFF",
+            success="#E5E5E5", warning="#D4D4D4", danger="#FFFFFF",
+            neutral="#737373", connector="#E5E5E5", text_main="#FFFFFF", text_muted="#A3A3A3",
+            data="#E5E5E5", ai="#E5E5E5", security="#FFFFFF",
+            process_val_added="#E5E5E5", process_waste="#A3A3A3"
+        ),
     }
 
     _DENSITIES: Dict[VisualDensity, DensityConfig] = {

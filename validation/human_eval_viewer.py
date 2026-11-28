@@ -243,9 +243,9 @@ def generate_viewer_html(output_path: str,
 </head>
 <body>
 <header>
-  <h1>SKETION STUDIO <span class="badge-ver">v12.3</span></h1>
+  <h1>SKETION STUDIO <span class="badge-ver">v12.4</span></h1>
   <div class="tabs">
-    <button class="tab-btn active" data-tab="gallery">1. Showcase Gallery (13)</button>
+    <button class="tab-btn active" data-tab="gallery">1. Showcase Gallery</button>
     <button class="tab-btn" data-tab="studio">2. Live Playground</button>
     <button class="tab-btn" data-tab="styles">3. Style Switcher + Explain</button>
     <button class="tab-btn" data-tab="ab">4. Blind A/B Eval (F01-F12)</button>
@@ -311,6 +311,7 @@ def generate_viewer_html(output_path: str,
           <button class="preset-btn" data-preset="prompt">Preset: Fintech</button>
           <button class="preset-btn" data-preset="sql">Preset: SQL ER</button>
           <button class="preset-btn" data-preset="docker">Preset: Docker</button>
+          <button class="preset-btn" data-preset="terraform">Preset: Terraform</button>
           <button class="preset-btn" data-preset="c4">Preset: C4</button>
         </div>
         <textarea id="studioInput" placeholder="Describe your architecture, or paste SQL DDL, Prisma, docker-compose.yml, Kubernetes YAML, Markdown, or CSV..."></textarea>
@@ -334,6 +335,7 @@ def generate_viewer_html(output_path: str,
             <button class="primary" id="dlStudioSvg">SVG</button>
             <button id="dlStudioExcalidraw">Excalidraw</button>
             <button id="dlStudioPdf">PDF</button>
+            <button id="dlStudioPptx">PPTX</button>
             <button id="dlStudioMmd">Mermaid</button>
           </div>
         </div>
@@ -525,6 +527,7 @@ const PRESETS = {{
   prompt: {{ mode: "compose", style: "blueprint", text: "Arquitectura Fintech Zero-Trust: Cloudflare WAF protege API Gateway, enruta a Core de Pagos FastAPI para publicar eventos en Kafka y persistir en PostgreSQL Ledger y Redis Cache." }},
   sql: {{ mode: "import", style: "tech", text: "CREATE TABLE organizations (id UUID PRIMARY KEY, name TEXT, plan VARCHAR(20));\\nCREATE TABLE users (id UUID PRIMARY KEY, org_id UUID REFERENCES organizations(id), email TEXT);\\nCREATE TABLE invoices (id UUID PRIMARY KEY, org_id UUID REFERENCES organizations(id), amount_cents INT, status TEXT);" }},
   docker: {{ mode: "import", style: "blueprint", text: "services:\\n  web:\\n    image: nextjs:15\\n    ports: ['3000:3000']\\n    depends_on: [api]\\n  api:\\n    image: python:3.12-fastapi\\n    depends_on: [postgres, kafka]\\n  postgres:\\n    image: postgres:16\\n  kafka:\\n    image: bitnami/kafka:3.7" }},
+  terraform: {{ mode: "import", style: "blueprint", text: 'resource "aws_cloudfront_distribution" "edge_cdn" {{\\n  origin = aws_apigatewayv2_api.payments_gw.id\\n}}\\nresource "aws_apigatewayv2_api" "payments_gw" {{\\n  target = aws_lambda_function.checkout_core.arn\\n}}\\nresource "aws_lambda_function" "checkout_core" {{\\n  depends_on = [aws_db_instance.ledger_postgres, aws_sqs_queue.settlement_events]\\n}}\\nresource "aws_sqs_queue" "settlement_events" {{}}\\nresource "aws_db_instance" "ledger_postgres" {{}}' }},
   c4: {{ mode: "render", style: "blueprint", archetype: "c4_model", text: JSON.stringify({{ level: "Container", system_name: "AI Billing Platform" }}, null, 2) }}
 }};
 document.getElementById("studioInput").value = PRESETS.prompt.text;
@@ -588,6 +591,9 @@ document.getElementById("dlStudioExcalidraw").addEventListener("click", () => {{
 }});
 document.getElementById("dlStudioPdf").addEventListener("click", () => {{
   if (lastStudioResult) downloadBlob(lastStudioResult.pdf_b64, "sketion_diagram.pdf", "application/pdf", true);
+}});
+document.getElementById("dlStudioPptx").addEventListener("click", () => {{
+  if (lastStudioResult && lastStudioResult.pptx_b64) downloadBlob(lastStudioResult.pptx_b64, "sketion_diagram.pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation", true);
 }});
 document.getElementById("dlStudioMmd").addEventListener("click", () => {{
   if (lastStudioResult) downloadBlob(lastStudioResult.mermaid, "sketion_diagram.mmd", "text/plain");
@@ -801,15 +807,18 @@ def _execute_live_studio_request(body: Dict[str, Any]) -> Dict[str, Any]:
         svg_p = os.path.join(td, "out.svg")
         exc_p = os.path.join(td, "out.excalidraw")
         pdf_p = os.path.join(td, "out.pdf")
+        pptx_p = os.path.join(td, "out.pptx")
         mmd_p = os.path.join(td, "out.mmd")
         export_scene(res.scene, svg_p, format="svg")
         export_scene(res.scene, exc_p, format="excalidraw")
         export_scene(res.scene, pdf_p, format="pdf")
+        export_scene(res.scene, pptx_p, format="pptx")
         export_scene(res.scene, mmd_p, format="mermaid")
         return {
             "svg": Path(svg_p).read_text(encoding="utf-8"),
             "excalidraw": Path(exc_p).read_text(encoding="utf-8"),
             "pdf_b64": base64.b64encode(Path(pdf_p).read_bytes()).decode("ascii"),
+            "pptx_b64": base64.b64encode(Path(pptx_p).read_bytes()).decode("ascii"),
             "mermaid": Path(mmd_p).read_text(encoding="utf-8"),
             "vcs": res.vcs_score,
             "archetype": str(selected_arch),
@@ -819,11 +828,19 @@ def _execute_live_studio_request(body: Dict[str, Any]) -> Dict[str, Any]:
         }
 
 
+MAX_STUDIO_BODY_BYTES = 262_144  # 256 KB guard para despliegues públicos
+RATE_LIMIT_WINDOW_S = 60.0
+RATE_LIMIT_MAX_REQ = 60
+
+
 class _ReusableTCPServer(socketserver.TCPServer):
     allow_reuse_address = True
 
 
-def _make_studio_handler(static_dir: str):
+def _make_studio_handler(static_dir: str, max_body_bytes: int = MAX_STUDIO_BODY_BYTES, rate_limit_max: int = RATE_LIMIT_MAX_REQ):
+    import time as _time
+    rate_buckets: Dict[str, List[float]] = {}
+
     class SketionStudioHandler(http.server.SimpleHTTPRequestHandler):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, directory=static_dir, **kwargs)
@@ -842,7 +859,7 @@ def _make_studio_handler(static_dir: str):
         def do_GET(self):
             parsed = urllib.parse.urlparse(self.path)
             if parsed.path == "/api/health":
-                self._send_json(200, {"status": "ok", "engine": "sketion-12.3"})
+                self._send_json(200, {"status": "ok", "engine": "sketion-12.4"})
                 return
             super().do_GET()
 
@@ -851,8 +868,20 @@ def _make_studio_handler(static_dir: str):
             if parsed.path != "/api/generate":
                 self._send_json(404, {"error": "Not found"})
                 return
+            client_ip = self.client_address[0] if self.client_address else "local"
+            now = _time.time()
+            recent = [ts for ts in rate_buckets.get(client_ip, []) if (now - ts) < RATE_LIMIT_WINDOW_S]
+            if len(recent) >= rate_limit_max:
+                self._send_json(429, {"error": "Rate limit exceeded (60 req/min)."})
+                return
+            recent.append(now)
+            rate_buckets[client_ip] = recent
+
             try:
                 length = int(self.headers.get("Content-Length", "0"))
+                if length <= 0 or length > max_body_bytes:
+                    self._send_json(413, {"error": f"Payload size must be between 1 and {max_body_bytes} bytes."})
+                    return
                 body = json.loads(self.rfile.read(length).decode("utf-8"))
                 out = _execute_live_studio_request(body)
                 self._send_json(200, out)
@@ -862,9 +891,9 @@ def _make_studio_handler(static_dir: str):
     return SketionStudioHandler
 
 
-def serve_viewer(directory: str, port: int = 8765) -> None:
-    """Sirve localmente Sketion Studio (HTML + /api/health + /api/generate) en 127.0.0.1."""
+def serve_viewer(directory: str, port: int = 8765, host: str = "127.0.0.1") -> None:
+    """Sirve localmente o en nube Sketion Studio (HTML + /api/health + /api/generate)."""
     handler_cls = _make_studio_handler(os.path.abspath(directory))
-    with _ReusableTCPServer(("127.0.0.1", port), handler_cls) as httpd:
-        print(f"[OK] Sketion Studio disponible en http://127.0.0.1:{port}/index.html (Ctrl+C para detener)")
+    with _ReusableTCPServer((host, port), handler_cls) as httpd:
+        print(f"[OK] Sketion Studio disponible en http://{host}:{port}/index.html (Ctrl+C para detener)")
         httpd.serve_forever()

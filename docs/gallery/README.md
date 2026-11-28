@@ -25,6 +25,8 @@ Ejemplos end-to-end generados con la arquitectura **Sketion v11.0 GA** (estétic
 | **06** | **Modelo Relacional Clínico (ER)** | `ER_DATA_MODEL` + U-drop `track_y` | [SVG](showcase_v11/06_er_clinical_relationships.svg) · [Excalidraw](showcase_v11/06_er_clinical_relationships.excalidraw) |
 | **07** | **Logos Vectoriales Reales (SVGL + Iconoir)** | `RemoteAssetResolver` + `TECH` (`v12.0`) | [SVG](showcase_v11/07_real_logos_svgl_iconoir.svg) · [Excalidraw](showcase_v11/07_real_logos_svgl_iconoir.excalidraw) |
 | **08** | **Formas Polimórficas + PNG de Usuario** | Hexágono, Nube, Doc, Carpeta, Mockups, KPI + `logo.png` (`v12.0`) | [SVG](showcase_v11/08_polymorphic_shapes_and_user_assets.svg) · [Excalidraw](showcase_v11/08_polymorphic_shapes_and_user_assets.excalidraw) |
+| **09** | **Docker Compose -> Topología Cloud** | `sketion.from_source(docker_compose)` + `BLUEPRINT` (`v12.1`) | [SVG](showcase_v11/09_adapter_docker_compose_infra.svg) · [Excalidraw](showcase_v11/09_adapter_docker_compose_infra.excalidraw) |
+| **10** | **Escáner AST de Repositorio** | `sketion.from_source(".", "repo")` + `folder` DAG (`v12.1`) | [SVG](showcase_v11/10_adapter_repo_architecture_map.svg) · [Excalidraw](showcase_v11/10_adapter_repo_architecture_map.excalidraw) |
 
 <p align="center">
   <img src="showcase_v11/01_blueprint_fintech_zero_trust.svg" alt="01 Fintech Zero-Trust BLUEPRINT" width="49%"/>
@@ -41,6 +43,10 @@ Ejemplos end-to-end generados con la arquitectura **Sketion v11.0 GA** (estétic
 <p align="center">
   <img src="showcase_v11/07_real_logos_svgl_iconoir.svg" alt="07 Real Brand Logos SVGL and Iconoir" width="49%"/>
   <img src="showcase_v11/08_polymorphic_shapes_and_user_assets.svg" alt="08 Polymorphic Shapes and User PNG Assets" width="49%"/>
+</p>
+<p align="center">
+  <img src="showcase_v11/09_adapter_docker_compose_infra.svg" alt="09 Docker Compose Real Input Adapter BLUEPRINT" width="49%"/>
+  <img src="showcase_v11/10_adapter_repo_architecture_map.svg" alt="10 Python AST Repository Architecture Map" width="49%"/>
 </p>
 
 ---

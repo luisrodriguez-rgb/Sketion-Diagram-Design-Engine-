@@ -17,8 +17,9 @@ Este documento refleja el estado real auditado contra el código fuente del repo
 | **Brand & Vector Asset Catalog** | v12.0 | **CERTIFIED** | 80+ marcas, 155+ íconos locales, pack curado offline (**52** marcas color/`dark`/`mono` + **14** íconos Iconoir), `RemoteAssetResolver` (`SVGL` + `Iconify`), soporte de imágenes locales de usuario y CLI `--assets` ([`render/remote_assets.py`](render/remote_assets.py)). |
 | **Polymorphic Shapes & Libraries** | v12.0 | **CERTIFIED** | 7 formas polimórficas nuevas (hexágono, nube cerrada, documento doblado, carpeta con pestaña, mockup navegador/móvil, KPI con sparkline, callout numerado) + 3 librerías `.excalidrawlib` v2 publicadas en [`assets/libraries/`](assets/libraries). |
 | **Exporters (SVG + Excalidraw + Miro)** | v12.0 | **CERTIFIED** | Polígonos cerrados rellenos en SVG (`<polygon>`), aislamiento de IDs `<defs>` e imágenes PNG/SVG en `.excalidraw` ([`export/svg_exporter.py`](export/svg_exporter.py)). |
-| **E2E Regression CI & Adversarial Gates** | v12.0 | **CERTIFIED** | Suite CI offline completa ([`tests/test_regression_ci.py`](tests/test_regression_ci.py)) + 10 gates adversariales ([`tests/holdout/adversarial_holdout.py`](tests/holdout/adversarial_holdout.py)) + Holdout de 160 prompts ([`tests/holdout/holdout_runner.py`](tests/holdout/holdout_runner.py)). |
-| **Production SDK & Unified CLI** | v12.0 | **PRODUCTION READY** | SDK Python (`render`, `compose`, `RemoteAssetResolver`) y CLI con `--mode`, `--style`, `--remote-assets`, `--assets` y `--adversarial` ([`sketion_cli.py`](sketion_cli.py)). |
+| **Real Input Adapters ("Trae tus Datos")** | v12.1 | **CERTIFIED** | Paquete [`adapters/`](adapters) 100% stdlib: SQL DDL & Prisma -> `ER_DATA_MODEL`, Docker Compose / Kubernetes YAML / OpenAPI -> topología polimórfica, Markdown / CSV -> auto-routing (`Gantt`, `Quadrant`, `Radar`, `Value Chain`, `Tree`) y Escáner AST de repositorios -> mapa de paquetes; expuesto vía `sketion.from_source()` y `sketion_cli.py import`. |
+| **E2E Regression CI & Adversarial Gates** | v12.1 | **CERTIFIED** | Suite CI offline completa de 57 checks ([`tests/test_regression_ci.py`](tests/test_regression_ci.py)) + 10 gates adversariales ([`tests/holdout/adversarial_holdout.py`](tests/holdout/adversarial_holdout.py)) + Holdout de 160 prompts ([`tests/holdout/holdout_runner.py`](tests/holdout/holdout_runner.py)). |
+| **Production SDK & Unified CLI** | v12.1 | **PRODUCTION READY** | SDK Python (`render`, `compose`, `from_source`, `parse_source`, `RemoteAssetResolver`) y CLI con `generate`, `import`, `validate` y `benchmark` ([`sketion_cli.py`](sketion_cli.py)). |
 | **Human Blind Eval & Failure Taxonomy UI** | v10.1-v10.3 | **PENDING** | Enum `F01..F12` y `DesignAdvantageScore` definidos en [`validation/failure_taxonomy.py`](validation/failure_taxonomy.py); falta herramienta A/B humana y dashboard interactivo (ver `v12.3`). |
 
 ---
@@ -38,9 +39,9 @@ v11.1 (Done): Tight Swimlane (sin espacio muerto F09) + CLI v12 + Roadmap real
    |
 v12.0 (Done): Logos reales SVGL + Iconify/Iconoir + Imágenes locales de usuario + 7 Formas + .excalidrawlib
    |
-v12.1 (Next): Adaptadores de entrada real (SQL/Prisma -> ER, Docker/K8s YAML -> Infra, Markdown/CSV -> Diagramas)
+v12.1 (Done): Adaptadores de entrada real (SQL/Prisma -> ER, Docker/K8s/OpenAPI -> Infra, MD/CSV -> Diagramas, Repo AST)
    |
-v12.2: Nuevos arquetipos (C4 Model, Customer Journey, Bento KPI) + Storyboards multi-tablero + PNG/PDF/Dual Theme
+v12.2 (Next): Nuevos arquetipos (C4 Model, Customer Journey, Bento KPI) + Storyboards multi-tablero + PNG/PDF/Dual Theme
    |
 v12.3: Visor HTML interactivo + Evaluador humano A/B (F01-F12 / DAS) + Servidor MCP & limpieza legacy
 ```
@@ -57,12 +58,13 @@ v12.3: Visor HTML interactivo + Evaluador humano A/B (F01-F12 / DAS) + Servidor 
   - Ampliación polimórfica en [`excalidraw_builder.py`](render/excalidraw_builder.py), [`semantic_shapes.py`](visual_intelligence/semantic_shapes.py), [`visual_composition.py`](visual_intelligence/visual_composition.py) y [`layout_solver.py`](layout/layout_solver.py): **hexágono** (`add_hexagon_node`), **nube cerrada** (`add_cloud_node`), **documento doblado** (`add_document_node`), **carpeta/paquete** (`add_folder_node`), **mockup móvil/navegador** (`add_device_mockup`), **tarjeta KPI con sparkline** (`add_kpi_sparkline_card`), **callout numerado** (`add_callout_pin`), más conexión en `LayoutSolver` para `uml`, `code` y `k8s`.
   - Publicación de 3 librerías oficiales `.excalidrawlib` v2 en [`assets/libraries/`](assets/libraries) mediante [`scripts/generate_excalidraw_libraries.py`](scripts/generate_excalidraw_libraries.py).
 
-### `v12.1` — Adaptadores de Entrada Real ("Trae tus Datos")
-Generar diagramas directamente desde artefactos existentes sin redactar prompts manuales:
-- **SQL DDL / Prisma Schema -> `ER_DATA_MODEL`** automático detectando `PK`, `FK` y cardinalidades.
-- **`docker-compose.yml` / Kubernetes YAML / OpenAPI -> `architecture` / `sequence` / `security`**.
-- **Markdown / CSV / JSON tabular -> `Tree`, `Gantt`, `Quadrant`, `Radar`, `Org Chart`, `Value Chain`**.
-- **Escáner de repositorio -> Mapa de módulos y dependencias**.
+### `v12.1` — Adaptadores de Entrada Real ("Trae tus Datos") (Completado)
+Generación directa de diagramas certificados desde artefactos existentes sin redactar prompts manuales, usando únicamente la librería estándar de Python (`adapters/`):
+- **SQL DDL / Prisma Schema -> `ER_DATA_MODEL`** automático detectando `PK`, `FK`, `ALTER TABLE` y `@relation` ([`adapters/sql_prisma_adapter.py`](adapters/sql_prisma_adapter.py)).
+- **`docker-compose.yml` / Kubernetes multi-doc YAML / OpenAPI 3.x-Swagger 2.0 -> Topología polimórfica** (`browser`, `security`, `hexagon`, `queue`, `database`, `document`) ([`adapters/infra_adapter.py`](adapters/infra_adapter.py)).
+- **Markdown (tablas y esquemas `#`/bullets) / CSV tabular -> Auto-routing a `Gantt`, `Quadrant`, `Radar`, `Value Chain` o `Tree`** ([`adapters/tabular_markdown_adapter.py`](adapters/tabular_markdown_adapter.py)).
+- **Escáner AST de repositorio -> Mapa jerárquico de paquetes (`folder`) y dependencias verificadas** ([`adapters/repo_scanner_adapter.py`](adapters/repo_scanner_adapter.py)).
+- **SDK & CLI:** `sketion.from_source(source, ...)`, `sketion.parse_source(...)` y `python3 sketion_cli.py import <fuente> --output <archivo.svg>`.
 
 ### `v12.2` — Organización Avanzada y Exportación Listas para Compartir
 - **Nuevos arquetipos:** C4 Model (Contexto/Contenedor/Componente), Customer Journey Map (con curva emocional), Bento KPI Dashboard y Tabla Comparativa.

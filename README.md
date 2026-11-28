@@ -9,7 +9,7 @@
 
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![CI Tests](https://img.shields.io/badge/CI%20Tests-43%2F43%20PASS-brightgreen.svg)](tests/test_regression_ci.py)
+[![CI Tests](https://img.shields.io/badge/CI%20Tests-57%2F57%20PASS-brightgreen.svg)](tests/test_regression_ci.py)
 [![Visual Consistency](https://img.shields.io/badge/VCS%20holdout-99.3%2F100-success.svg)](design/consistency.py)
 [![27 Visual Types](https://img.shields.io/badge/Canonical%20Types-27%20Supported-purple.svg)](docs/gallery/README.md)
 [![20 Composition Patterns](https://img.shields.io/badge/Composition%20Patterns-20%20Structural-blue.svg)](composition/composition_patterns.py)
@@ -94,6 +94,24 @@ Todos los diagramas abajo fueron generados directamente por el motor (`VCS >= 99
 </p>
 
 [Ver SVG](docs/gallery/showcase_v11/08_polymorphic_shapes_and_user_assets.svg) · [Abrir Excalidraw](docs/gallery/showcase_v11/08_polymorphic_shapes_and_user_assets.excalidraw) · Librerías Excalidraw v2 en [`assets/libraries/`](assets/libraries)
+
+---
+
+### 9. Adaptador Real `docker-compose.yml` -> Topología Cloud (`v12.1` + `BLUEPRINT`)
+<p align="center">
+  <img src="docs/gallery/showcase_v11/09_adapter_docker_compose_infra.svg" alt="Docker Compose to Cloud Topology Blueprint Diagram" width="100%"/>
+</p>
+
+[Ver SVG](docs/gallery/showcase_v11/09_adapter_docker_compose_infra.svg) · [Abrir Excalidraw](docs/gallery/showcase_v11/09_adapter_docker_compose_infra.excalidraw)
+
+---
+
+### 10. Adaptador Real Escáner AST de Repositorio -> Mapa de Módulos Sketion (`v12.1`)
+<p align="center">
+  <img src="docs/gallery/showcase_v11/10_adapter_repo_architecture_map.svg" alt="Sketion Codebase Python AST Module Dependency Map" width="100%"/>
+</p>
+
+[Ver SVG](docs/gallery/showcase_v11/10_adapter_repo_architecture_map.svg) · [Abrir Excalidraw](docs/gallery/showcase_v11/10_adapter_repo_architecture_map.excalidraw)
 
 ---
 
@@ -325,6 +343,10 @@ solver.connect("pac", "tri", label="clasificar")
 solver.render_to_scene(scene, frame_id=fid, theme=palette)
 scene.auto_fit_frame(fid, padding=42.0)
 sketion.export(scene, "triage_swimlane.svg", format="svg")
+# D. Adaptadores de Entrada Real v12.1 ("Trae tus Datos"): SQL, Prisma, Docker Compose, K8s, OpenAPI, MD, CSV o Repo AST
+dc_res = sketion.from_source("docker-compose.yml", style=VisualStyleType.BLUEPRINT, output="infra.svg")
+er_sql = sketion.from_source("schema.sql", output="er_from_sql.svg")
+repo_map = sketion.from_source(".", source_type="repo", output="repo_ast.svg")
 ```
 
 ---
@@ -334,6 +356,10 @@ sketion.export(scene, "triage_swimlane.svg", format="svg")
 ```bash
 # Generar un diagrama desde prompt con reporte de explicabilidad:
 python3 sketion_cli.py generate "Cloud-Native Payments Platform" --output payments.excalidraw --explain
+
+# Compilar directamente artefactos reales (SQL, Prisma, docker-compose, K8s, OpenAPI, MD, CSV o carpeta de repo):
+python3 sketion_cli.py import docker-compose.yml --style blueprint --output infra.svg --explain
+python3 sketion_cli.py import . --type repo --output repo_map.svg
 
 # Generar y exportar directamente como gráfico vectorial SVG:
 python3 sketion_cli.py generate payload.json --output diagram.svg --audience executive
@@ -362,7 +388,7 @@ python3 sketion_cli.py validate payments.excalidraw
 | **Retención semántica (holdout)** | 805 / 805 entidades presentes en el lienzo | `tests/holdout/holdout_runner.py` |
 | **Velocidad de renderizado** | 1.32 s para 160 diagramas (0.008 s / diagrama) | `tests/holdout/holdout_runner.py` |
 | **Adversarial Holdout (negativo + positivo)** | 10 / 10 gates aprobados (27/27 tipos, MONO chroma=0, router 0 perforaciones/colapsos, >=95% retención) | `tests/holdout/adversarial_holdout.py` |
-| **Suite de regresión CI** | 43 / 43 checks aprobados (0.34 s), incluye gate negativo de evaluadores, 27/27 y MONO chroma=0 | `tests/test_regression_ci.py` |
+| **Suite de regresión CI** | 57 / 57 checks aprobados offline (incluye 27/27 tipos, MONO chroma=0, SVGL/Iconify, 7 formas v12.0 y 8 adaptadores v12.1) | `tests/test_regression_ci.py` |
 | **27 tipos visuales** | 27 / 27 renderers consumen dinámicamente el payload del usuario (entidades, pasos, ejes, sets o prompt) | `visual_intelligence/visual_types_27.py` |
 
 > [!NOTE]

@@ -65,7 +65,7 @@ def _rel_luminance(color: str) -> float:
 def _ensure_readable_fg(fg: str, bg: str, mono: bool = False) -> str:
     """Garantiza contraste WCAG AA (>= 4.5:1) y respeta escala de grises si mono=True."""
     if mono:
-        return "#F8FAFC" if _is_dark_hex(bg) else "#111111"
+        return "#FFFFFF" if _is_dark_hex(bg) else "#111111"
     try:
         l1, l2 = _rel_luminance(fg), _rel_luminance(bg)
         ratio = (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
@@ -691,13 +691,44 @@ class ExcalidrawScene:
     def add_icon(self, icon_name: str, x: float, y: float, size: float = 24.0,
                  color: str = "#0C0C0C", frame_id: Optional[str] = None,
                  monochrome: Optional[bool] = None) -> Dict[str, Any]:
-        """Incrusta un icono vectorial (local o remoto SVGL/Iconify/Iconoir)."""
+        """Incrusta un icono vectorial (local, remoto SVGL/Iconify/Iconoir o imagen local del usuario)."""
         from .icons import get_icon_data_url
         is_dark = self._is_bg_dark(None)
         is_mono = getattr(self, "monochrome", False) if monochrome is None else bool(monochrome)
         eff_col = color
         if is_dark and _is_dark_hex(color):
             eff_col = "#E2E8F0"
+
+        raw_src = str(icon_name or "").strip()
+        is_inline = raw_src.startswith("data:") or raw_src.lstrip().startswith("<svg")
+        resolved_path: Optional[str] = raw_src if is_inline else None
+        if not is_inline:
+            try:
+                from .remote_assets import RemoteAssetResolver
+                resolved_path = RemoteAssetResolver.resolve_user_asset(raw_src)
+            except Exception:
+                resolved_path = None
+
+        if resolved_path:
+            if resolved_path.lower().endswith(".svg") and os.path.isfile(resolved_path):
+                try:
+                    from .remote_assets import sanitize_svg
+                    with open(resolved_path, "r", encoding="utf-8") as sf:
+                        svg_txt = sanitize_svg(sf.read(), color_override=eff_col, monochrome_color=(eff_col if is_mono else None))
+                    if svg_txt:
+                        return self.add_image(svg_txt, x, y, w=size, h=size, mime_type="image/svg+xml", frame_id=frame_id)
+                except Exception:
+                    pass
+            elif is_inline and raw_src.lstrip().startswith("<svg"):
+                try:
+                    from .remote_assets import sanitize_svg
+                    svg_txt = sanitize_svg(raw_src, color_override=eff_col, monochrome_color=(eff_col if is_mono else None))
+                    if svg_txt:
+                        return self.add_image(svg_txt, x, y, w=size, h=size, mime_type="image/svg+xml", frame_id=frame_id)
+                except Exception:
+                    pass
+            return self.add_image(resolved_path, x, y, w=size, h=size, frame_id=frame_id)
+
         file_id, data_url = get_icon_data_url(
             icon_name,
             color=eff_col,
@@ -1712,6 +1743,380 @@ class ExcalidrawScene:
         self.add_rect(x + 10.0, y - 9.0, len(label) * 6.5 + 16.0, 18.0, bg=pill_bg, stroke=stroke, stroke_w=1.0, roundness_type=None, frame_id=frame_id)
         self.add_text(x + 16.0, y - 6.0, label.upper(), font_size=8, font_family=3, color=txt_col, frame_id=frame_id)
         return container
+
+    def _resolve_shape_theme(self, bg: Optional[str], stroke: Optional[str], text_color: Optional[str],
+                             is_hero: bool, default_bg: str, default_stroke: str) -> Dict[str, Any]:
+        """Resuelve paleta coherente para tema claro, oscuro (BLUEPRINT) y monocromo estricto (MONO)."""
+        eff_bg = bg or ("#FFF5F2" if is_hero and default_bg == "#FFFFFF" else default_bg)
+        eff_stroke = stroke or ("#D93829" if is_hero and default_stroke == "#2563EB" else default_stroke)
+        is_dark = self._is_bg_dark(eff_bg)
+        is_mono = getattr(self, "monochrome", False) or (
+            (not is_dark)
+            and _is_gray_hex(eff_bg)
+            and _is_gray_hex(eff_stroke)
+            and (text_color in (None, "#111111", "#333333", "#0C0C0C", "#222222"))
+        )
+        eff_text = text_color or ("#F8FAFC" if is_dark else ("#111111" if is_mono else "#0F172A"))
+        eff_sub = "#CBD5E1" if is_dark else ("#555555" if is_mono else "#475569")
+        if is_dark:
+            b_bg = "#1E293B"
+            b_stroke = eff_stroke
+            b_col = _ensure_readable_fg(eff_stroke if is_hero else "#E2E8F0", b_bg)
+            ico_col = "#E2E8F0" if _is_dark_hex(eff_stroke) else eff_stroke
+        elif is_mono:
+            b_bg, b_stroke, b_col, ico_col = "#E5E5E5", "#A3A3A3", "#111111", "#333333"
+        else:
+            b_bg = "#FEE2E2" if is_hero else "#F1F5F9"
+            b_stroke = "#FCA5A5" if is_hero else "#CBD5E1"
+            b_col = "#B91C1C" if is_hero else "#334155"
+            ico_col = "#B91C1C" if is_hero else eff_stroke
+        return {
+            "bg": eff_bg,
+            "stroke": eff_stroke,
+            "text": eff_text,
+            "sub": eff_sub,
+            "badge_bg": b_bg,
+            "badge_stroke": b_stroke,
+            "badge_col": b_col,
+            "icon": ico_col,
+            "is_dark": is_dark,
+            "is_mono": is_mono,
+        }
+
+    def add_polygon(self, x: float, y: float, points: List[List[float]],
+                    bg: str = "#FFFFFF", stroke: str = "#0C0C0C",
+                    stroke_w: float = 1.5, stroke_style: str = "solid",
+                    frame_id: Optional[str] = None) -> Dict[str, Any]:
+        """Crea un polígono cerrado nativo con relleno sólido en SVG y Excalidraw."""
+        rel = [[float(px), float(py)] for px, py in points]
+        if len(rel) >= 3 and (abs(rel[0][0] - rel[-1][0]) > 0.1 or abs(rel[0][1] - rel[-1][1]) > 0.1):
+            rel.append([rel[0][0], rel[0][1]])
+        xs = [p[0] for p in rel] or [0.0]
+        ys = [p[1] for p in rel] or [0.0]
+        w = max(1.0, max(xs) - min(xs))
+        h = max(1.0, max(ys) - min(ys))
+        elem = self._base_element("line", x, y, w, h, stroke, bg,
+                                  stroke_w=stroke_w, stroke_style=stroke_style,
+                                  roundness=None, frame_id=frame_id)
+        elem.update({
+            "points": rel,
+            "lastCommittedPoint": None,
+            "startBinding": None,
+            "endBinding": None,
+            "startArrowhead": None,
+            "endArrowhead": None,
+        })
+        self.elements.append(elem)
+        return elem
+
+    def add_hexagon_node(self, x: float, y: float, w: float, h: float,
+                         title: str, sublabel: str = "", badge: str = "SERVICE",
+                         icon: Optional[str] = None, is_hero: bool = False,
+                         bg: Optional[str] = "#FFFFFF", stroke: Optional[str] = "#2563EB",
+                         text_color: Optional[str] = None,
+                         frame_id: Optional[str] = None) -> Dict[str, Any]:
+        """Crea un nodo hexagonal para microservicios, workers serverless o agentes."""
+        t = self._resolve_shape_theme(bg, stroke, text_color, is_hero, "#FFFFFF", "#2563EB")
+        inset = min(30.0, max(18.0, w * 0.13))
+        usable_w = max(72.0, w - inset * 2.0 - 16.0)
+        w_tit = _wrap_text(title, usable_w, 13)
+        w_sub = _wrap_text(sublabel, usable_w, 11) if sublabel else ""
+        tit_lines = len(w_tit.split("\n"))
+        sub_lines = len(w_sub.split("\n")) if w_sub else 0
+        eff_h = max(h, 46.0 + tit_lines * 18.0 + sub_lines * 15.0 + 16.0)
+
+        verts = [
+            [inset, 0.0],
+            [w - inset, 0.0],
+            [w, eff_h * 0.5],
+            [w - inset, eff_h],
+            [inset, eff_h],
+            [0.0, eff_h * 0.5],
+            [inset, 0.0],
+        ]
+        poly = self.add_polygon(x, y, verts, bg=t["bg"], stroke=t["stroke"],
+                                stroke_w=2.0 if is_hero else 1.5, frame_id=frame_id)
+
+        if badge:
+            bw = min(usable_w - (24.0 if icon else 0.0), max(46.0, len(badge) * 6.8 + 14.0))
+            self.add_rect(x + inset + 6.0, y + 10.0, bw, 18.0, bg=t["badge_bg"], stroke=t["badge_stroke"],
+                          stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+            self.add_text(x + inset + 10.0, y + 12.0, badge[:16], font_size=9, font_family=2,
+                          color=t["badge_col"], frame_id=frame_id)
+        if icon:
+            self.add_icon(icon, x + w - inset - 24.0, y + 9.0, size=20.0, color=t["icon"], frame_id=frame_id)
+
+        tit_el = self.add_text(x + inset + 8.0, y + 36.0, w_tit, font_size=13, font_family=2,
+                               color=t["text"], align="center", frame_id=frame_id)
+        tit_el["width"] = usable_w
+        if w_sub:
+            sub_y = y + 38.0 + tit_lines * 18.0
+            sub_el = self.add_text(x + inset + 8.0, sub_y, w_sub, font_size=11, font_family=2,
+                                   color=t["sub"], align="center", frame_id=frame_id)
+            sub_el["width"] = usable_w
+        return poly
+
+    def add_cloud_node(self, x: float, y: float, w: float, h: float,
+                       title: str, sublabel: str = "", badge: str = "CLOUD",
+                       icon: Optional[str] = None, is_hero: bool = False,
+                       bg: Optional[str] = "#F0F9FF", stroke: Optional[str] = "#0284C7",
+                       text_color: Optional[str] = None,
+                       frame_id: Optional[str] = None) -> Dict[str, Any]:
+        """Crea un contorno único de nube cerrada mediante polígono suave para SaaS / Cloud Edge."""
+        t = self._resolve_shape_theme(bg, stroke, text_color, is_hero, "#F0F9FF", "#0284C7")
+        usable_w = max(84.0, w * 0.62)
+        w_tit = _wrap_text(title, usable_w, 12)
+        w_sub = _wrap_text(sublabel, usable_w, 10) if sublabel else ""
+        tit_lines = len(w_tit.split("\n"))
+        sub_lines = len(w_sub.split("\n")) if w_sub else 0
+        eff_h = max(h, 138.0, 74.0 + tit_lines * 16.5 + sub_lines * 14.0)
+
+        norm_pts = [
+            (0.14, 0.88), (0.86, 0.88), (0.94, 0.82), (0.98, 0.70), (0.95, 0.56),
+            (0.86, 0.46), (0.82, 0.32), (0.71, 0.22), (0.59, 0.24), (0.52, 0.11),
+            (0.40, 0.06), (0.28, 0.12), (0.21, 0.27), (0.11, 0.31), (0.04, 0.43),
+            (0.02, 0.59), (0.06, 0.75), (0.14, 0.88),
+        ]
+        verts = [[px * w, py * eff_h] for px, py in norm_pts]
+        poly = self.add_polygon(x, y, verts, bg=t["bg"], stroke=t["stroke"],
+                                stroke_w=2.0 if is_hero else 1.5, frame_id=frame_id)
+
+        belly_x = x + (w - usable_w) * 0.5
+        top_y = y + eff_h * 0.36
+        if icon:
+            self.add_icon(icon, belly_x + usable_w - 22.0, top_y, size=20.0, color=t["icon"], frame_id=frame_id)
+        if badge:
+            bw = min(usable_w - (28.0 if icon else 0.0), max(46.0, len(badge) * 6.8 + 12.0))
+            self.add_rect(belly_x, top_y + 1.0, bw, 17.0, bg=t["badge_bg"], stroke=t["badge_stroke"],
+                          stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+            self.add_text(belly_x + 5.0, top_y + 3.0, badge[:14], font_size=9, font_family=2,
+                          color=t["badge_col"], frame_id=frame_id)
+
+        tit_y = top_y + 23.0
+        tit_el = self.add_text(belly_x, tit_y, w_tit, font_size=12, font_family=2,
+                               color=t["text"], align="center", frame_id=frame_id)
+        tit_el["width"] = usable_w
+        if w_sub:
+            sub_el = self.add_text(belly_x, tit_y + tit_lines * 16.5 + 3.0, w_sub, font_size=10,
+                                   font_family=2, color=t["sub"], align="center", frame_id=frame_id)
+            sub_el["width"] = usable_w
+        return poly
+
+    def add_document_node(self, x: float, y: float, w: float, h: float,
+                          title: str, sublabel: str = "", badge: str = "DOCUMENT",
+                          icon: Optional[str] = None, is_hero: bool = False,
+                          bg: Optional[str] = "#FFFBEB", stroke: Optional[str] = "#D97706",
+                          text_color: Optional[str] = None,
+                          frame_id: Optional[str] = None) -> Dict[str, Any]:
+        """Crea un nodo tipo documento con esquina superior derecha doblada."""
+        t = self._resolve_shape_theme(bg, stroke, text_color, is_hero, "#FFFBEB", "#D97706")
+        fold = 22.0
+        usable_w = max(72.0, w - 28.0)
+        w_tit = _wrap_text(title, usable_w, 13)
+        w_sub = _wrap_text(sublabel, usable_w, 11) if sublabel else ""
+        tit_lines = len(w_tit.split("\n"))
+        sub_lines = len(w_sub.split("\n")) if w_sub else 0
+        eff_h = max(h, 48.0 + tit_lines * 18.0 + sub_lines * 15.0 + 16.0)
+
+        page_verts = [[0.0, 0.0], [w - fold, 0.0], [w, fold], [w, eff_h], [0.0, eff_h], [0.0, 0.0]]
+        poly = self.add_polygon(x, y, page_verts, bg=t["bg"], stroke=t["stroke"],
+                                stroke_w=2.0 if is_hero else 1.5, frame_id=frame_id)
+        flap_verts = [[0.0, 0.0], [0.0, fold], [fold, fold], [0.0, 0.0]]
+        self.add_polygon(x + w - fold, y, flap_verts, bg=t["badge_bg"], stroke=t["stroke"],
+                         stroke_w=1.2, frame_id=frame_id)
+
+        if badge:
+            bw = min(w - fold - 44.0, max(48.0, len(badge) * 7.0 + 14.0))
+            self.add_rect(x + 14.0, y + 11.0, bw, 18.0, bg=t["badge_bg"], stroke=t["badge_stroke"],
+                          stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+            self.add_text(x + 18.0, y + 13.0, badge[:14], font_size=9, font_family=2,
+                          color=t["badge_col"], frame_id=frame_id)
+        if icon:
+            self.add_icon(icon, x + w - fold - 26.0, y + 10.0, size=20.0, color=t["icon"], frame_id=frame_id)
+
+        tit_y = y + 40.0
+        self.add_text(x + 14.0, tit_y, w_tit, font_size=13, font_family=2, color=t["text"], frame_id=frame_id)
+        if w_sub:
+            self.add_text(x + 14.0, tit_y + tit_lines * 18.0 + 4.0, w_sub, font_size=11, font_family=2,
+                          color=t["sub"], frame_id=frame_id)
+        return poly
+
+    def add_folder_node(self, x: float, y: float, w: float, h: float,
+                        title: str, sublabel: str = "", badge: str = "MODULE",
+                        icon: Optional[str] = None, is_hero: bool = False,
+                        bg: Optional[str] = "#F8FAFC", stroke: Optional[str] = "#475569",
+                        text_color: Optional[str] = None,
+                        frame_id: Optional[str] = None) -> Dict[str, Any]:
+        """Crea un contenedor con silueta de carpeta/paquete con pestaña superior."""
+        t = self._resolve_shape_theme(bg, stroke, text_color, is_hero, "#F8FAFC", "#475569")
+        tab_h = 18.0
+        tab_w = min(104.0, max(64.0, w * 0.42))
+        usable_w = max(72.0, w - (48.0 if icon else 28.0))
+        w_tit = _wrap_text(title, usable_w, 13)
+        w_sub = _wrap_text(sublabel, usable_w, 11) if sublabel else ""
+        tit_lines = len(w_tit.split("\n"))
+        sub_lines = len(w_sub.split("\n")) if w_sub else 0
+        eff_h = max(h, tab_h + 24.0 + tit_lines * 18.0 + sub_lines * 15.0 + 16.0)
+
+        verts = [[0.0, 0.0], [tab_w, 0.0], [tab_w + 12.0, tab_h], [w, tab_h], [w, eff_h], [0.0, eff_h], [0.0, 0.0]]
+        poly = self.add_polygon(x, y, verts, bg=t["bg"], stroke=t["stroke"],
+                                stroke_w=2.0 if is_hero else 1.5, frame_id=frame_id)
+        self.add_line(x, y + tab_h, x + w, y + tab_h, stroke=t["stroke"], stroke_w=1.0, frame_id=frame_id)
+
+        self.add_text(x + 10.0, y + 3.0, (badge or "PACKAGE")[:12].upper(), font_size=9, font_family=3,
+                      color=t["badge_col"], frame_id=frame_id)
+        if icon:
+            self.add_icon(icon, x + w - 30.0, y + tab_h + 10.0, size=20.0, color=t["icon"], frame_id=frame_id)
+
+        tit_y = y + tab_h + 14.0
+        self.add_text(x + 14.0, tit_y, w_tit, font_size=13, font_family=2, color=t["text"], frame_id=frame_id)
+        if w_sub:
+            self.add_text(x + 14.0, tit_y + tit_lines * 18.0 + 4.0, w_sub, font_size=11, font_family=2,
+                          color=t["sub"], frame_id=frame_id)
+        return poly
+
+    def add_device_mockup(self, x: float, y: float, w: float, h: float,
+                          title: str, sublabel: str = "", device: str = "browser",
+                          screen_items: Optional[List[str]] = None,
+                          icon: Optional[str] = None, is_hero: bool = False,
+                          bg: Optional[str] = "#FFFFFF", stroke: Optional[str] = "#334155",
+                          text_color: Optional[str] = None,
+                          frame_id: Optional[str] = None) -> Dict[str, Any]:
+        """Crea un wireframe mockup de Navegador Web o Teléfono Móvil."""
+        t = self._resolve_shape_theme(bg, stroke, text_color, is_hero, "#FFFFFF", "#334155")
+        is_mobile = str(device).lower().strip() == "mobile"
+        items = [str(it) for it in (screen_items or [])][:2]
+
+        if is_mobile:
+            usable_w = max(68.0, w - 36.0)
+            w_tit = _wrap_text(title, usable_w - (24.0 if icon else 0.0), 12)
+            w_sub = _wrap_text(sublabel, usable_w, 10) if sublabel else ""
+            tit_lines = len(w_tit.split("\n"))
+            sub_lines = len(w_sub.split("\n")) if w_sub else 0
+            eff_h = max(h, 138.0, 56.0 + tit_lines * 16.5 + sub_lines * 14.0 + len(items) * 18.0 + 22.0)
+
+            bezel = self.add_rect(x, y, w, eff_h, bg=t["badge_bg"], stroke=t["stroke"],
+                                  stroke_w=2.0 if is_hero else 1.5, roundness_type=3, frame_id=frame_id)
+            self.add_rect(x + (w - 38.0) * 0.5, y + 7.0, 38.0, 4.0, bg=t["stroke"], stroke=t["stroke"],
+                          stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+            scr_bg = "#0F172A" if t["is_dark"] else t["bg"]
+            self.add_rect(x + 10.0, y + 18.0, w - 20.0, eff_h - 36.0, bg=scr_bg, stroke=t["badge_stroke"],
+                          stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+            if icon:
+                self.add_icon(icon, x + w - 34.0, y + 26.0, size=20.0, color=t["icon"], frame_id=frame_id)
+            cur_y = y + 28.0
+            self.add_text(x + 18.0, cur_y, w_tit, font_size=12, font_family=2, color=t["text"], frame_id=frame_id)
+            cur_y += tit_lines * 16.5 + 3.0
+            if w_sub:
+                self.add_text(x + 18.0, cur_y, w_sub, font_size=10, font_family=2, color=t["sub"], frame_id=frame_id)
+                cur_y += sub_lines * 14.0 + 4.0
+            for it in items:
+                self.add_text(x + 18.0, cur_y, f"▸ {it[:22]}", font_size=9, font_family=3, color=t["sub"], frame_id=frame_id)
+                cur_y += 16.0
+            self.add_rect(x + (w - 46.0) * 0.5, y + eff_h - 11.0, 46.0, 4.0, bg=t["stroke"], stroke=t["stroke"],
+                          stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+            return bezel
+
+        usable_w = max(80.0, w - 32.0)
+        w_tit = _wrap_text(title, usable_w - (26.0 if icon else 0.0), 13)
+        w_sub = _wrap_text(sublabel, usable_w, 11) if sublabel else ""
+        tit_lines = len(w_tit.split("\n"))
+        sub_lines = len(w_sub.split("\n")) if w_sub else 0
+        eff_h = max(h, 126.0, 48.0 + tit_lines * 18.0 + sub_lines * 15.0 + len(items) * 18.0 + 16.0)
+
+        frame_el = self.add_rect(x, y, w, eff_h, bg=t["bg"], stroke=t["stroke"],
+                                 stroke_w=2.0 if is_hero else 1.5, roundness_type=3, frame_id=frame_id)
+        self.add_rect(x, y, w, 26.0, bg=t["badge_bg"], stroke=t["stroke"], stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+        dots = (["#525252", "#888888", "#BBBBBB"] if t["is_mono"] else ["#EF4444", "#F59E0B", "#10B981"])
+        for di, dcol in enumerate(dots):
+            self.add_ellipse(x + 10.0 + di * 12.0, y + 9.0, 7.0, 7.0, bg=dcol, stroke=dcol, stroke_w=1.0, frame_id=frame_id)
+        addr_bg = "#0F172A" if t["is_dark"] else "#FFFFFF"
+        self.add_rect(x + 50.0, y + 5.0, max(40.0, w - 62.0), 16.0, bg=addr_bg, stroke=t["badge_stroke"],
+                      stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+        if icon:
+            self.add_icon(icon, x + w - 32.0, y + 34.0, size=22.0, color=t["icon"], frame_id=frame_id)
+        cur_y = y + 36.0
+        self.add_text(x + 14.0, cur_y, w_tit, font_size=13, font_family=2, color=t["text"], frame_id=frame_id)
+        cur_y += tit_lines * 18.0 + 4.0
+        if w_sub:
+            self.add_text(x + 14.0, cur_y, w_sub, font_size=11, font_family=2, color=t["sub"], frame_id=frame_id)
+            cur_y += sub_lines * 15.0 + 4.0
+        for it in items:
+            self.add_text(x + 14.0, cur_y, f"▸ {it[:28]}", font_size=9, font_family=3, color=t["sub"], frame_id=frame_id)
+            cur_y += 16.0
+        return frame_el
+
+    def add_kpi_sparkline_card(self, x: float, y: float, w: float, h: float,
+                               title: str, value: str, delta: str = "+12.4%",
+                               trend: Optional[List[float]] = None, badge: str = "KPI",
+                               is_hero: bool = False, bg: Optional[str] = "#FFFFFF",
+                               stroke: Optional[str] = "#059669",
+                               text_color: Optional[str] = None,
+                               frame_id: Optional[str] = None) -> Dict[str, Any]:
+        """Crea una tarjeta de métrica KPI con valor destacado, delta y mini gráfica sparkline."""
+        t = self._resolve_shape_theme(bg, stroke, text_color, is_hero, "#FFFFFF", "#059669")
+        eff_h = max(h, 122.0)
+        card = self.add_rect(x, y, w, eff_h, bg=t["bg"], stroke=t["stroke"],
+                             stroke_w=2.0 if is_hero else 1.5, roundness_type=3, frame_id=frame_id)
+
+        bw = max(44.0, len(badge) * 7.0 + 14.0)
+        self.add_rect(x + 12.0, y + 10.0, bw, 18.0, bg=t["badge_bg"], stroke=t["badge_stroke"],
+                      stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+        self.add_text(x + 16.0, y + 12.0, badge[:14], font_size=9, font_family=2, color=t["badge_col"], frame_id=frame_id)
+
+        if delta:
+            dw = min(92.0, max(44.0, len(delta) * 7.0 + 14.0))
+            d_bg = "#E5E5E5" if t["is_mono"] else ("#1E293B" if t["is_dark"] else "#ECFDF5")
+            d_str = "#A3A3A3" if t["is_mono"] else t["stroke"]
+            d_col = "#111111" if t["is_mono"] else (_ensure_readable_fg(t["stroke"], d_bg) if t["is_dark"] else "#065F46")
+            self.add_rect(x + w - dw - 12.0, y + 10.0, dw, 18.0, bg=d_bg, stroke=d_str,
+                          stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+            self.add_text(x + w - dw - 7.0, y + 12.0, delta[:10], font_size=9, font_family=3, color=d_col, frame_id=frame_id)
+
+        w_tit = _wrap_text(title, max(80.0, w - 28.0), 11).split("\n")[0]
+        self.add_text(x + 14.0, y + 36.0, w_tit, font_size=11, font_family=2, color=t["sub"], frame_id=frame_id)
+        self.add_text(x + 14.0, y + 54.0, str(value)[:14], font_size=20, font_family=2, color=t["text"], frame_id=frame_id)
+
+        # Mini sparkline en banda inferior libre de colisiones
+        vals = [float(v) for v in (trend if trend and len(trend) >= 2 else [18.0, 24.0, 21.0, 31.0, 36.0, 44.0])]
+        vmin, vmax = min(vals), max(vals)
+        span = max(1e-6, vmax - vmin)
+        sx0, sx_w = x + 16.0, max(60.0, w - 34.0)
+        sy_bot, sy_h = y + eff_h - 14.0, 24.0
+        pts: List[List[float]] = []
+        for idx_v, v in enumerate(vals):
+            px = (idx_v / (len(vals) - 1)) * sx_w
+            py = -((v - vmin) / span) * sy_h
+            pts.append([px, py])
+        spark_stroke = "#222222" if t["is_mono"] else t["stroke"]
+        line_el = self._base_element("line", sx0, sy_bot, sx_w, sy_h, spark_stroke, "transparent",
+                                     stroke_w=2.0, roundness=None, frame_id=frame_id)
+        line_el.update({"points": pts, "lastCommittedPoint": None, "startBinding": None, "endBinding": None,
+                        "startArrowhead": None, "endArrowhead": None})
+        self.elements.append(line_el)
+        self.add_ellipse(sx0 + pts[-1][0] - 3.5, sy_bot + pts[-1][1] - 3.5, 7.0, 7.0,
+                         bg=spark_stroke, stroke=spark_stroke, stroke_w=1.0, frame_id=frame_id)
+        return card
+
+    def add_callout_pin(self, x: float, y: float, number: Any, text: str,
+                        bg: Optional[str] = "#FEF3C7", stroke: Optional[str] = "#D97706",
+                        text_color: Optional[str] = None,
+                        frame_id: Optional[str] = None) -> Dict[str, Any]:
+        """Crea un marcador numerado con pastilla de anotación adyacente."""
+        t = self._resolve_shape_theme(bg, stroke, text_color, False, "#FEF3C7", "#D97706")
+        pin_bg = "#222222" if t["is_mono"] else t["stroke"]
+        pin_fg = _ensure_readable_fg("#FFFFFF", pin_bg, mono=t["is_mono"])
+        pin = self.add_ellipse(x, y, 26.0, 26.0, bg=pin_bg, stroke=pin_bg, stroke_w=1.5, frame_id=frame_id)
+        num_el = self.add_text(x + 2.0, y + 6.0, str(number)[:3], font_size=11, font_family=3,
+                               color=pin_fg, align="center", frame_id=frame_id)
+        num_el["width"] = 22.0
+
+        label_txt = str(text or "").strip()[:56]
+        pill_w = max(84.0, len(label_txt) * 6.4 + 22.0)
+        self.add_rect(x + 32.0, y + 1.0, pill_w, 24.0, bg=t["bg"], stroke=t["stroke"],
+                      stroke_w=1.2, roundness_type=3, frame_id=frame_id)
+        self.add_text(x + 40.0, y + 6.0, label_txt, font_size=10, font_family=2, color=t["text"], frame_id=frame_id)
+        return pin
 
     def to_dict(self) -> Dict[str, Any]:
         """Genera el diccionario del archivo .excalidraw completo."""

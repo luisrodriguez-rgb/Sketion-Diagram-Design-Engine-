@@ -29,6 +29,11 @@ class SemanticShapeType(Enum):
     EXTERNAL_BOUNDARY = "EXTERNAL_BOUNDARY"
     DATA_VIZ_KPI = "DATA_VIZ_KPI"
     DATA_VIZ_FUNNEL = "DATA_VIZ_FUNNEL"
+    HEXAGON_SERVICE = "HEXAGON_SERVICE"
+    CLOUD_EXTERNAL = "CLOUD_EXTERNAL"
+    DOCUMENT_ARTIFACT = "DOCUMENT_ARTIFACT"
+    FOLDER_PACKAGE = "FOLDER_PACKAGE"
+    DEVICE_MOCKUP = "DEVICE_MOCKUP"
     STANDARD_CARD = "STANDARD_CARD"
 
 
@@ -116,7 +121,53 @@ class SemanticShapeClassifier:
                 border_style="dashed"
             )
 
-        # 7. Fallback General -> STANDARD_CARD
+        # 7. Formas Polimórficas v12.0 (Documentos, Paquetes, Microservicios, Nubes, Mockups)
+        if _has(["contrato", "política", "politica", "policy", "normativa", "ley 1581", "manual", "reporte", "spec", "pdf"], lbl) or dom in ("document", "doc"):
+            return SemanticShapeSpec(
+                shape_type=SemanticShapeType.DOCUMENT_ARTIFACT,
+                primary_icon="file",
+                accent_color="#B91C1C" if is_hero else "#D97706",
+                bg_color="#FFF5F2" if is_hero else "#FFFBEB",
+                border_style="solid"
+            )
+
+        if _has(["repositorio", "monorepo", "paquete", "package", "sdk repo", "carpeta"], lbl) or dom in ("folder", "package"):
+            return SemanticShapeSpec(
+                shape_type=SemanticShapeType.FOLDER_PACKAGE,
+                primary_icon="terminal",
+                accent_color="#B91C1C" if is_hero else "#475569",
+                bg_color="#FFF5F2" if is_hero else "#F8FAFC",
+                border_style="solid"
+            )
+
+        if _has(["microservice", "microservicio", "lambda", "worker", "serverless", "agent"], lbl) or dom in ("hexagon", "microservice"):
+            return SemanticShapeSpec(
+                shape_type=SemanticShapeType.HEXAGON_SERVICE,
+                primary_icon="service",
+                accent_color="#B91C1C" if is_hero else "#2563EB",
+                bg_color="#FFF5F2" if is_hero else "#EFF6FF",
+                border_style="solid"
+            )
+
+        if _has(["saas", "cloud externo", "nube pública", "nube publica", "cdn externo"], lbl) or dom == "cloud":
+            return SemanticShapeSpec(
+                shape_type=SemanticShapeType.CLOUD_EXTERNAL,
+                primary_icon="cloud",
+                accent_color="#B91C1C" if is_hero else "#0284C7",
+                bg_color="#FFF5F2" if is_hero else "#F0F9FF",
+                border_style="solid"
+            )
+
+        if _has(["app móvil", "app movil", "mobile app", "browser app", "pantalla web"], lbl) or dom in ("mockup", "browser", "mobile"):
+            return SemanticShapeSpec(
+                shape_type=SemanticShapeType.DEVICE_MOCKUP,
+                primary_icon="mobile" if ("móvil" in lbl or "movil" in lbl or "mobile" in lbl or dom == "mobile") else "browser",
+                accent_color="#B91C1C" if is_hero else "#334155",
+                bg_color="#FFF5F2" if is_hero else "#FFFFFF",
+                border_style="solid"
+            )
+
+        # 8. Fallback General -> STANDARD_CARD
         return SemanticShapeSpec(
             shape_type=SemanticShapeType.STANDARD_CARD,
             primary_icon="server",

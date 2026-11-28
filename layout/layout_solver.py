@@ -50,6 +50,7 @@ class LayoutNode:
     is_hero: bool = False
     badge: Optional[str] = None
     icon: Optional[str] = None
+    image: Optional[str] = None
     description: str = ""
     properties: Dict[str, Any] = field(default_factory=dict)
     
@@ -136,7 +137,9 @@ class LayoutSolver:
                  is_hero: bool = False,
                  badge: Optional[str] = None,
                  description: str = "",
-                 icon: Optional[str] = None) -> LayoutNode:
+                 icon: Optional[str] = None,
+                 image: Optional[str] = None,
+                 properties: Optional[Dict[str, Any]] = None) -> LayoutNode:
         """Añade un nodo declarativo al solver."""
         node = LayoutNode(
             id=node_id,
@@ -150,7 +153,9 @@ class LayoutSolver:
             is_hero=is_hero,
             badge=badge,
             icon=icon,
-            description=description
+            image=image,
+            description=description,
+            properties=dict(properties or {})
         )
         self.nodes[node_id] = node
         if group:
@@ -609,8 +614,9 @@ class LayoutSolver:
         bg = (palette.surface_elevated if node.is_hero else palette.surface) if palette else None
         stroke = (palette.accent if node.is_hero else palette.border) if palette else None
         text_col = palette.text_main if palette else None
+        props = node.properties or {}
 
-        eff_icon = node.icon
+        eff_icon = node.image or node.icon
         if not eff_icon:
             try:
                 from visual_intelligence.brand_registry import BrandRegistry
@@ -669,6 +675,111 @@ class LayoutSolver:
             scene.add_diamond(node.x, node.y, node.width, node.height, bg=d_bg, stroke=d_stroke, stroke_w=1.8, frame_id=frame_id)
             lbl_elem = scene.add_text(node.x + 12.0, node.y + node.height * 0.5 - 8.0, node.label, font_size=12, font_family=2, color=d_text, align="center", frame_id=frame_id)
             lbl_elem["width"] = max(40.0, node.width - 24.0)
+        elif s in ("hexagon", "microservice"):
+            scene.add_hexagon_node(
+                node.x, node.y, node.width, node.height, node.label, node.description,
+                badge=node.badge or "MICROSERVICE",
+                icon=eff_icon,
+                is_hero=node.is_hero,
+                bg=bg or "#FFFFFF",
+                stroke=stroke or "#2563EB",
+                text_color=text_col,
+                frame_id=frame_id,
+            )
+        elif s == "cloud":
+            scene.add_cloud_node(
+                node.x, node.y, node.width, node.height, node.label, node.description,
+                badge=node.badge or "CLOUD",
+                icon=eff_icon,
+                is_hero=node.is_hero,
+                bg=bg or "#F0F9FF",
+                stroke=stroke or "#0284C7",
+                text_color=text_col,
+                frame_id=frame_id,
+            )
+        elif s in ("document", "doc"):
+            scene.add_document_node(
+                node.x, node.y, node.width, node.height, node.label, node.description,
+                badge=node.badge or "DOCUMENT",
+                icon=eff_icon,
+                is_hero=node.is_hero,
+                bg=bg or "#FFFBEB",
+                stroke=stroke or "#D97706",
+                text_color=text_col,
+                frame_id=frame_id,
+            )
+        elif s in ("folder", "package"):
+            scene.add_folder_node(
+                node.x, node.y, node.width, node.height, node.label, node.description,
+                badge=node.badge or "PACKAGE",
+                icon=eff_icon,
+                is_hero=node.is_hero,
+                bg=bg or "#F8FAFC",
+                stroke=stroke or "#475569",
+                text_color=text_col,
+                frame_id=frame_id,
+            )
+        elif s in ("browser", "mobile", "mockup"):
+            dev_type = "mobile" if "mobile" in s else str(props.get("device", "browser"))
+            scene.add_device_mockup(
+                node.x, node.y, node.width, node.height, node.label, node.description,
+                device=dev_type,
+                screen_items=props.get("screen_items"),
+                icon=eff_icon,
+                is_hero=node.is_hero,
+                bg=bg or "#FFFFFF",
+                stroke=stroke or "#334155",
+                text_color=text_col,
+                frame_id=frame_id,
+            )
+        elif s in ("kpi", "sparkline"):
+            scene.add_kpi_sparkline_card(
+                node.x, node.y, node.width, node.height, node.label,
+                value=str(props.get("value", node.description or "99.9%")),
+                delta=str(props.get("delta", "+4.2%")),
+                trend=props.get("trend"),
+                badge=node.badge or "KPI",
+                is_hero=node.is_hero,
+                bg=bg or "#FFFFFF",
+                stroke=stroke or "#059669",
+                text_color=text_col,
+                frame_id=frame_id,
+            )
+        elif s in ("uml", "uml_class"):
+            scene.add_uml_class(
+                node.x, node.y, node.width, node.height, node.label,
+                stereotype=str(props.get("stereotype", node.badge or "")),
+                attributes=props.get("attributes") or ([node.description] if node.description else None),
+                methods=props.get("methods"),
+                is_hero=node.is_hero,
+                frame_id=frame_id,
+            )
+        elif s in ("code", "code_block"):
+            scene.add_code_block(
+                node.x, node.y, node.width, node.height, node.label,
+                code_lines=props.get("code_lines") or ([node.description] if node.description else ["pass"]),
+                lang=str(props.get("lang", node.badge or "PYTHON")),
+                is_dark=bool(props.get("is_dark", True)),
+                frame_id=frame_id,
+            )
+        elif s in ("k8s", "k8s_node"):
+            scene.add_k8s_node(
+                node.x, node.y, node.width, node.height, node.label,
+                role=node.description or "Worker Node",
+                pods=props.get("pods"),
+                is_hero=node.is_hero,
+                frame_id=frame_id,
+            )
+        elif s == "callout":
+            scene.add_callout_pin(
+                node.x, node.y,
+                number=props.get("number", 1),
+                text=node.label,
+                bg=bg or "#FEF3C7",
+                stroke=stroke or "#D97706",
+                text_color=text_col,
+                frame_id=frame_id,
+            )
         else:
             # Card estándar o hero
             scene.add_quad_card(

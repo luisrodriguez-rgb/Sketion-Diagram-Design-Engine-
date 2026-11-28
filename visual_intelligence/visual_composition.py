@@ -58,8 +58,11 @@ class VisualCompositionEngine:
         if not brand and desc:
             brand = BrandRegistry.match_brand(desc)
 
-        # 2. Resolución de Ícono Vectorial
-        if brand:
+        # 2. Resolución de Ícono Vectorial (prioriza imagen/logo explícito del usuario -> marca -> ícono semántico)
+        explicit_img = raw_entity.get("image") or raw_entity.get("logo_path") or raw_entity.get("icon")
+        if explicit_img:
+            icon = str(explicit_img).strip()
+        elif brand:
             icon = BrandRegistry.resolve_brand_icon(brand)
         else:
             icon = SemanticIconRegistry.resolve_icon(f"{label} {role} {desc}")
@@ -176,6 +179,73 @@ class VisualCompositionEngine:
             col = spec.brand.brand_color if spec.brand else "#059669"
             kpi_spec = KPICardSpec(val, unit, sub, col, spec.badge)
             return LightDataVizEngine.render_kpi_card(scene, x, y, w, h, kpi_spec, frame_id=frame_id)
+
+        elif spec.shape_type == SemanticShapeType.HEXAGON_SERVICE:
+            return scene.add_hexagon_node(
+                x, y, w, h,
+                title=spec.label,
+                sublabel=spec.description,
+                badge=spec.badge,
+                icon=spec.icon,
+                is_hero=spec.is_hero,
+                bg=bg_col,
+                stroke=stroke_col if spec.brand else "#2563EB",
+                frame_id=frame_id,
+            )
+
+        elif spec.shape_type == SemanticShapeType.CLOUD_EXTERNAL:
+            return scene.add_cloud_node(
+                x, y, w, h,
+                title=spec.label,
+                sublabel=spec.description,
+                badge=spec.badge,
+                icon=spec.icon,
+                is_hero=spec.is_hero,
+                bg=spec.brand.bg_color if spec.brand else "#F0F9FF",
+                stroke=spec.brand.brand_color if spec.brand else "#0284C7",
+                frame_id=frame_id,
+            )
+
+        elif spec.shape_type == SemanticShapeType.DOCUMENT_ARTIFACT:
+            return scene.add_document_node(
+                x, y, w, h,
+                title=spec.label,
+                sublabel=spec.description,
+                badge=spec.badge,
+                icon=spec.icon,
+                is_hero=spec.is_hero,
+                bg=spec.brand.bg_color if spec.brand else "#FFFBEB",
+                stroke=spec.brand.brand_color if spec.brand else "#D97706",
+                frame_id=frame_id,
+            )
+
+        elif spec.shape_type == SemanticShapeType.FOLDER_PACKAGE:
+            return scene.add_folder_node(
+                x, y, w, h,
+                title=spec.label,
+                sublabel=spec.description,
+                badge=spec.badge,
+                icon=spec.icon,
+                is_hero=spec.is_hero,
+                bg=spec.brand.bg_color if spec.brand else "#F8FAFC",
+                stroke=spec.brand.brand_color if spec.brand else "#475569",
+                frame_id=frame_id,
+            )
+
+        elif spec.shape_type == SemanticShapeType.DEVICE_MOCKUP:
+            dev_kind = "mobile" if any(k in spec.label.lower() for k in ("móvil", "movil", "mobile", "ios", "android")) else "browser"
+            return scene.add_device_mockup(
+                x, y, w, h,
+                title=spec.label,
+                sublabel=spec.description,
+                device=dev_kind,
+                screen_items=spec.metadata.get("screen_items"),
+                icon=spec.icon,
+                is_hero=spec.is_hero,
+                bg=bg_col,
+                stroke=stroke_col if spec.brand else "#334155",
+                frame_id=frame_id,
+            )
 
         elif spec.metadata.get("bullets"):
             bullets = list(spec.metadata["bullets"])

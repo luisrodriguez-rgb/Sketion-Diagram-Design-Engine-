@@ -2,7 +2,7 @@ from setuptools import setup, find_packages
 
 setup(
     name="sketion",
-    version="10.0.0",
+    version="11.0.0",
     description="Motor Autónomo Empresarial de Diseño y Generación de Diagramas de Arquitectura (Excalidraw & SVG)",
     author="Luis Rodriguez",
     url="https://github.com/luisrodriguez-rgb/Sketion-Diagram-Design-Engine-",

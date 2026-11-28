@@ -47,5 +47,8 @@ Thumbs.db
 scratch/
 *.log
 
-# Historical test folders
+# Historical test folders & generated outputs
 PRUEBAS_*/
+outputs/
+AUDITORIA_CRITICA_SKETION/
+AUDITORIA_POST_MEJORAS_SKETION/

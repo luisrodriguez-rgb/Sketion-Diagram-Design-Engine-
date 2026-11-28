@@ -1,0 +1,45 @@
+name: Publish Sketion to PyPI
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/sketion
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install librsvg2-bin for full CI verification
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
+
+      - name: Run Certification Gates before Release
+        env:
+          SKETION_OFFLINE: "1"
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          python tests/test_regression_ci.py
+          python tests/holdout/adversarial_holdout.py
+
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build
+
+      - name: Publish to PyPI via Trusted Publishing (OIDC)
+        uses: pypa/gh-action-pypi-publish@release/v1

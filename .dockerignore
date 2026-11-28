@@ -1,0 +1,15 @@
+.git
+.codebase-memory
+__pycache__
+*.pyc
+outputs
+AUDITORIA_*
+tests
+templates
+templates_2
+engines
+rendering
+architecture
+dist
+build
+*.egg-info

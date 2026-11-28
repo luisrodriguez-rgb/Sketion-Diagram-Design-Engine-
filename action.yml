@@ -1,0 +1,61 @@
+name: "Sketion Diagram Generator"
+description: "Compile SQL, Prisma, Docker Compose, Kubernetes, Terraform, OpenAPI, Markdown, CSV or a Repo AST into certified SVG/Excalidraw/PDF/PPTX/Mermaid diagrams."
+branding:
+  icon: "layers"
+  color: "blue"
+
+inputs:
+  source:
+    description: "Path to source file or repository directory (e.g. docker-compose.yml, schema.prisma, main.tf, .)"
+    required: true
+  source_type:
+    description: "Adapter type: auto, sql, prisma, docker_compose, kubernetes, openapi, terraform, markdown, csv, repo"
+    required: false
+    default: "auto"
+  output:
+    description: "Output diagram path (.svg, .excalidraw, .pdf, .pptx, .png, .mmd)"
+    required: false
+    default: "docs/sketion_diagram.svg"
+  style:
+    description: "Visual theme: tech, blueprint, mono, institutional, editorial, engineering, education"
+    required: false
+    default: "tech"
+  dual_theme:
+    description: "Set to 'true' to export _light.svg + _dark.svg + GitHub <picture> Markdown snippet"
+    required: false
+    default: "false"
+  title:
+    description: "Optional custom diagram title"
+    required: false
+    default: ""
+
+outputs:
+  output_path:
+    description: "Primary generated diagram file path"
+    value: ${{ steps.run_sketion.outputs.output_path }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run Sketion Import
+      id: run_sketion
+      shell: bash
+      env:
+        SKETION_OFFLINE: "1"
+        PYTHONPATH: ${{ github.action_path }}
+      run: |
+        ARGS=(
+          "${{ github.action_path }}/sketion_cli.py"
+          "import" "${{ inputs.source }}"
+          "--type" "${{ inputs.source_type }}"
+          "--style" "${{ inputs.style }}"
+          "--output" "${{ inputs.output }}"
+        )
+        if [ -n "${{ inputs.title }}" ]; then
+          ARGS+=("--title" "${{ inputs.title }}")
+        fi
+        if [ "${{ inputs.dual_theme }}" = "true" ]; then
+          ARGS+=("--dual-theme")
+        fi
+        python3 "${ARGS[@]}"
+        echo "output_path=${{ inputs.output }}" >> "$GITHUB_OUTPUT"

@@ -160,6 +160,7 @@ class ExcalidrawScene:
         self.roughness = roughness
         self.bg_color = bg_color
         self.grid_size = grid_size
+        self.monochrome: bool = False
         self.elements: List[Dict[str, Any]] = []
         self.files: Dict[str, Any] = {}
 
@@ -688,13 +689,21 @@ class ExcalidrawScene:
         return pill
 
     def add_icon(self, icon_name: str, x: float, y: float, size: float = 24.0,
-                 color: str = "#0C0C0C", frame_id: Optional[str] = None) -> Dict[str, Any]:
-        """Incrusta un icono vectorial monocromático de la biblioteca Tabler/SimpleIcons."""
+                 color: str = "#0C0C0C", frame_id: Optional[str] = None,
+                 monochrome: Optional[bool] = None) -> Dict[str, Any]:
+        """Incrusta un icono vectorial (local o remoto SVGL/Iconify/Iconoir)."""
         from .icons import get_icon_data_url
+        is_dark = self._is_bg_dark(None)
+        is_mono = getattr(self, "monochrome", False) if monochrome is None else bool(monochrome)
         eff_col = color
-        if self._is_bg_dark(None) and _is_dark_hex(color):
+        if is_dark and _is_dark_hex(color):
             eff_col = "#E2E8F0"
-        file_id, data_url = get_icon_data_url(icon_name, color=eff_col)
+        file_id, data_url = get_icon_data_url(
+            icon_name,
+            color=eff_col,
+            dark_mode=is_dark,
+            monochrome=is_mono,
+        )
         
         # Registrar archivo en el diccionario global files de la escena
         if file_id not in self.files:
@@ -1050,6 +1059,7 @@ class ExcalidrawScene:
                               badge: str = "DATABASE", is_hero: bool = False,
                               bg: str = "#EFF6FF", stroke: str = "#2563EB",
                               text_color: Optional[str] = None,
+                              icon: str = "database",
                               frame_id: Optional[str] = None) -> Dict[str, Any]:
         """
         Crea una primitiva morfológica de Cilindro / Base de Datos con tapa elíptica proporcionada,
@@ -1098,7 +1108,7 @@ class ExcalidrawScene:
             ico_col = "#B91C1C" if is_hero else final_stroke
         self.add_rect(x + 14.0, y + cap_h + 8.0, bw, 18.0, bg=b_bg, stroke=b_str, stroke_w=1.0, roundness_type=3, frame_id=frame_id)
         self.add_text(x + 18.0, y + cap_h + 10.0, badge, font_size=9, font_family=2, color=b_col, frame_id=frame_id)
-        self.add_icon("database", x + w - 30.0, y + cap_h + 8.0, size=18.0, color=ico_col, frame_id=frame_id)
+        self.add_icon(icon or "database", x + w - 30.0, y + cap_h + 8.0, size=18.0, color=ico_col, frame_id=frame_id)
 
         # 4. Título y Subtítulo en zona central despejada
         tit_y = y + cap_h + 32.0
@@ -1114,6 +1124,7 @@ class ExcalidrawScene:
                            badge: str = "STREAMING", is_hero: bool = False,
                            bg: str = "#EEF2FF", stroke: str = "#4F46E5",
                            text_color: Optional[str] = None,
+                           icon: str = "queue",
                            frame_id: Optional[str] = None) -> Dict[str, Any]:
         """
         Crea una primitiva morfológica de Tubería / Cola / Bus de Eventos segmentado.
@@ -1150,7 +1161,7 @@ class ExcalidrawScene:
         self.add_rect(x + 12.0, y + 10.0, bw, 20.0, bg=b_bg, stroke=b_str, stroke_w=1.0, roundness_type=3, frame_id=frame_id)
         self.add_text(x + 16.0, y + 12.0, badge, font_size=10, font_family=2, color=b_col, frame_id=frame_id)
         self.add_text(x + 16.0 + bw + 8.0, y + 12.0, wrapped_title, font_size=11, font_family=2, color=eff_text, frame_id=frame_id)
-        self.add_icon("queue", x + w - 34.0, y + 10.0, size=18.0, color=ico_col, frame_id=frame_id)
+        self.add_icon(icon or "queue", x + w - 34.0, y + 10.0, size=18.0, color=ico_col, frame_id=frame_id)
 
         # Slots de partición horizontal
         slot_cnt = len(topics)
@@ -1171,6 +1182,7 @@ class ExcalidrawScene:
                              badge: str = "WAF / FIREWALL",
                              bg: str = "#F8FAFC", stroke: str = "#64748B",
                              text_color: Optional[str] = None,
+                             icon: str = "shield",
                              frame_id: Optional[str] = None) -> Dict[str, Any]:
         """
         Crea una barrera perimetral de seguridad Zero-Trust con altura automática para sus reglas.
@@ -1190,7 +1202,7 @@ class ExcalidrawScene:
 
         # Barra superior con escudo
         self.add_rect(x, y, w, 32.0, bg=head_bg, stroke=head_stroke, stroke_w=1.0, roundness_type=3, frame_id=frame_id)
-        self.add_icon("shield", x + 12.0, y + 6.0, size=20.0, color=eff_text, frame_id=frame_id)
+        self.add_icon(icon or "shield", x + 12.0, y + 6.0, size=20.0, color=eff_text, frame_id=frame_id)
         hdr_txt = _wrap_text(f"{title.upper()} ({badge})", max(80.0, w - 50.0), 11).split("\n")[0]
         self.add_text(x + 38.0, y + 8.0, hdr_txt, font_size=11, font_family=2, color=eff_text, frame_id=frame_id)
 
@@ -1610,6 +1622,7 @@ class ExcalidrawScene:
                            title_color: Optional[str] = None,
                            sublabel_color: Optional[str] = None,
                            badge_color: Optional[str] = None,
+                           icon: Optional[str] = None,
                            frame_id: Optional[str] = None) -> str:
         """
         Renderiza un nodo técnico de ingeniería de sistemas puro con wrapping,
@@ -1627,11 +1640,12 @@ class ExcalidrawScene:
         eff_title_col = title_color or ("#F8FAFC" if is_dark else "#0F172A")
         eff_sub_col = sublabel_color or ("#94A3B8" if is_dark else "#475569")
 
-        usable_w = max(60.0, w - 24.0)
+        has_corner_icon = bool(icon)
+        usable_w = max(60.0, w - (42.0 if has_corner_icon else 24.0))
         wrapped_title = _wrap_text(title, usable_w, 11)
         wrapped_sub = _wrap_text(sublabel, usable_w, 8) if sublabel else ""
 
-        title_y = y + 26.0 if node_type else y + 12.0
+        title_y = y + 26.0 if (node_type or has_corner_icon) else y + 12.0
         tit_lines = len(wrapped_title.split("\n"))
         sub_y = title_y + tit_lines * (11 * 1.35) + 4.0
         sub_lines = len(wrapped_sub.split("\n")) if wrapped_sub else 0
@@ -1641,6 +1655,10 @@ class ExcalidrawScene:
 
         if node_type:
             self.add_text(x + 12.0, y + 10.0, f"[ {node_type.upper()} ]", font_size=8, font_family=3, color=eff_badge_col, frame_id=frame_id)
+
+        if has_corner_icon:
+            ico_col = "#E2E8F0" if (is_dark and _is_dark_hex(final_stroke)) else (final_stroke if not is_dark else "#38BDF8")
+            self.add_icon(icon, x + w - 26.0, y + 8.0, size=18.0, color=ico_col, frame_id=frame_id)
 
         self.add_text(x + 12.0, title_y, wrapped_title, font_size=11, font_family=2, color=eff_title_col, frame_id=frame_id)
 

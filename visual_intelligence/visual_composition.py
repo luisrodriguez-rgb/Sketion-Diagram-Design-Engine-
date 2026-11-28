@@ -60,7 +60,7 @@ class VisualCompositionEngine:
 
         # 2. Resolución de Ícono Vectorial
         if brand:
-            icon = brand.vector_icon
+            icon = BrandRegistry.resolve_brand_icon(brand)
         else:
             icon = SemanticIconRegistry.resolve_icon(f"{label} {role} {desc}")
 
@@ -126,6 +126,7 @@ class VisualCompositionEngine:
                 is_hero=spec.is_hero,
                 bg=spec.brand.bg_color if spec.brand else "#EFF6FF",
                 stroke=spec.brand.brand_color if spec.brand else "#2563EB",
+                icon=spec.icon or "database",
                 frame_id=frame_id
             )
 
@@ -139,6 +140,7 @@ class VisualCompositionEngine:
                 is_hero=spec.is_hero,
                 bg=spec.brand.bg_color if spec.brand else "#EEF2FF",
                 stroke=spec.brand.brand_color if spec.brand else "#4F46E5",
+                icon=spec.icon or "queue",
                 frame_id=frame_id
             )
 
@@ -153,6 +155,7 @@ class VisualCompositionEngine:
                 title=spec.label,
                 rules=rules,
                 badge=spec.badge,
+                icon=spec.icon or "shield",
                 frame_id=frame_id
             )
 

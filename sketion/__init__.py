@@ -40,6 +40,7 @@ from visual_intelligence.visual_language import VisualLanguageEngine, VisualLang
 from render.aspect_ratio import AspectRatioAdapter, AspectRatioType
 from render.excalidraw_builder import ExcalidrawScene, place_reset, place
 from render.excalidraw_library import ExcalidrawLibraryManager, ExcalidrawLibraryItem
+from render.remote_assets import RemoteAssetResolver
 from design.consistency import VisualConsistencyEngine, ConsistencyReport
 from validation.validator import validate_scene
 from export import export_scene
@@ -99,7 +100,8 @@ __all__ = [
     "SemanticRetrievalEngine",
     "REFERENCE_COMPOSITIONS",
     "NarrativeComposer",
-    "NarrativeBoard"
+    "NarrativeBoard",
+    "RemoteAssetResolver",
 ]
 
 
@@ -532,6 +534,7 @@ def compose(prompt: str,
     # 5. Renderizar Escena
     palette = ThemeEngine.get_palette(st_enum)
     scene = ExcalidrawScene(bg_color=palette.background)
+    scene.monochrome = (st_enum == VisualStyleType.MONO)
     fid = scene.add_frame(cm.title, 0.0, 0.0, frame_width, frame_height)
     CompositionPatternRegistry.render_pattern(pat, cm, scene, frame_id=fid, style=st_enum)
 

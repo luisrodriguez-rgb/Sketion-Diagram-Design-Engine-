@@ -98,6 +98,8 @@ class BrandRegistry:
         # 8. FRAMEWORKS, LENGUAJES & RUNTIMES
         "react": BrandSpec("react", "React.js SPA", "FRONTEND", "#61DAFB", "#F0FDFF", "browser", ["React.js", "React"]),
         "nextjs": BrandSpec("nextjs", "Next.js Framework", "FULLSTACK", "#000000", "#F8FAFC", "browser", ["Next.js", "NextJS"]),
+        "typescript": BrandSpec("typescript", "TypeScript", "LANGUAGE", "#3178C6", "#EFF6FF", "terminal", ["TypeScript"]),
+        "tailwind": BrandSpec("tailwind", "Tailwind CSS", "FRONTEND", "#06B6D4", "#ECFEFF", "browser", ["Tailwind CSS", "Tailwind"]),
         "nodejs": BrandSpec("nodejs", "Node.js V8", "RUNTIME", "#339933", "#F0FDF4", "terminal", ["Node.js", "NodeJS"]),
         "python": BrandSpec("python", "Python ML / FastAPI", "BACKEND_AI", "#3776AB", "#EFF6FF", "python", ["FastAPI", "Pandas", "PyTorch"]),
         "golang": BrandSpec("golang", "Go Lang Microservices", "BACKEND_HIGH_PERF", "#00ADD8", "#F0F9FF", "terminal", ["Golang", "Go Lang", "Goroutines"]),
@@ -111,14 +113,31 @@ class BrandRegistry:
         # 9. AI & LLM PLATFORMS
         "openai": BrandSpec("openai", "OpenAI Platform", "AI_LLM", "#10A37F", "#ECFDF5", "robot", ["GPT-4", "OpenAI", "ChatGPT"]),
         "anthropic": BrandSpec("anthropic", "Anthropic Claude", "AI_LLM", "#D97706", "#FFFBEB", "robot", ["Claude", "Anthropic"]),
+        "gemini": BrandSpec("gemini", "Google Gemini AI", "AI_LLM", "#4285F4", "#EFF6FF", "robot", ["Gemini", "Gemini AI"]),
+        "ollama": BrandSpec("ollama", "Ollama Local LLM", "AI_LLM", "#18181B", "#F8FAFC", "robot", ["Ollama"]),
         "langchain": BrandSpec("langchain", "LangChain Framework", "AI_ORCHESTRATION", "#000000", "#F8FAFC", "robot", ["LangChain"]),
+        "n8n": BrandSpec("n8n", "n8n Workflow Automation", "AUTOMATION", "#EA4B71", "#FFF1F2", "pipeline", ["n8n"]),
 
-        # 10. COMUNICACIÓN & SAAS
+        # 10. COMUNICACIÓN, DISEÑO & SAAS
         "slack": BrandSpec("slack", "Slack API", "COMMUNICATION", "#4A154B", "#FAF5FF", "users", ["Slack"]),
         "whatsapp": BrandSpec("whatsapp", "WhatsApp Business API", "MESSAGING", "#25D366", "#F0FDF4", "users", ["WhatsApp"]),
+        "figma": BrandSpec("figma", "Figma Design", "DESIGN", "#F24E1E", "#FFF5F2", "browser", ["Figma"]),
+        "notion": BrandSpec("notion", "Notion Workspace", "DOCS", "#191919", "#F8FAFC", "file", ["Notion"]),
+        "linear": BrandSpec("linear", "Linear Issues", "PRODUCT", "#5E6AD2", "#EEF2FF", "pipeline", ["Linear"]),
         "sap": BrandSpec("sap", "SAP ERP Enterprise", "ERP", "#008FD3", "#EFF8FF", "database", ["SAP"]),
         "shopify": BrandSpec("shopify", "Shopify E-commerce", "ECOMMERCE", "#7AB55C", "#F0FDF4", "card", ["Shopify"])
     }
+
+    @classmethod
+    def resolve_brand_icon(cls, brand: BrandSpec) -> str:
+        """Devuelve `brand:<id>` cuando existe pack curado offline o está activo `SKETION_REMOTE_ASSETS`."""
+        try:
+            from render.remote_assets import RemoteAssetResolver
+            if RemoteAssetResolver.has_bundled_brand(brand.brand_id) or RemoteAssetResolver.is_remote_enabled():
+                return f"brand:{brand.brand_id}"
+        except Exception:
+            pass
+        return brand.vector_icon
 
     @classmethod
     def match_brand(cls, text: str) -> Optional[BrandSpec]:
@@ -136,9 +155,9 @@ class BrandRegistry:
 
         for brand_key, spec in cls._BRANDS.items():
             # 1. Chequeo por clave de marca (evitar falsos positivos de palabras inglesas en prosa no-tech)
-            ambiguous_english = {"aurora", "vault", "slack", "spark", "rust", "neon", "chroma", "helm", "plaid", "sap"}
+            ambiguous_english = {"aurora", "vault", "slack", "spark", "rust", "neon", "chroma", "helm", "plaid", "sap", "linear", "notion"}
             if _word_match(brand_key, t_low):
-                if brand_key in ambiguous_english and not re.search(r"(?<![\w])(?:aws|rds|db|sql|hashicorp|data|cluster|api|erp|apache|k8s|vector|gpu|bot|chat|app|sdk|fintech|banking|code)(?![\w])", t_low):
+                if brand_key in ambiguous_english and not re.search(r"(?<![\w])(?:aws|rds|db|sql|hashicorp|data|cluster|api|erp|apache|k8s|vector|gpu|bot|chat|app|sdk|fintech|banking|code|issue|wiki|docs|workspace)(?![\w])", t_low):
                     continue
                 return spec
 

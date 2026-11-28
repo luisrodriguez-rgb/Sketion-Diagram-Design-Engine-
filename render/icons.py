@@ -6,8 +6,9 @@ empaquetado en base64 para incrustarse directamente en el bloque "files" de .exc
 sin requerir internet, build steps ni dependencias externas.
 """
 
-import base64
 from typing import Dict, Optional, Tuple
+import base64
+import hashlib
 
 # Colección de SVGs vectoriales limpios (viewBox 0 0 24 24, stroke-width 2)
 ICON_SVGS: Dict[str, str] = {
@@ -92,20 +93,64 @@ _ICON_ALIASES = {
 }
 
 
-def get_icon_svg(icon_name: str, color: str = "#0C0C0C") -> str:
-    """Retorna el código SVG con el color especificado."""
-    key = icon_name.lower().strip()
+def get_icon_svg(icon_name: str,
+                 color: str = "#0C0C0C",
+                 dark_mode: bool = False,
+                 monochrome: bool = False,
+                 allow_remote: Optional[bool] = None) -> str:
+    """
+    Retorna el SVG vectorial para `icon_name`.
+    Soporta prefijos `brand:`, `svgl:`, `iconoir:`, `lucide:`, `simple-icons:`, `logos:`
+    vía RemoteAssetResolver y hace fallback determinista a los 155+ íconos locales.
+    """
+    raw = str(icon_name or "server").strip()
+    key = raw.lower()
+
+    try:
+        from .remote_assets import RemoteAssetResolver, SUPPORTED_PREFIXES
+        has_prefix = ":" in key and key.split(":", 1)[0].strip() in SUPPORTED_PREFIXES
+        if has_prefix or RemoteAssetResolver.has_bundled_brand(key):
+            resolved = RemoteAssetResolver.resolve_asset(
+                raw,
+                color=color,
+                dark_mode=dark_mode,
+                monochrome=monochrome,
+                allow_remote=allow_remote,
+            )
+            if resolved:
+                return resolved
+            # Fallback local amigable si el modo offline no tiene empaquetado el slug
+            if ":" in key:
+                target = key.split(":", 1)[1].strip()
+                key = _ICON_ALIASES.get(target, target)
+    except Exception:
+        if ":" in key:
+            key = key.split(":", 1)[1].strip()
+
     key = _ICON_ALIASES.get(key, key)
     template = ICON_SVGS.get(key, ICON_SVGS["server"])
     return template.format(color=color)
 
 
-def get_icon_data_url(icon_name: str, color: str = "#0C0C0C") -> Tuple[str, str]:
+def get_icon_data_url(icon_name: str,
+                      color: str = "#0C0C0C",
+                      dark_mode: bool = False,
+                      monochrome: bool = False,
+                      allow_remote: Optional[bool] = None) -> Tuple[str, str]:
     """
     Retorna el ID único del archivo y el Data-URI base64 para incrustar en el bloque 'files' de Excalidraw.
     """
-    svg_str = get_icon_svg(icon_name, color=color)
+    svg_str = get_icon_svg(
+        icon_name,
+        color=color,
+        dark_mode=dark_mode,
+        monochrome=monochrome,
+        allow_remote=allow_remote,
+    )
     b64_str = base64.b64encode(svg_str.encode("utf-8")).decode("utf-8")
     data_url = f"data:image/svg+xml;base64,{b64_str}"
-    file_id = f"icon_{icon_name.replace('-', '_')}_{color.replace('#', '')}"
+    safe_name = icon_name.lower().replace(":", "_").replace("-", "_")
+    mode_tag = f"{'d' if dark_mode else 'l'}{'m' if monochrome else 'c'}"
+    short_h = hashlib.md5(svg_str.encode("utf-8")).hexdigest()[:6]
+    file_id = f"icon_{safe_name}_{mode_tag}_{color.replace('#', '')}_{short_h}"
     return file_id, data_url

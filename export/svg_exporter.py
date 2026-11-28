@@ -12,6 +12,7 @@ con soporte completo para:
 
 from typing import Dict, Any, List, Set, Tuple
 import base64
+import hashlib
 import html
 import os
 import re
@@ -59,11 +60,13 @@ def _is_dark_canvas(hex_color: str) -> bool:
 
 
 def _render_embedded_svg(data_url: str, x: float, y: float, w: float, h: float, opacity_attr: str) -> str:
-    """Decodifica un SVG base64 e inserta un <svg> anidado escalado sin explotar por falta de viewBox."""
+    """Decodifica un SVG base64, aísla IDs internos (<defs>) y genera un <svg> anidado escalado."""
     prefix = "data:image/svg+xml;base64,"
     b64_data = data_url[len(prefix):]
     raw_svg = base64.b64decode(b64_data).decode("utf-8", errors="replace").strip()
-    raw_svg = re.sub(r"<\?xml[^>]*\?>\s*", "", raw_svg)
+    raw_svg = re.sub(r"<\?xml[^>]*\?>\s*", "", raw_svg, flags=re.IGNORECASE)
+    raw_svg = re.sub(r"<!DOCTYPE[^>]*>\s*", "", raw_svg, flags=re.IGNORECASE)
+    raw_svg = re.sub(r"<!--.*?-->", "", raw_svg, flags=re.DOTALL)
     m = re.match(r"<svg\b([^>]*)>(.*)</svg>", raw_svg, flags=re.DOTALL | re.IGNORECASE)
     if not m:
         escaped_url = html.escape(data_url, quote=True)
@@ -73,6 +76,27 @@ def _render_embedded_svg(data_url: str, x: float, y: float, w: float, h: float, 
         )
 
     attrs_str, inner = m.group(1), m.group(2)
+
+    # Aislar IDs internos (<defs>, gradientes, clipPaths) para evitar colisiones entre logos múltiples
+    defined_ids = set(re.findall(r'\bid\s*=\s*["\']([A-Za-z_][\w.-]*)["\']', inner))
+    if defined_ids:
+        pfx = "emb_" + hashlib.md5(f"{b64_data}:{x:.1f}:{y:.1f}".encode("ascii")).hexdigest()[:8] + "_"
+        inner = re.sub(
+            r'\bid\s*=\s*(["\'])([A-Za-z_][\w.-]*)\1',
+            lambda mt: f'id={mt.group(1)}{pfx}{mt.group(2)}{mt.group(1)}' if mt.group(2) in defined_ids else mt.group(0),
+            inner,
+        )
+        inner = re.sub(
+            r'url\(\s*#([A-Za-z_][\w.-]*)\s*\)',
+            lambda mt: f'url(#{pfx}{mt.group(1)})' if mt.group(1) in defined_ids else mt.group(0),
+            inner,
+        )
+        inner = re.sub(
+            r'(\b(?:xlink:)?href\s*=\s*)(["\'])#([A-Za-z_][\w.-]*)\2',
+            lambda mt: f'{mt.group(1)}{mt.group(2)}#{pfx}{mt.group(3)}{mt.group(2)}' if mt.group(3) in defined_ids else mt.group(0),
+            inner,
+        )
+
     vb_match = re.search(r'viewBox\s*=\s*["\']([^"\']+)["\']', attrs_str, flags=re.IGNORECASE)
     if vb_match:
         view_box = vb_match.group(1)

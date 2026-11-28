@@ -789,18 +789,18 @@ class VisualMatrixEngine:
                 nx = fx + padding_x + 30.0 + eidx * (ew + gap_x)
                 node_stroke = td["accent_hero"] if spec.is_hero else (spec.brand.brand_color if spec.brand else "#0F172A")
                 if spec.shape_type == SemanticShapeType.DATABASE_CYLINDER:
-                    scene.add_database_cylinder(nx, node_y, ew, card_h, spec.label, spec.description, badge=spec.badge, is_hero=spec.is_hero, bg="#F8FAFC" if not spec.is_hero else "#FFF5F2", stroke=node_stroke, frame_id=fid)
+                    scene.add_database_cylinder(nx, node_y, ew, card_h, spec.label, spec.description, badge=spec.badge, is_hero=spec.is_hero, bg="#F8FAFC" if not spec.is_hero else "#FFF5F2", stroke=node_stroke, icon=spec.icon or "database", frame_id=fid)
                 elif spec.shape_type == SemanticShapeType.STREAMING_PIPE:
                     raw_desc = spec.description or "events.v1"
                     topics = [t.strip() for t in raw_desc.replace("|", ",").split(",") if t.strip()][:2]
-                    scene.add_streaming_pipe(nx, node_y, ew, card_h, spec.label, topics, badge=spec.badge, is_hero=spec.is_hero, bg="#F8FAFC", stroke=node_stroke, frame_id=fid)
+                    scene.add_streaming_pipe(nx, node_y, ew, card_h, spec.label, topics, badge=spec.badge, is_hero=spec.is_hero, bg="#F8FAFC", stroke=node_stroke, icon=spec.icon or "queue", frame_id=fid)
                 elif spec.shape_type == SemanticShapeType.SECURITY_BARRIER:
                     rules = e_dict.get("rules") or [r.strip() for r in (spec.description or "mTLS 1.3 · Rate Limiting · WAF").split("+") if r.strip()][:3]
-                    scene.add_security_barrier(nx, node_y, ew, card_h, spec.label, rules, badge=spec.badge, stroke=node_stroke, frame_id=fid)
+                    scene.add_security_barrier(nx, node_y, ew, card_h, spec.label, rules, badge=spec.badge, stroke=node_stroke, icon=spec.icon or "shield", frame_id=fid)
                 elif spec.shape_type == SemanticShapeType.ACTOR_PILL:
                     scene.add_actor_node(nx, node_y, ew, min(card_h, 90.0), spec.label, spec.description or spec.role, icon=spec.icon, is_hero=spec.is_hero, stroke=node_stroke, frame_id=fid)
                 else:
-                    scene.add_technical_node(nx, node_y, ew, card_h, spec.label, spec.description, node_type=spec.badge, is_hero=spec.is_hero, stroke=node_stroke, frame_id=fid)
+                    scene.add_technical_node(nx, node_y, ew, card_h, spec.label, spec.description, node_type=spec.badge, is_hero=spec.is_hero, stroke=node_stroke, icon=spec.icon, frame_id=fid)
 
             if tidx < n_layers - 1:
                 mid_x = fx + padding_x + usable_w * 0.5

@@ -203,6 +203,16 @@ class CompositionPatternRegistry:
         nodes = content.systems
         labels = [n.label for n in nodes] if nodes else ["Elemento 1", "Elemento 2", "Elemento 3", "Elemento 4"]
 
+        def _brand_ico(lbl: str, desc: str = "", default_icon: Optional[str] = None) -> Optional[str]:
+            try:
+                from visual_intelligence.brand_registry import BrandRegistry
+                br = BrandRegistry.match_brand(lbl) or (BrandRegistry.match_brand(desc) if desc else None)
+                if br:
+                    return BrandRegistry.resolve_brand_icon(br)
+            except Exception:
+                pass
+            return default_icon
+
         # ── 1. RADIAL_HUB (Hub polar con satélites en círculo) ────────────────
         if pattern == CompositionPattern.RADIAL_HUB:
             cx, cy = 720.0, 480.0
@@ -350,11 +360,11 @@ class CompositionPatternRegistry:
             db_lbl = db_nd.label if db_nd else "Aurora PostgreSQL"
             db_desc = (db_nd.description if (db_nd and db_nd.description) else "AES-256 Storage")
 
-            scene.add_actor_node(60.0, 360.0, 200.0, 180.0, actor_lbl, actor_role, bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
-            scene.add_security_barrier(300.0, 180.0, 240.0, 540.0, sec_lbl, sec_rules, bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
-            hero_el = scene.add_quad_card(580.0, 330.0, 280.0, 240.0, hero_lbl, hero_desc, badge="CORE SERVICE", is_hero=True, bg=theme.surface_elevated, stroke=theme.accent, text_color=theme.text_main, frame_id=frame_id)
-            scene.add_streaming_pipe(900.0, 360.0, 220.0, 180.0, stream_lbl, stream_topics, bg=theme.surface, stroke=theme.secondary, text_color=theme.text_main, frame_id=frame_id)
-            db_el = scene.add_database_cylinder(1160.0, 330.0, 220.0, 240.0, db_lbl, db_desc, bg=theme.surface_elevated, stroke=theme.accent, text_color=theme.text_main, frame_id=frame_id)
+            scene.add_actor_node(60.0, 360.0, 200.0, 180.0, actor_lbl, actor_role, icon=_brand_ico(actor_lbl, actor_role, "user") or "user", bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
+            scene.add_security_barrier(300.0, 180.0, 240.0, 540.0, sec_lbl, sec_rules, icon=_brand_ico(sec_lbl, "", "shield") or "shield", bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
+            hero_el = scene.add_quad_card(580.0, 330.0, 280.0, 240.0, hero_lbl, hero_desc, badge="CORE SERVICE", icon=_brand_ico(hero_lbl, hero_desc), is_hero=True, bg=theme.surface_elevated, stroke=theme.accent, text_color=theme.text_main, frame_id=frame_id)
+            scene.add_streaming_pipe(900.0, 360.0, 220.0, 180.0, stream_lbl, stream_topics, icon=_brand_ico(stream_lbl, "", "queue") or "queue", bg=theme.surface, stroke=theme.secondary, text_color=theme.text_main, frame_id=frame_id)
+            db_el = scene.add_database_cylinder(1160.0, 330.0, 220.0, 240.0, db_lbl, db_desc, icon=_brand_ico(db_lbl, db_desc, "database") or "database", bg=theme.surface_elevated, stroke=theme.accent, text_color=theme.text_main, frame_id=frame_id)
 
             scene.add_arrow(260.0, 450.0, 300.0, 450.0, stroke=theme.connector, stroke_w=1.8, frame_id=frame_id)
             scene.add_arrow(540.0, 450.0, 580.0, 450.0, stroke=theme.accent, stroke_w=2.0, frame_id=frame_id)
@@ -378,15 +388,16 @@ class CompositionPatternRegistry:
                     ex_x = 60.0 + ecol * (card_w + 32.0)
                     ex_y = base_y + erow * 140.0
                     ex_desc = ex.description or "Componente integrado"
+                    ex_ico = _brand_ico(ex.label, ex_desc)
                     ntype = ex.node_type.value
                     if ntype == "database":
-                        scene.add_database_cylinder(ex_x, ex_y, card_w, 112.0, ex.label, ex_desc, bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
+                        scene.add_database_cylinder(ex_x, ex_y, card_w, 112.0, ex.label, ex_desc, icon=ex_ico or "database", bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
                     elif ntype == "queue":
-                        scene.add_streaming_pipe(ex_x, ex_y, card_w, 108.0, ex.label, ex.tech_tags[:2] or [ex_desc[:28]], bg=theme.surface, stroke=theme.secondary, text_color=theme.text_main, frame_id=frame_id)
+                        scene.add_streaming_pipe(ex_x, ex_y, card_w, 108.0, ex.label, ex.tech_tags[:2] or [ex_desc[:28]], icon=ex_ico or "queue", bg=theme.surface, stroke=theme.secondary, text_color=theme.text_main, frame_id=frame_id)
                     elif ntype == "actor":
-                        scene.add_actor_node(ex_x, ex_y, card_w, 108.0, ex.label, ex_desc, bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
+                        scene.add_actor_node(ex_x, ex_y, card_w, 108.0, ex.label, ex_desc, icon=ex_ico or "user", bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
                     else:
-                        scene.add_quad_card(ex_x, ex_y, card_w, 112.0, ex.label, ex_desc, badge=ntype.upper(), is_hero=ex.is_hero, bg=theme.surface_elevated if ex.is_hero else theme.surface, stroke=theme.accent if ex.is_hero else theme.border, text_color=theme.text_main, frame_id=frame_id)
+                        scene.add_quad_card(ex_x, ex_y, card_w, 112.0, ex.label, ex_desc, badge=ntype.upper(), icon=ex_ico, is_hero=ex.is_hero, bg=theme.surface_elevated if ex.is_hero else theme.surface, stroke=theme.accent if ex.is_hero else theme.border, text_color=theme.text_main, frame_id=frame_id)
                     if erow == 0:
                         scene.add_arrow(720.0, bypass_y, ex_x + card_w * 0.5, ex_y, stroke=theme.connector, stroke_w=1.4, dashed=True, frame_id=frame_id)
 
@@ -400,8 +411,8 @@ class CompositionPatternRegistry:
             for tidx, (tx, tname, tbg, tstroke, t_store, t_eng) in enumerate(tiers):
                 scene.add_rect(tx, 100.0, 420.0, 740.0, bg=tbg, stroke=tstroke, stroke_w=1.8, roundness_type=3, frame_id=frame_id)
                 scene.add_text(tx + 20.0, 130.0, tname, font_size=13, font_family=theme.font_family, color=tstroke, frame_id=frame_id)
-                scene.add_database_cylinder(tx + 40.0, 200.0, 340.0, 200.0, t_store, tname.split()[0] + " Layer", bg=theme.surface_elevated, stroke=tstroke, text_color=theme.text_main, is_hero=(tidx == 2), frame_id=frame_id)
-                scene.add_quad_card(tx + 40.0, 440.0, 340.0, 140.0, t_eng, "Procesamiento y calidad", badge="ENGINE", bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
+                scene.add_database_cylinder(tx + 40.0, 200.0, 340.0, 200.0, t_store, tname.split()[0] + " Layer", icon=_brand_ico(t_store, "", "database") or "database", bg=theme.surface_elevated, stroke=tstroke, text_color=theme.text_main, is_hero=(tidx == 2), frame_id=frame_id)
+                scene.add_quad_card(tx + 40.0, 440.0, 340.0, 140.0, t_eng, "Procesamiento y calidad", badge="ENGINE", icon=_brand_ico(t_eng), bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
 
             scene.add_arrow(480.0, 300.0, 500.0, 300.0, stroke=theme.warning, stroke_w=2.0, frame_id=frame_id)
             scene.add_arrow(920.0, 300.0, 940.0, 300.0, stroke=theme.accent, stroke_w=2.0, frame_id=frame_id)
@@ -510,19 +521,19 @@ class CompositionPatternRegistry:
                     scene.add_text(80.0, ty + 20.0, tname, font_size=13, font_family=theme.font_family, color=theme.accent if i == 2 else theme.text_muted, frame_id=frame_id)
 
                     if i == 0:
-                        scene.add_actor_node(300.0, ty + 52.0, 240.0, 95.0, "Web Portal", "HTTPS / Client", bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
-                        scene.add_actor_node(800.0, ty + 52.0, 240.0, 95.0, "Mobile App", "iOS / Android", bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
+                        scene.add_actor_node(300.0, ty + 52.0, 240.0, 95.0, "Web Portal", "HTTPS / Client", icon=_brand_ico("Web Portal", "", "browser") or "browser", bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
+                        scene.add_actor_node(800.0, ty + 52.0, 240.0, 95.0, "Mobile App", "iOS / Android", icon=_brand_ico("Mobile App", "", "phone") or "phone", bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
                     elif i == 1:
-                        scene.add_security_barrier(240.0, ty + 48.0, 400.0, 102.0, "Cloudflare WAF", ["DDoS", "TLS 1.3"], bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
-                        scene.add_quad_card(740.0, ty + 52.0, 360.0, 95.0, "Envoy API Gateway", "JWT Auth & Routing", badge="INGRESS", bg=theme.surface_elevated, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
+                        scene.add_security_barrier(240.0, ty + 48.0, 400.0, 102.0, "Cloudflare WAF", ["DDoS", "TLS 1.3"], icon=_brand_ico("Cloudflare WAF", "", "shield") or "shield", bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
+                        scene.add_quad_card(740.0, ty + 52.0, 360.0, 95.0, "Envoy API Gateway", "JWT Auth & Routing", badge="INGRESS", icon=_brand_ico("Envoy API Gateway", "", "gateway"), bg=theme.surface_elevated, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
                     elif i == 2:
-                        scene.add_quad_card(200.0, ty + 52.0, 280.0, 95.0, "Payment Service", "Saga Orchestration", badge="SERVICE", is_hero=True, bg=theme.surface_elevated, stroke=theme.accent, text_color=theme.text_main, frame_id=frame_id)
-                        scene.add_quad_card(540.0, ty + 52.0, 280.0, 95.0, "Accounts Engine", "Balance Management", badge="SERVICE", bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
-                        scene.add_quad_card(880.0, ty + 52.0, 280.0, 95.0, "Notification Worker", "Email & Push", badge="ASYNC", bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
+                        scene.add_quad_card(200.0, ty + 52.0, 280.0, 95.0, "Payment Service", "Saga Orchestration", badge="SERVICE", icon=_brand_ico("Payment Service"), is_hero=True, bg=theme.surface_elevated, stroke=theme.accent, text_color=theme.text_main, frame_id=frame_id)
+                        scene.add_quad_card(540.0, ty + 52.0, 280.0, 95.0, "Accounts Engine", "Balance Management", badge="SERVICE", icon=_brand_ico("Accounts Engine"), bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
+                        scene.add_quad_card(880.0, ty + 52.0, 280.0, 95.0, "Notification Worker", "Email & Push", badge="ASYNC", icon=_brand_ico("Notification Worker"), bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
                     elif i == 3:
-                        scene.add_database_cylinder(240.0, ty + 56.0, 300.0, 100.0, "Aurora PostgreSQL", "ACID Master-Replica", bg=theme.surface_elevated, stroke=theme.accent, text_color=theme.text_main, frame_id=frame_id)
-                        scene.add_streaming_pipe(600.0, ty + 56.0, 300.0, 95.0, "Kafka Event Bus", ["events.tx.v1"], bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
-                        scene.add_database_cylinder(960.0, ty + 56.0, 300.0, 100.0, "Redis Cache", "Sub-ms Session Store", bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
+                        scene.add_database_cylinder(240.0, ty + 56.0, 300.0, 100.0, "Aurora PostgreSQL", "ACID Master-Replica", icon=_brand_ico("Aurora PostgreSQL", "", "database") or "database", bg=theme.surface_elevated, stroke=theme.accent, text_color=theme.text_main, frame_id=frame_id)
+                        scene.add_streaming_pipe(600.0, ty + 56.0, 300.0, 95.0, "Kafka Event Bus", ["events.tx.v1"], icon=_brand_ico("Kafka Event Bus", "", "queue") or "queue", bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
+                        scene.add_database_cylinder(960.0, ty + 56.0, 300.0, 100.0, "Redis Cache", "Sub-ms Session Store", icon=_brand_ico("Redis Cache", "", "redis") or "redis", bg=theme.surface, stroke=theme.border, text_color=theme.text_main, frame_id=frame_id)
 
                     if i < len(tiers) - 1:
                         scene.add_arrow(720.0, ty + 170.0, 720.0, ty + 200.0, stroke=theme.accent if i == 1 else theme.connector, stroke_w=1.8, frame_id=frame_id)
@@ -574,18 +585,19 @@ class CompositionPatternRegistry:
                         for ci, nd in enumerate(row_slice):
                             cx_box = start_x + ci * (cw + gap)
                             nd_desc = nd.description or "Módulo del dominio"
+                            nd_ico = _brand_ico(nd.label, nd_desc)
                             nt = nd.node_type.value
                             if nt == "actor":
-                                scene.add_actor_node(cx_box, ry + 4.0, cw, 102.0, nd.label, nd_desc, is_hero=nd.is_hero, bg=theme.surface, stroke=theme.accent if nd.is_hero else theme.border, text_color=theme.text_main, frame_id=frame_id)
+                                scene.add_actor_node(cx_box, ry + 4.0, cw, 102.0, nd.label, nd_desc, icon=nd_ico or "user", is_hero=nd.is_hero, bg=theme.surface, stroke=theme.accent if nd.is_hero else theme.border, text_color=theme.text_main, frame_id=frame_id)
                             elif nt == "security_gate":
                                 sec_items = nd.tech_tags[:2] if nd.tech_tags else [nd_desc[:30]]
-                                scene.add_security_barrier(cx_box, ry + 4.0, cw, 106.0, nd.label, sec_items, bg=theme.surface, stroke=theme.accent if nd.is_hero else theme.border, text_color=theme.text_main, frame_id=frame_id)
+                                scene.add_security_barrier(cx_box, ry + 4.0, cw, 106.0, nd.label, sec_items, icon=nd_ico or "shield", bg=theme.surface, stroke=theme.accent if nd.is_hero else theme.border, text_color=theme.text_main, frame_id=frame_id)
                             elif nt == "database":
-                                scene.add_database_cylinder(cx_box, ry + 12.0, cw, 102.0, nd.label, nd_desc, bg=theme.surface_elevated if nd.is_hero else theme.surface, stroke=theme.accent if nd.is_hero else theme.border, text_color=theme.text_main, is_hero=nd.is_hero, frame_id=frame_id)
+                                scene.add_database_cylinder(cx_box, ry + 12.0, cw, 102.0, nd.label, nd_desc, icon=nd_ico or "database", bg=theme.surface_elevated if nd.is_hero else theme.surface, stroke=theme.accent if nd.is_hero else theme.border, text_color=theme.text_main, is_hero=nd.is_hero, frame_id=frame_id)
                             elif nt == "queue":
-                                scene.add_streaming_pipe(cx_box, ry + 6.0, cw, 102.0, nd.label, nd.tech_tags[:2] or [nd_desc[:30]], bg=theme.surface, stroke=theme.secondary, text_color=theme.text_main, frame_id=frame_id)
+                                scene.add_streaming_pipe(cx_box, ry + 6.0, cw, 102.0, nd.label, nd.tech_tags[:2] or [nd_desc[:30]], icon=nd_ico or "queue", bg=theme.surface, stroke=theme.secondary, text_color=theme.text_main, frame_id=frame_id)
                             else:
-                                scene.add_quad_card(cx_box, ry + 4.0, cw, 106.0, nd.label, nd_desc, badge="CORE" if nd.is_hero else nt.upper(), is_hero=nd.is_hero, bg=theme.surface_elevated if nd.is_hero else theme.surface, stroke=theme.accent if nd.is_hero else theme.border, text_color=theme.text_main, frame_id=frame_id)
+                                scene.add_quad_card(cx_box, ry + 4.0, cw, 106.0, nd.label, nd_desc, badge="CORE" if nd.is_hero else nt.upper(), icon=nd_ico, is_hero=nd.is_hero, bg=theme.surface_elevated if nd.is_hero else theme.surface, stroke=theme.accent if nd.is_hero else theme.border, text_color=theme.text_main, frame_id=frame_id)
 
                     if ti < len(active_tiers) - 1:
                         scene.add_arrow(720.0, cur_ty + tier_h, 720.0, cur_ty + tier_h + 36.0, stroke=theme.accent if tier_has_hero else theme.connector, stroke_w=1.8, frame_id=frame_id)

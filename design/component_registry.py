@@ -170,7 +170,7 @@ class ComponentRegistry:
         brand = BrandRegistry.match_brand(lbl_clean) or BrandRegistry.match_brand(description)
 
         # 2. Resolución de Ícono
-        icon = brand.vector_icon if brand else SemanticIconRegistry.resolve_icon(f"{lbl_clean} {role} {description}")
+        icon = BrandRegistry.resolve_brand_icon(brand) if brand else SemanticIconRegistry.resolve_icon(f"{lbl_clean} {role} {description}")
 
         # 3. Forma Semántica
         shape_spec = SemanticShapeClassifier.classify_entity(f"{lbl_clean} {description}", domain=role, is_hero=is_hero)

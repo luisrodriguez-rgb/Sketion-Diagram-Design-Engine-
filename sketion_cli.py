@@ -135,8 +135,33 @@ def cmd_validate(args):
     print(f"[*] Estado de Validación          : {'PASS' if rep.is_valid else 'FAIL'}")
 
 
+def cmd_import(args):
+    if getattr(args, "remote_assets", False):
+        os.environ["SKETION_REMOTE_ASSETS"] = "1"
+    if getattr(args, "assets", None):
+        os.environ["SKETION_USER_ASSETS_DIR"] = os.path.abspath(args.assets)
+
+    style_enum = STYLE_MAP.get((args.style or "tech").lower(), VisualStyleType.TECH)
+    parsed = sketion.parse_source(args.source, source_type=args.type, title=args.title)
+    print(f"[*] Sketion 12.1 Adapter — Fuente detectada: '{parsed.source_type}' -> Arquetipo: '{parsed.archetype}'")
+    print(f"[*] Resumen: {parsed.summary}")
+
+    res = sketion.from_source(
+        args.source,
+        source_type=args.type,
+        style=style_enum,
+        title=args.title,
+        output=args.output,
+    )
+    if args.output:
+        print(f"[OK] Diagrama importado guardado en: {args.output}")
+    if args.explain:
+        print("\n" + res.explain())
+    print(f"[*] Visual Consistency Score (VCS): {res.vcs_score:.1f} / 100")
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Sketion 12.0 — CLI Unificado de Generación de Diagramas")
+    parser = argparse.ArgumentParser(description="Sketion 12.1 — CLI Unificado de Generación e Importación de Diagramas")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     # 1. Generate
@@ -153,6 +178,18 @@ def main():
     gen_p.add_argument("--aspect-ratio", default="16:9", choices=["16:9", "4:3", "1:1", "3:4", "auto"], help="Proporción geométrica")
     gen_p.add_argument("--explain", action="store_true", help="Imprime la traza de explicabilidad de decisiones de diseño")
     gen_p.set_defaults(func=cmd_generate)
+
+    # 2. Import (Real Input Adapters v12.1)
+    imp_p = subparsers.add_parser("import", help="Convierte SQL, Prisma, Docker Compose, K8s, OpenAPI, Markdown, CSV o un repo en diagrama")
+    imp_p.add_argument("source", help="Ruta al archivo, directorio de repositorio o texto crudo")
+    imp_p.add_argument("--output", "-o", default="imported_diagram.svg", help="Ruta de salida (.svg o .excalidraw)")
+    imp_p.add_argument("--type", default="auto", choices=["auto", "sql", "prisma", "docker_compose", "kubernetes", "openapi", "markdown", "csv", "repo"], help="Tipo de adaptador de entrada")
+    imp_p.add_argument("--style", default="tech", choices=list(STYLE_MAP.keys()), help="Tema visual para topologías de grafo")
+    imp_p.add_argument("--title", default=None, help="Título personalizado del diagrama")
+    imp_p.add_argument("--remote-assets", action="store_true", help="Habilita descarga bajo demanda desde SVGL e Iconify")
+    imp_p.add_argument("--assets", default=None, help="Directorio local de logos del usuario")
+    imp_p.add_argument("--explain", action="store_true", help="Imprime la traza de explicabilidad")
+    imp_p.set_defaults(func=cmd_import)
 
     # 2. Benchmark
     bench_p = subparsers.add_parser("benchmark", help="Ejecuta suites de certificación y benchmarks")

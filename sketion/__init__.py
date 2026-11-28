@@ -57,8 +57,9 @@ from composition.diversity_judge import DiversityJudge, DiversityScoreReport
 from composition.narrative_composer import NarrativeComposer, NarrativeBoard, NarrativeSection
 from composition.archetype_fitness import CompositionIntelligenceEngine, ArchetypeRecommendation
 from design.theme_engine import ThemeEngine, VisualStyleType, StyleIntent, SemanticColorRole, VisualDensity, VisualPersonality, StyleDefinition
+from adapters import AdapterResult, parse_source, render_from_source as from_source
 
-__version__ = "11.0.0"
+__version__ = "12.1.0"
 __all__ = [
     "render",
     "validate",
@@ -102,6 +103,9 @@ __all__ = [
     "NarrativeComposer",
     "NarrativeBoard",
     "RemoteAssetResolver",
+    "from_source",
+    "parse_source",
+    "AdapterResult",
 ]
 
 

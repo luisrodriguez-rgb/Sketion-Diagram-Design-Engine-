@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-40.0 -40.0 1427.4 653.0" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <style>
+      text:not([font-family]) { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    </style>
+    <marker id="arrowhead-default" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#555555" />
+    </marker>
+  </defs>
+  <rect x="-40.0" y="-40.0" width="1427.4" height="653.0" fill="#FFFFFF" />
+  <rect x="0.0" y="0.0" width="1347.4" height="573.0" rx="0.0" fill="transparent" stroke="#CCCCCC" stroke-width="1.5" />
+  <text x="6.0" y="-8.0" fill="#555555" font-size="11.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif">SKETION PLATFORM — EXECUTIVE BENTO KPI DASHBOARD (V12.2)</text>
+  <text x="28.0" y="38.0" fill="#0F172A" font-size="16.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">SKETION PLATFORM — EXECUTIVE BENTO KPI DASHBOARD (V12.2)</text>
+  <rect x="1046.4" y="18.0" width="207.6" height="28.0" rx="6.0" fill="#F8FAFC" stroke="#2563EB" stroke-width="1.2" />
+  <text x="1058.4" y="34.0" fill="#2563EB" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">Q4 2026 // ENGINE TELEMETRY</text>
+  <rect x="28.0" y="66.0" width="602.0" height="190.0" rx="6.0" fill="#F8FAFC" stroke="#2563EB" stroke-width="2.0" />
+  <rect x="40.0" y="76.0" width="91.0" height="18.0" rx="6.0" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1.0" />
+  <text x="44.0" y="87.0" fill="#B91C1C" font-size="9.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">CORE VOLUME</text>
+  <rect x="534.0" y="76.0" width="84.0" height="18.0" rx="6.0" fill="#ECFDF5" stroke="#2563EB" stroke-width="1.0" />
+  <text x="539.0" y="87.0" fill="#065F46" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">+34.2% QoQ</text>
+  <text x="42.0" y="113.0" fill="#475569" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Automated Diagrams Certified (Monthly)</text>
+  <text x="42.0" y="140.0" fill="#0F172A" font-size="20.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">48.6K</text>
+  <polyline points="44.0,242.0 138.7,239.0 233.3,235.1 328.0,230.8 422.7,225.5 517.3,221.6 612.0,218.0" fill="none" stroke="#2563EB" stroke-width="2.0" />
+  <ellipse cx="612.0" cy="218.0" rx="3.5" ry="3.5" fill="#2563EB" stroke="#2563EB" stroke-width="1.0" />
+  <rect x="652.0" y="66.0" width="290.0" height="190.0" rx="6.0" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5" />
+  <rect x="664.0" y="76.0" width="63.0" height="18.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="668.0" y="87.0" fill="#334155" font-size="9.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">QUALITY</text>
+  <rect x="860.0" y="76.0" width="70.0" height="18.0" rx="6.0" fill="#ECFDF5" stroke="#2563EB" stroke-width="1.0" />
+  <text x="865.0" y="87.0" fill="#065F46" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">+1.8 pts</text>
+  <text x="666.0" y="113.0" fill="#475569" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Mean VCS Score</text>
+  <text x="666.0" y="140.0" fill="#0F172A" font-size="20.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">99.4</text>
+  <polyline points="668.0,242.0 719.2,235.1 770.4,231.1 821.6,226.0 872.8,220.9 924.0,218.0" fill="none" stroke="#2563EB" stroke-width="2.0" />
+  <ellipse cx="924.0" cy="218.0" rx="3.5" ry="3.5" fill="#2563EB" stroke="#2563EB" stroke-width="1.0" />
+  <rect x="964.0" y="66.0" width="290.0" height="190.0" rx="6.0" fill="#FFFFFF" stroke="#059669" stroke-width="1.5" />
+  <rect x="976.0" y="76.0" width="63.0" height="18.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="980.0" y="87.0" fill="#334155" font-size="9.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">LATENCY</text>
+  <rect x="1186.0" y="76.0" width="56.0" height="18.0" rx="6.0" fill="#ECFDF5" stroke="#059669" stroke-width="1.0" />
+  <text x="1191.0" y="87.0" fill="#065F46" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">-41.0%</text>
+  <text x="978.0" y="113.0" fill="#475569" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Avg Render Time</text>
+  <text x="978.0" y="140.0" fill="#0F172A" font-size="20.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">8.2 ms</text>
+  <polyline points="980.0,218.0 1031.2,223.5 1082.4,230.0 1133.6,234.9 1184.8,239.2 1236.0,242.0" fill="none" stroke="#059669" stroke-width="2.0" />
+  <ellipse cx="1236.0" cy="242.0" rx="3.5" ry="3.5" fill="#059669" stroke="#059669" stroke-width="1.0" />
+  <rect x="28.0" y="278.0" width="290.0" height="205.0" rx="6.0" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5" />
+  <rect x="40.0" y="288.0" width="70.0" height="18.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="44.0" y="299.0" fill="#334155" font-size="9.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">GEOMETRY</text>
+  <rect x="243.0" y="288.0" width="63.0" height="18.0" rx="6.0" fill="#ECFDF5" stroke="#2563EB" stroke-width="1.0" />
+  <text x="248.0" y="299.0" fill="#065F46" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">0 leaks</text>
+  <text x="42.0" y="325.0" fill="#475569" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Zero-Collision Rate</text>
+  <text x="42.0" y="352.0" fill="#0F172A" font-size="20.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">100%</text>
+  <polyline points="44.0,469.0 95.2,461.0 146.4,453.0 197.6,449.0 248.8,445.0 300.0,445.0" fill="none" stroke="#2563EB" stroke-width="2.0" />
+  <ellipse cx="300.0" cy="445.0" rx="3.5" ry="3.5" fill="#2563EB" stroke="#2563EB" stroke-width="1.0" />
+  <rect x="340.0" y="278.0" width="290.0" height="205.0" rx="6.0" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5" />
+  <rect x="352.0" y="288.0" width="56.0" height="18.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="356.0" y="299.0" fill="#334155" font-size="9.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">ASSETS</text>
+  <rect x="555.0" y="288.0" width="63.0" height="18.0" rx="6.0" fill="#ECFDF5" stroke="#2563EB" stroke-width="1.0" />
+  <text x="560.0" y="299.0" fill="#065F46" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">+66 SVG</text>
+  <text x="354.0" y="325.0" fill="#475569" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Offline Brand Pack</text>
+  <text x="354.0" y="352.0" fill="#0F172A" font-size="20.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">120+</text>
+  <polyline points="356.0,469.0 407.2,464.6 458.4,460.3 509.6,455.9 560.8,449.4 612.0,445.0" fill="none" stroke="#2563EB" stroke-width="2.0" />
+  <ellipse cx="612.0" cy="445.0" rx="3.5" ry="3.5" fill="#2563EB" stroke="#2563EB" stroke-width="1.0" />
+  <rect x="652.0" y="278.0" width="290.0" height="205.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4" />
+  <text x="668.0" y="302.0" fill="#64748B" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">SEGMENT MIX</text>
+  <svg x="908.0" y="288.0" width="18.0" height="18.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16l4-7 4 5 5-9"/></svg>
+  <text x="668.0" y="333.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">SVG Vector Web</text>
+  <text x="892.0" y="333.0" fill="#2563EB" font-size="11.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">58%</text>
+  <rect x="668.0" y="342.0" width="258.0" height="12.0" rx="4.2" fill="#E2E8F0" stroke="#E2E8F0" stroke-width="1.0" />
+  <rect x="668.0" y="342.0" width="149.6" height="12.0" rx="4.2" fill="#2563EB" stroke="#2563EB" stroke-width="1.0" />
+  <text x="668.0" y="381.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Excalidraw JSON</text>
+  <text x="892.0" y="381.0" fill="#2563EB" font-size="11.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">27%</text>
+  <rect x="668.0" y="390.0" width="258.0" height="12.0" rx="4.2" fill="#E2E8F0" stroke="#E2E8F0" stroke-width="1.0" />
+  <rect x="668.0" y="390.0" width="69.7" height="12.0" rx="4.2" fill="#2563EB" stroke="#2563EB" stroke-width="1.0" />
+  <text x="668.0" y="429.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">PDF / PNG / Mermaid</text>
+  <text x="892.0" y="429.0" fill="#2563EB" font-size="11.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">15%</text>
+  <rect x="668.0" y="438.0" width="258.0" height="12.0" rx="4.2" fill="#E2E8F0" stroke="#E2E8F0" stroke-width="1.0" />
+  <rect x="668.0" y="438.0" width="38.7" height="12.0" rx="4.2" fill="#2563EB" stroke="#2563EB" stroke-width="1.0" />
+  <rect x="964.0" y="278.0" width="290.0" height="205.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4" />
+  <text x="980.0" y="302.0" fill="#64748B" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">KEY HIGHLIGHTS</text>
+  <svg x="1220.0" y="288.0" width="18.0" height="18.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg>
+  <ellipse cx="991.0" cy="337.0" rx="13.0" ry="13.0" fill="#2563EB" stroke="#2563EB" stroke-width="1.5" />
+  <text x="991.0" y="341.0" fill="#FFFFFF" font-size="11.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="middle">1</text>
+  <rect x="1010.0" y="325.0" width="182.0" height="24.0" rx="6.0" fill="#F8FAFC" stroke="#2563EB" stroke-width="1.2" />
+  <text x="1018.0" y="340.0" fill="#0F172A" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">C4 + Journey + Bento live</text>
+  <ellipse cx="991.0" cy="385.0" rx="13.0" ry="13.0" fill="#2563EB" stroke="#2563EB" stroke-width="1.5" />
+  <text x="991.0" y="389.0" fill="#FFFFFF" font-size="11.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="middle">2</text>
+  <rect x="1010.0" y="373.0" width="188.4" height="24.0" rx="6.0" fill="#F8FAFC" stroke="#2563EB" stroke-width="1.2" />
+  <text x="1018.0" y="388.0" fill="#0F172A" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Pure stdlib PDF 1.4 engine</text>
+  <ellipse cx="991.0" cy="433.0" rx="13.0" ry="13.0" fill="#2563EB" stroke="#2563EB" stroke-width="1.5" />
+  <text x="991.0" y="437.0" fill="#FFFFFF" font-size="11.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="middle">3</text>
+  <rect x="1010.0" y="421.0" width="188.4" height="24.0" rx="6.0" fill="#F8FAFC" stroke="#2563EB" stroke-width="1.2" />
+  <text x="1018.0" y="436.0" fill="#0F172A" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Dual Light/Dark GitHub SVG</text>
+  <text x="28.0" y="520.0" fill="#475569" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">LEGEND</text>
+  <rect x="98.0" y="509.0" width="24.0" height="14.0" rx="4.9" fill="#F8FAFC" stroke="#2563EB" stroke-width="1.5" />
+  <text x="128.0" y="521.0" fill="#334155" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Hero Metric Tile</text>
+  <line x1="273.0" y1="517.0" x2="303.0" y2="517.0" stroke="#2563EB" stroke-width="1.5" />
+  <text x="311.0" y="521.0" fill="#334155" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Trend Sparkline</text>
+  <rect x="448.5" y="509.0" width="24.0" height="14.0" rx="4.9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+  <text x="478.5" y="521.0" fill="#334155" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Breakdown &amp; Milestones</text>
+  <text x="823.0" y="521.0" fill="#475569" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Bento KPI Grid — Executive Telemetry Overview</text>
+</svg>

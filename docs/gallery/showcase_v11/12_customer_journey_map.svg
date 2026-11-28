@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-40.0 -40.0 1670.6 784.0" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <style>
+      text:not([font-family]) { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    </style>
+    <marker id="arrowhead-2563eb" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2563EB" />
+    </marker>
+    <marker id="arrowhead-64748b" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#64748B" />
+    </marker>
+    <marker id="arrowhead-default" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#555555" />
+    </marker>
+  </defs>
+  <rect x="-40.0" y="-40.0" width="1670.6" height="784.0" fill="#FFFFFF" />
+  <rect x="0.0" y="0.0" width="1590.6" height="704.0" rx="0.0" fill="transparent" stroke="#CCCCCC" stroke-width="1.5" />
+  <text x="6.0" y="-8.0" fill="#555555" font-size="11.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif">DEVELOPER ADOPTION — CUSTOMER JOURNEY MAP (V12.2)</text>
+  <rect x="24.0" y="18.0" width="1436.0" height="46.0" rx="6.0" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
+  <text x="40.0" y="45.0" fill="#2563EB" font-size="14.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">DEVELOPER ADOPTION — CUSTOMER JOURNEY MAP (V12.2)</text>
+  <text x="1102.8" y="43.0" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">PERSONA: Staff Engineer adopting Sketion in CI/CD</text>
+  <rect x="24.0" y="82.0" width="158.0" height="76.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="36.0" y="123.0" fill="#0F172A" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">STAGES</text>
+  <rect x="24.0" y="172.0" width="158.0" height="128.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="36.0" y="232.0" fill="#0F172A" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">
+    <tspan x="36.0" dy="0.0">ACTIONS &amp;</tspan>
+    <tspan x="36.0" dy="12.5">TOUCHPOINTS</tspan>
+  </text>
+  <rect x="24.0" y="314.0" width="158.0" height="172.0" rx="6.0" fill="#EFF6FF" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="36.0" y="396.0" fill="#0F172A" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">
+    <tspan x="36.0" dy="0.0">EMOTION</tspan>
+    <tspan x="36.0" dy="12.5">CURVE</tspan>
+  </text>
+  <rect x="24.0" y="500.0" width="158.0" height="118.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="36.0" y="562.0" fill="#0F172A" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">OPPORTUNITIES</text>
+  <rect x="200.0" y="314.0" width="1260.0" height="172.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.1" />
+  <line x1="216.0" y1="403.4" x2="1444.0" y2="403.4" stroke="#CBD5E1" stroke-width="1.0" stroke-dasharray="6,6" />
+  <text x="210.0" y="333.0" fill="#475569" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">+2 HIGH</text>
+  <text x="210.0" y="398.4" fill="#475569" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">0 NEUTRAL</text>
+  <text x="210.0" y="475.0" fill="#475569" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">-2 FRICTION</text>
+  <rect x="200.0" y="82.0" width="236.0" height="76.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3" />
+  <text x="214.0" y="104.0" fill="#0F172A" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">01</text>
+  <text x="214.0" y="128.0" fill="#0F172A" font-size="14.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Discovery</text>
+  <line x1="436.0" y1="120.0" x2="456.0" y2="120.0" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrowhead-64748b)" />
+  <rect x="200.0" y="172.0" width="236.0" height="128.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+  <rect x="212.0" y="184.0" width="100.5" height="22.0" rx="6.0" fill="#EFF6FF" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="218.0" y="197.0" fill="#0F172A" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">GitHub README</text>
+  <text x="212.0" y="229.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">
+    <tspan x="212.0" dy="0.0">Explores gallery and</tspan>
+    <tspan x="212.0" dy="13.8">zero-collision SVGs</tspan>
+  </text>
+  <rect x="200.0" y="500.0" width="236.0" height="118.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="212.0" y="521.0" fill="#0F172A" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">OPPORTUNITY</text>
+  <text x="212.0" y="545.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">
+    <tspan x="212.0" dy="0.0">Add interactive dual-theme</tspan>
+    <tspan x="212.0" dy="13.8">preview</tspan>
+  </text>
+  <rect x="456.0" y="82.0" width="236.0" height="76.0" rx="6.0" fill="#2563EB" stroke="#2563EB" stroke-width="2.0" />
+  <text x="470.0" y="104.0" fill="#FFFFFF" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">02</text>
+  <text x="470.0" y="128.0" fill="#FFFFFF" font-size="14.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">First Import</text>
+  <line x1="692.0" y1="120.0" x2="712.0" y2="120.0" stroke="#2563EB" stroke-width="1.6" marker-end="url(#arrowhead-2563eb)" />
+  <rect x="456.0" y="172.0" width="236.0" height="128.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+  <rect x="468.0" y="184.0" width="81.0" height="22.0" rx="6.0" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.0" />
+  <text x="474.0" y="197.0" fill="#2563EB" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">CLI Import</text>
+  <text x="468.0" y="229.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">
+    <tspan x="468.0" dy="0.0">Runs sketion import on</tspan>
+    <tspan x="468.0" dy="13.8">docker-compose.yml</tspan>
+  </text>
+  <rect x="456.0" y="500.0" width="236.0" height="118.0" rx="6.0" fill="#F8FAFC" stroke="#2563EB" stroke-width="1.2" />
+  <text x="468.0" y="521.0" fill="#2563EB" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">OPPORTUNITY</text>
+  <text x="468.0" y="545.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">
+    <tspan x="468.0" dy="0.0">Auto-detect K8s + Prisma in</tspan>
+    <tspan x="468.0" dy="13.8">monorepos</tspan>
+  </text>
+  <rect x="712.0" y="82.0" width="236.0" height="76.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3" />
+  <text x="726.0" y="104.0" fill="#0F172A" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">03</text>
+  <text x="726.0" y="128.0" fill="#0F172A" font-size="14.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Customization</text>
+  <line x1="948.0" y1="120.0" x2="968.0" y2="120.0" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrowhead-64748b)" />
+  <rect x="712.0" y="172.0" width="236.0" height="128.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+  <rect x="724.0" y="184.0" width="94.0" height="22.0" rx="6.0" fill="#EFF6FF" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="730.0" y="197.0" fill="#0F172A" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">Local Assets</text>
+  <text x="724.0" y="229.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">
+    <tspan x="724.0" dy="0.0">Maps custom company SVG logos</tspan>
+    <tspan x="724.0" dy="13.8">via --assets</tspan>
+  </text>
+  <rect x="712.0" y="500.0" width="236.0" height="118.0" rx="6.0" fill="#F8FAFC" stroke="#B91C1C" stroke-width="1.6" />
+  <text x="724.0" y="521.0" fill="#B91C1C" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">FRICTION FIX</text>
+  <text x="724.0" y="545.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">
+    <tspan x="724.0" dy="0.0">Auto-scan ./assets folder by</tspan>
+    <tspan x="724.0" dy="13.8">default</tspan>
+  </text>
+  <rect x="968.0" y="82.0" width="236.0" height="76.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3" />
+  <text x="982.0" y="104.0" fill="#0F172A" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">04</text>
+  <text x="982.0" y="128.0" fill="#0F172A" font-size="14.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">CI Automation</text>
+  <line x1="1204.0" y1="120.0" x2="1224.0" y2="120.0" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrowhead-64748b)" />
+  <rect x="968.0" y="172.0" width="236.0" height="128.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+  <rect x="980.0" y="184.0" width="107.0" height="22.0" rx="6.0" fill="#EFF6FF" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="986.0" y="197.0" fill="#0F172A" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">GitHub Actions</text>
+  <text x="980.0" y="229.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">
+    <tspan x="980.0" dy="0.0">Exports dual light/dark SVGs +</tspan>
+    <tspan x="980.0" dy="13.8">PDF on PR</tspan>
+  </text>
+  <rect x="968.0" y="500.0" width="236.0" height="118.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="980.0" y="521.0" fill="#0F172A" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">OPPORTUNITY</text>
+  <text x="980.0" y="545.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Publish reusable Action workflow</text>
+  <rect x="1224.0" y="82.0" width="236.0" height="76.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3" />
+  <text x="1238.0" y="104.0" fill="#0F172A" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">05</text>
+  <text x="1238.0" y="128.0" fill="#0F172A" font-size="14.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Team Adoption</text>
+  <rect x="1224.0" y="172.0" width="236.0" height="128.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+  <rect x="1236.0" y="184.0" width="87.5" height="22.0" rx="6.0" fill="#EFF6FF" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1242.0" y="197.0" fill="#0F172A" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">Docs &amp; Miro</text>
+  <text x="1236.0" y="229.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">
+    <tspan x="1236.0" dy="0.0">Shares Mermaid, Excalidraw &amp; PDF</tspan>
+    <tspan x="1236.0" dy="13.8">packs</tspan>
+  </text>
+  <rect x="1224.0" y="500.0" width="236.0" height="118.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="1236.0" y="521.0" fill="#0F172A" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">OPPORTUNITY</text>
+  <text x="1236.0" y="545.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">
+    <tspan x="1236.0" dy="0.0">Team-wide shared brand icon</tspan>
+    <tspan x="1236.0" dy="13.8">registry</tspan>
+  </text>
+  <polyline points="318.0,375.9 574.0,348.4 830.0,431.0 1086.0,362.2 1342.0,348.4" fill="none" stroke="#2563EB" stroke-width="2.6" />
+  <ellipse cx="318.0" cy="375.9" rx="9.0" ry="9.0" fill="#2563EB" stroke="#F8FAFC" stroke-width="2.0" />
+  <rect x="272.2" y="341.9" width="91.6" height="20.0" rx="6.0" fill="#F8FAFC" stroke="#2563EB" stroke-width="1.0" />
+  <text x="318.0" y="353.9" fill="#2563EB" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="middle">+1 Impressed</text>
+  <ellipse cx="574.0" cy="348.4" rx="9.0" ry="9.0" fill="#059669" stroke="#F8FAFC" stroke-width="2.0" />
+  <rect x="528.2" y="314.4" width="91.6" height="20.0" rx="6.0" fill="#F8FAFC" stroke="#059669" stroke-width="1.0" />
+  <text x="574.0" y="326.4" fill="#0F172A" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="middle">+2 Delighted</text>
+  <ellipse cx="830.0" cy="431.0" rx="9.0" ry="9.0" fill="#DC2626" stroke="#F8FAFC" stroke-width="2.0" />
+  <rect x="781.0" y="445.0" width="97.9" height="20.0" rx="6.0" fill="#F8FAFC" stroke="#DC2626" stroke-width="1.0" />
+  <text x="830.0" y="457.0" fill="#DC2626" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="middle">-1 Setup Step</text>
+  <ellipse cx="1086.0" cy="362.2" rx="9.0" ry="9.0" fill="#059669" stroke="#F8FAFC" stroke-width="2.0" />
+  <rect x="1033.9" y="328.2" width="104.2" height="20.0" rx="6.0" fill="#F8FAFC" stroke="#059669" stroke-width="1.0" />
+  <text x="1086.0" y="340.2" fill="#0F172A" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="middle">+1.5 Confident</text>
+  <ellipse cx="1342.0" cy="348.4" rx="9.0" ry="9.0" fill="#059669" stroke="#F8FAFC" stroke-width="2.0" />
+  <rect x="1299.3" y="314.4" width="85.3" height="20.0" rx="6.0" fill="#F8FAFC" stroke="#059669" stroke-width="1.0" />
+  <text x="1342.0" y="326.4" fill="#0F172A" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="middle">+2 Champion</text>
+  <text x="24.0" y="651.0" fill="#475569" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">LEGEND</text>
+  <rect x="94.0" y="640.0" width="24.0" height="14.0" rx="4.9" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
+  <text x="124.0" y="652.0" fill="#334155" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Hero Stage</text>
+  <line x1="224.0" y1="648.0" x2="254.0" y2="648.0" stroke="#2563EB" stroke-width="1.5" />
+  <text x="262.0" y="652.0" fill="#334155" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Emotion Curve (-2..+2)</text>
+  <rect x="452.0" y="640.0" width="24.0" height="14.0" rx="4.9" fill="#F8FAFC" stroke="#DC2626" stroke-width="1.5" />
+  <text x="482.0" y="652.0" fill="#334155" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Friction Alert</text>
+  <text x="967.4" y="652.0" fill="#475569" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Customer Journey Map — 5 Stages with Sentiment Curve</text>
+</svg>

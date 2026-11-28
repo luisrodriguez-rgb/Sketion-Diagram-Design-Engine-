@@ -294,6 +294,95 @@ services:
         title="SKETION CODEBASE — MAPA AST DE MODULOS (ADAPTER v12.1)",
     )
     _export_and_verify("10_adapter_repo_architecture_map", res_repo.scene)
+
+    # 11. C4 Container Architecture in Dark BLUEPRINT (v12.2)
+    res_c4 = sketion.render(
+        payload={
+            "level": "Container",
+            "system_name": "PayFlow Settlement Platform",
+            "actors": [
+                {"id": "merchant", "label": "Enterprise Merchant", "role": "Checkout & Dashboard"},
+                {"id": "risk_ops", "label": "Risk Compliance Team", "role": "Fraud Audit Console"},
+            ],
+            "containers": [
+                {"id": "web", "label": "Next.js Portal", "tech": "Next.js 15 / React", "shape": "browser", "description": "Merchant Dashboard"},
+                {"id": "api", "label": "FastAPI Payment Core", "tech": "Python 3.12 / gRPC", "shape": "hexagon", "is_hero": True, "description": "Saga & Ledger Engine"},
+                {"id": "worker", "label": "Settlement Worker", "tech": "Go / Async Workers", "shape": "hexagon", "description": "Clearing & Webhooks"},
+                {"id": "db", "label": "PostgreSQL Ledger", "tech": "ACID Primary DB", "shape": "database", "description": "Double-Entry Accounts"},
+                {"id": "bus", "label": "Apache Kafka", "tech": "Event Backbone", "shape": "queue", "description": "tx.authorized / tx.settled"},
+            ],
+            "external_systems": [
+                {"id": "stripe", "label": "Stripe Card Network", "tech": "External PSP API", "description": "Acquiring & Payouts"},
+                {"id": "openai", "label": "OpenAI Risk Copilot", "tech": "External LLM API", "description": "Anomaly Triage"},
+            ],
+            "relationships": [
+                {"from": "merchant", "to": "web", "label": "HTTPS / TLS", "critical": True},
+                {"from": "risk_ops", "to": "api", "label": "SSO / OAuth2"},
+                {"from": "web", "to": "api", "label": "REST / JSON", "critical": True},
+                {"from": "api", "to": "db", "label": "SQL / ACID", "critical": True},
+                {"from": "api", "to": "bus", "label": "Publish Events"},
+                {"from": "bus", "to": "worker", "label": "Consume"},
+                {"from": "api", "to": "stripe", "label": "HTTPS Charge", "critical": True},
+                {"from": "worker", "to": "openai", "label": "Fraud Analysis"},
+            ],
+        },
+        archetype="c4_model",
+        style=VisualStyleType.BLUEPRINT,
+        title="PAYFLOW PLATFORM — C4 CONTAINER MODEL (v12.2)",
+    )
+    _export_and_verify("11_c4_container_blueprint", res_c4.scene)
+
+    # 12. Customer Journey Map with Emotion Curve (v12.2)
+    res_journey = sketion.render(
+        payload={
+            "persona": "Staff Engineer adopting Sketion in CI/CD",
+            "stages": [
+                {"name": "Discovery", "channel": "GitHub README", "action": "Explores gallery and zero-collision SVGs", "emotion": 1, "emotion_label": "+1 Impressed", "opportunity": "Add interactive dual-theme preview"},
+                {"name": "First Import", "channel": "CLI Import", "action": "Runs sketion import on docker-compose.yml", "emotion": 2, "emotion_label": "+2 Delighted", "is_hero": True, "opportunity": "Auto-detect K8s + Prisma in monorepos"},
+                {"name": "Customization", "channel": "Local Assets", "action": "Maps custom company SVG logos via --assets", "emotion": -1, "emotion_label": "-1 Setup Step", "opportunity": "Auto-scan ./assets folder by default"},
+                {"name": "CI Automation", "channel": "GitHub Actions", "action": "Exports dual light/dark SVGs + PDF on PR", "emotion": 1.5, "emotion_label": "+1.5 Confident", "opportunity": "Publish reusable Action workflow"},
+                {"name": "Team Adoption", "channel": "Docs & Miro", "action": "Shares Mermaid, Excalidraw & PDF packs", "emotion": 2, "emotion_label": "+2 Champion", "opportunity": "Team-wide shared brand icon registry"},
+            ],
+        },
+        archetype="customer_journey",
+        style=VisualStyleType.TECH,
+        title="DEVELOPER ADOPTION — CUSTOMER JOURNEY MAP (v12.2)",
+    )
+    _export_and_verify("12_customer_journey_map", res_journey.scene)
+
+    # 13. Executive Bento KPI Dashboard (v12.2)
+    res_bento = sketion.render(
+        payload={
+            "period": "Q4 2026 // ENGINE TELEMETRY",
+            "hero": {
+                "title": "Automated Diagrams Certified (Monthly)",
+                "value": "48.6K",
+                "delta": "+34.2% QoQ",
+                "badge": "CORE VOLUME",
+                "trend": [19.4, 23.1, 27.8, 33.0, 39.5, 44.2, 48.6],
+            },
+            "kpis": [
+                {"title": "Mean VCS Score", "value": "99.4", "delta": "+1.8 pts", "badge": "QUALITY", "trend": [95.2, 96.4, 97.1, 98.0, 98.9, 99.4]},
+                {"title": "Avg Render Time", "value": "8.2 ms", "delta": "-41.0%", "badge": "LATENCY", "trend": [16.0, 14.2, 12.1, 10.5, 9.1, 8.2]},
+                {"title": "Zero-Collision Rate", "value": "100%", "delta": "0 leaks", "badge": "GEOMETRY", "trend": [94, 96, 98, 99, 100, 100]},
+                {"title": "Offline Brand Pack", "value": "120+", "delta": "+66 SVG", "badge": "ASSETS", "trend": [32, 48, 64, 80, 104, 120]},
+            ],
+            "breakdown": [
+                {"label": "SVG Vector Web", "pct": 58},
+                {"label": "Excalidraw JSON", "pct": 27},
+                {"label": "PDF / PNG / Mermaid", "pct": 15},
+            ],
+            "highlights": [
+                "C4 + Journey + Bento live",
+                "Pure stdlib PDF 1.4 engine",
+                "Dual Light/Dark GitHub SVG",
+            ],
+        },
+        archetype="bento_kpi",
+        style=VisualStyleType.INSTITUTIONAL,
+        title="SKETION PLATFORM — EXECUTIVE BENTO KPI DASHBOARD (v12.2)",
+    )
+    _export_and_verify("13_bento_kpi_dashboard", res_bento.scene)
     print("=" * 95)
 
 

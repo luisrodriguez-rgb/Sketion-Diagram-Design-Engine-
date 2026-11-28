@@ -9,7 +9,7 @@
 
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![CI Tests](https://img.shields.io/badge/CI%20Tests-57%2F57%20PASS-brightgreen.svg)](tests/test_regression_ci.py)
+[![CI Tests](https://img.shields.io/badge/CI%20Tests-61%2F61%20PASS-brightgreen.svg)](tests/test_regression_ci.py)
 [![Visual Consistency](https://img.shields.io/badge/VCS%20holdout-99.3%2F100-success.svg)](design/consistency.py)
 [![27 Visual Types](https://img.shields.io/badge/Canonical%20Types-27%20Supported-purple.svg)](docs/gallery/README.md)
 [![20 Composition Patterns](https://img.shields.io/badge/Composition%20Patterns-20%20Structural-blue.svg)](composition/composition_patterns.py)
@@ -112,6 +112,33 @@ Todos los diagramas abajo fueron generados directamente por el motor (`VCS >= 99
 </p>
 
 [Ver SVG](docs/gallery/showcase_v11/10_adapter_repo_architecture_map.svg) · [Abrir Excalidraw](docs/gallery/showcase_v11/10_adapter_repo_architecture_map.excalidraw)
+
+---
+
+### 11. Arquetipo C4 Container Model con `ManhattanRouter` (`v12.2` + `BLUEPRINT`)
+<p align="center">
+  <img src="docs/gallery/showcase_v11/11_c4_container_blueprint.svg" alt="C4 Container Architecture Blueprint Dark Diagram" width="100%"/>
+</p>
+
+[Ver SVG](docs/gallery/showcase_v11/11_c4_container_blueprint.svg) · [Abrir Excalidraw](docs/gallery/showcase_v11/11_c4_container_blueprint.excalidraw)
+
+---
+
+### 12. Customer Journey Map con Curva Emocional (`v12.2` + `TECH`)
+<p align="center">
+  <img src="docs/gallery/showcase_v11/12_customer_journey_map.svg" alt="Customer Journey Map with Emotion Curve Diagram" width="100%"/>
+</p>
+
+[Ver SVG](docs/gallery/showcase_v11/12_customer_journey_map.svg) · [Abrir Excalidraw](docs/gallery/showcase_v11/12_customer_journey_map.excalidraw)
+
+---
+
+### 13. Executive Bento KPI Dashboard (`v12.2` + `INSTITUTIONAL`)
+<p align="center">
+  <img src="docs/gallery/showcase_v11/13_bento_kpi_dashboard.svg" alt="Executive Bento KPI Dashboard with Sparklines and Breakdown Bars" width="100%"/>
+</p>
+
+[Ver SVG](docs/gallery/showcase_v11/13_bento_kpi_dashboard.svg) · [Abrir Excalidraw](docs/gallery/showcase_v11/13_bento_kpi_dashboard.excalidraw)
 
 ---
 
@@ -347,6 +374,16 @@ sketion.export(scene, "triage_swimlane.svg", format="svg")
 dc_res = sketion.from_source("docker-compose.yml", style=VisualStyleType.BLUEPRINT, output="infra.svg")
 er_sql = sketion.from_source("schema.sql", output="er_from_sql.svg")
 repo_map = sketion.from_source(".", source_type="repo", output="repo_ast.svg")
+
+# E. Arquetipos v12.2 (C4 Model, Customer Journey, Bento KPI, Comparison Table) + Exportación Multicanal
+c4_res = sketion.render(payload={"system_name": "PayFlow Core"}, archetype="c4_model", style=VisualStyleType.BLUEPRINT)
+c4_res.export("payflow_c4.pdf")    # PDF 1.4 vectorial (100% stdlib)
+c4_res.export("payflow_c4.png")    # PNG de alta resolución
+c4_res.export("payflow_c4.mmd")    # Mermaid flowchart LR
+dual = sketion.export_dual_theme(
+    lambda st: sketion.render(payload={"system_name": "PayFlow Core"}, archetype="c4_model", style=st),
+    output_stem="docs/payflow_c4",
+)
 ```
 
 ---
@@ -357,9 +394,10 @@ repo_map = sketion.from_source(".", source_type="repo", output="repo_ast.svg")
 # Generar un diagrama desde prompt con reporte de explicabilidad:
 python3 sketion_cli.py generate "Cloud-Native Payments Platform" --output payments.excalidraw --explain
 
-# Compilar directamente artefactos reales (SQL, Prisma, docker-compose, K8s, OpenAPI, MD, CSV o carpeta de repo):
-python3 sketion_cli.py import docker-compose.yml --style blueprint --output infra.svg --explain
-python3 sketion_cli.py import . --type repo --output repo_map.svg
+# Exportar variante dual claro/oscuro (<picture> para GitHub README) o PDF/PNG/Mermaid:
+python3 sketion_cli.py generate "PayFlow Platform" --archetype c4_model --dual-theme --output docs/payflow.svg
+python3 sketion_cli.py import docker-compose.yml --style blueprint --output infra.pdf --explain
+python3 sketion_cli.py import . --type repo --output repo_map.mmd
 
 # Generar y exportar directamente como gráfico vectorial SVG:
 python3 sketion_cli.py generate payload.json --output diagram.svg --audience executive
@@ -388,7 +426,7 @@ python3 sketion_cli.py validate payments.excalidraw
 | **Retención semántica (holdout)** | 805 / 805 entidades presentes en el lienzo | `tests/holdout/holdout_runner.py` |
 | **Velocidad de renderizado** | 1.32 s para 160 diagramas (0.008 s / diagrama) | `tests/holdout/holdout_runner.py` |
 | **Adversarial Holdout (negativo + positivo)** | 10 / 10 gates aprobados (27/27 tipos, MONO chroma=0, router 0 perforaciones/colapsos, >=95% retención) | `tests/holdout/adversarial_holdout.py` |
-| **Suite de regresión CI** | 57 / 57 checks aprobados offline (incluye 27/27 tipos, MONO chroma=0, SVGL/Iconify, 7 formas v12.0 y 8 adaptadores v12.1) | `tests/test_regression_ci.py` |
+| **Suite de regresión CI** | 61 / 61 checks aprobados offline (27/27 tipos, MONO chroma=0, SVGL/Iconify, 7 formas v12.0, 8 adaptadores v12.1, 4 arquetipos + Storyboard + PDF/PNG/Mermaid/Dual v12.2) | `tests/test_regression_ci.py` |
 | **27 tipos visuales** | 27 / 27 renderers consumen dinámicamente el payload del usuario (entidades, pasos, ejes, sets o prompt) | `visual_intelligence/visual_types_27.py` |
 
 > [!NOTE]

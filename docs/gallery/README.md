@@ -27,6 +27,9 @@ Ejemplos end-to-end generados con la arquitectura **Sketion v11.0 GA** (estétic
 | **08** | **Formas Polimórficas + PNG de Usuario** | Hexágono, Nube, Doc, Carpeta, Mockups, KPI + `logo.png` (`v12.0`) | [SVG](showcase_v11/08_polymorphic_shapes_and_user_assets.svg) · [Excalidraw](showcase_v11/08_polymorphic_shapes_and_user_assets.excalidraw) |
 | **09** | **Docker Compose -> Topología Cloud** | `sketion.from_source(docker_compose)` + `BLUEPRINT` (`v12.1`) | [SVG](showcase_v11/09_adapter_docker_compose_infra.svg) · [Excalidraw](showcase_v11/09_adapter_docker_compose_infra.excalidraw) |
 | **10** | **Escáner AST de Repositorio** | `sketion.from_source(".", "repo")` + `folder` DAG (`v12.1`) | [SVG](showcase_v11/10_adapter_repo_architecture_map.svg) · [Excalidraw](showcase_v11/10_adapter_repo_architecture_map.excalidraw) |
+| **11** | **C4 Container Architecture** | `archetype="c4_model"` + `ManhattanRouter` + `BLUEPRINT` (`v12.2`) | [SVG](showcase_v11/11_c4_container_blueprint.svg) · [Excalidraw](showcase_v11/11_c4_container_blueprint.excalidraw) |
+| **12** | **Customer Journey Map** | `archetype="customer_journey"` + Curva Emocional (`v12.2`) | [SVG](showcase_v11/12_customer_journey_map.svg) · [Excalidraw](showcase_v11/12_customer_journey_map.excalidraw) |
+| **13** | **Executive Bento KPI Dashboard** | `archetype="bento_kpi"` + Sparklines + Segment Mix (`v12.2`) | [SVG](showcase_v11/13_bento_kpi_dashboard.svg) · [Excalidraw](showcase_v11/13_bento_kpi_dashboard.excalidraw) |
 
 <p align="center">
   <img src="showcase_v11/01_blueprint_fintech_zero_trust.svg" alt="01 Fintech Zero-Trust BLUEPRINT" width="49%"/>
@@ -47,6 +50,13 @@ Ejemplos end-to-end generados con la arquitectura **Sketion v11.0 GA** (estétic
 <p align="center">
   <img src="showcase_v11/09_adapter_docker_compose_infra.svg" alt="09 Docker Compose Real Input Adapter BLUEPRINT" width="49%"/>
   <img src="showcase_v11/10_adapter_repo_architecture_map.svg" alt="10 Python AST Repository Architecture Map" width="49%"/>
+</p>
+<p align="center">
+  <img src="showcase_v11/11_c4_container_blueprint.svg" alt="11 C4 Container Model BLUEPRINT" width="49%"/>
+  <img src="showcase_v11/12_customer_journey_map.svg" alt="12 Customer Journey Map with Emotion Curve" width="49%"/>
+</p>
+<p align="center">
+  <img src="showcase_v11/13_bento_kpi_dashboard.svg" alt="13 Executive Bento KPI Dashboard" width="100%"/>
 </p>
 
 ---

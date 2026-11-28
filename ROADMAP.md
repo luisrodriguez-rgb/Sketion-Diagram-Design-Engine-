@@ -18,8 +18,10 @@ Este documento refleja el estado real auditado contra el código fuente del repo
 | **Polymorphic Shapes & Libraries** | v12.0 | **CERTIFIED** | 7 formas polimórficas nuevas (hexágono, nube cerrada, documento doblado, carpeta con pestaña, mockup navegador/móvil, KPI con sparkline, callout numerado) + 3 librerías `.excalidrawlib` v2 publicadas en [`assets/libraries/`](assets/libraries). |
 | **Exporters (SVG + Excalidraw + Miro)** | v12.0 | **CERTIFIED** | Polígonos cerrados rellenos en SVG (`<polygon>`), aislamiento de IDs `<defs>` e imágenes PNG/SVG en `.excalidraw` ([`export/svg_exporter.py`](export/svg_exporter.py)). |
 | **Real Input Adapters ("Trae tus Datos")** | v12.1 | **CERTIFIED** | Paquete [`adapters/`](adapters) 100% stdlib: SQL DDL & Prisma -> `ER_DATA_MODEL`, Docker Compose / Kubernetes YAML / OpenAPI -> topología polimórfica, Markdown / CSV -> auto-routing (`Gantt`, `Quadrant`, `Radar`, `Value Chain`, `Tree`) y Escáner AST de repositorios -> mapa de paquetes; expuesto vía `sketion.from_source()` y `sketion_cli.py import`. |
-| **E2E Regression CI & Adversarial Gates** | v12.1 | **CERTIFIED** | Suite CI offline completa de 57 checks ([`tests/test_regression_ci.py`](tests/test_regression_ci.py)) + 10 gates adversariales ([`tests/holdout/adversarial_holdout.py`](tests/holdout/adversarial_holdout.py)) + Holdout de 160 prompts ([`tests/holdout/holdout_runner.py`](tests/holdout/holdout_runner.py)). |
-| **Production SDK & Unified CLI** | v12.1 | **PRODUCTION READY** | SDK Python (`render`, `compose`, `from_source`, `parse_source`, `RemoteAssetResolver`) y CLI con `generate`, `import`, `validate` y `benchmark` ([`sketion_cli.py`](sketion_cli.py)). |
+| **Advanced Archetypes & Storyboard** | v12.2 | **CERTIFIED** | 4 arquetipos nuevos (`c4_model`, `customer_journey`, `bento_kpi`, `comparison_table`) con soporte Light/Dark/MONO ([`visual_intelligence/archetypes_v12.py`](visual_intelligence/archetypes_v12.py)) + partición multi-tablero automática `StoryboardComposer` (`Executive -> Core -> Data/Infra` + `STORYBOARD.md`) ([`composition/storyboard_composer.py`](composition/storyboard_composer.py)). |
+| **Multichannel Exporters (PDF/PNG/Mermaid/Dual)** | v12.2 | **CERTIFIED** | Exportador PDF 1.4 vectorial 100% stdlib, PNG nativo sin pip, Mermaid (`flowchart LR`) y tema dual `<picture>` para GitHub READMEs ([`export/multichannel_exporters.py`](export/multichannel_exporters.py)). |
+| **E2E Regression CI & Adversarial Gates** | v12.2 | **CERTIFIED** | Suite CI offline completa de 61 checks ([`tests/test_regression_ci.py`](tests/test_regression_ci.py)) + 10 gates adversariales ([`tests/holdout/adversarial_holdout.py`](tests/holdout/adversarial_holdout.py)) + Holdout de 160 prompts ([`tests/holdout/holdout_runner.py`](tests/holdout/holdout_runner.py)). |
+| **Production SDK & Unified CLI** | v12.2 | **PRODUCTION READY** | SDK Python (`render`, `compose`, `from_source`, `StoryboardComposer`, `export_dual_theme`) y CLI con `generate`, `import`, `--dual-theme`, exportación `.svg/.excalidraw/.png/.pdf/.mmd`, `validate` y `benchmark` ([`sketion_cli.py`](sketion_cli.py)). |
 | **Human Blind Eval & Failure Taxonomy UI** | v10.1-v10.3 | **PENDING** | Enum `F01..F12` y `DesignAdvantageScore` definidos en [`validation/failure_taxonomy.py`](validation/failure_taxonomy.py); falta herramienta A/B humana y dashboard interactivo (ver `v12.3`). |
 
 ---
@@ -41,9 +43,9 @@ v12.0 (Done): Logos reales SVGL + Iconify/Iconoir + Imágenes locales de usuario
    |
 v12.1 (Done): Adaptadores de entrada real (SQL/Prisma -> ER, Docker/K8s/OpenAPI -> Infra, MD/CSV -> Diagramas, Repo AST)
    |
-v12.2 (Next): Nuevos arquetipos (C4 Model, Customer Journey, Bento KPI) + Storyboards multi-tablero + PNG/PDF/Dual Theme
+v12.2 (Done): Nuevos arquetipos (C4 Model, Customer Journey, Bento KPI, Comparison Table) + Storyboards + PNG/PDF/Mermaid/Dual Theme
    |
-v12.3: Visor HTML interactivo + Evaluador humano A/B (F01-F12 / DAS) + Servidor MCP & limpieza legacy
+v12.3 (Next): Visor HTML interactivo + Evaluador humano A/B (F01-F12 / DAS) + Servidor MCP & limpieza legacy
 ```
 
 ### `v11.1` — Coherencia Técnica y Ajuste de Lienzo (Completado)
@@ -66,10 +68,10 @@ Generación directa de diagramas certificados desde artefactos existentes sin re
 - **Escáner AST de repositorio -> Mapa jerárquico de paquetes (`folder`) y dependencias verificadas** ([`adapters/repo_scanner_adapter.py`](adapters/repo_scanner_adapter.py)).
 - **SDK & CLI:** `sketion.from_source(source, ...)`, `sketion.parse_source(...)` y `python3 sketion_cli.py import <fuente> --output <archivo.svg>`.
 
-### `v12.2` — Organización Avanzada y Exportación Listas para Compartir
-- **Nuevos arquetipos:** C4 Model (Contexto/Contenedor/Componente), Customer Journey Map (con curva emocional), Bento KPI Dashboard y Tabla Comparativa.
-- **Paginación multi-tablero (Storyboard):** partición automática cuando un sistema supera ~16–20 nodos en vistas enlazadas (Resumen Ejecutivo -> Flujo Detallado -> Datos).
-- **Exportación multicanal:** PNG de alta resolución sin dependencias pesadas externas, PDF vectorial, tema dual claro/oscuro (`<picture>`) para GitHub READMEs y salida Mermaid.
+### `v12.2` — Organización Avanzada y Exportación Lista para Compartir (Completado)
+- **Nuevos arquetipos (`visual_intelligence/archetypes_v12.py`):** **C4 Model** (Contexto/Contenedor/Componente con `System Boundary` y `ManhattanRouter`), **Customer Journey Map** (con curva emocional `-2..+2`), **Bento KPI Dashboard** (sparklines + barras de mezcla + callouts) y **Tabla Comparativa** (`comparison_table` con columna Hero recomendada y chips WCAG).
+- **Paginación multi-tablero (`composition/storyboard_composer.py`):** `StoryboardComposer` particiona automáticamente arquitecturas densas (>12 nodos) en 3 tableros enlazados con breadcrumb (`Executive Overview -> Core Flow -> Data & Infra`) y exporta índice `STORYBOARD.md`.
+- **Exportación multicanal (`export/multichannel_exporters.py`):** **Vector PDF 1.4** 100% puro Python stdlib, **PNG** nativo sin dependencias pip, **Mermaid** (`flowchart LR` `.mmd`) y **Tema Dual claro/oscuro** (`export_dual_theme` + `--dual-theme` con snippet `<picture>` para GitHub READMEs).
 
 ### `v12.3` — Validación Humana A/B, Servidor MCP y Limpieza Legacy
 - **Visor local + Protocolo A/B (`v10.1`–`v10.3`):** aplicación web estática para inspeccionar diagramas, alternar estilos (`BLUEPRINT`/`MONO`/`TECH`/`EDITORIAL`), revisar `explain()` y registrar preferencias humanas junto con la taxonomía `F01..F12` en [`validation/failure_taxonomy.py`](validation/failure_taxonomy.py).

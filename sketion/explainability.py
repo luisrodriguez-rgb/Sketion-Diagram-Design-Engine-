@@ -28,7 +28,7 @@ class DesignDecisionTrace:
         """Formatea la traza de decisión como un reporte de explicabilidad legible en Markdown."""
         brands_str = ", ".join(self.recognized_brands) if self.recognized_brands else "Entidades genéricas estandarizadas"
         return f"""
-# 🧠 SKETION DESIGN DECISION TRACE
+# SKETION DESIGN DECISION TRACE
 
 * **Diagram Title:** {self.title}
 * **Target Audience:** `{self.target_audience}`
@@ -36,7 +36,7 @@ class DesignDecisionTrace:
 
 ---
 
-### 🏛️ Spatial Architecture & Composition
+### Spatial Architecture & Composition
 * **Selected Archetype:** `{self.selected_archetype}`
 * **Archetype Rationale:** {self.archetype_rationale}
 * **Aspect Ratio:** `{self.aspect_ratio}`
@@ -44,7 +44,7 @@ class DesignDecisionTrace:
 
 ---
 
-### 🌟 Hero Focus & Semantic Hierarchy
+### Hero Focus & Semantic Hierarchy
 * **Hero Entity:** `{self.hero_component}`
 * **Hero Rationale:** {self.hero_rationale}
 * **Total Entities Rendered:** {self.entity_count}
@@ -52,7 +52,7 @@ class DesignDecisionTrace:
 
 ---
 
-### 📊 Quality & Consistency Metrics
+### Quality & Consistency Metrics
 * **Visual Consistency Score (VCS):** `{self.vcs_score:.1f} / 100`
 * **Repair Dependency Score (RDS):** `{self.repair_dependency:.2f}` (100% Autonomía — Zero Human Interventions)
 """.strip()

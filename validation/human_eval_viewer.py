@@ -1,34 +1,49 @@
 """
-Sketion Interactive Local HTML Viewer & Human Blind A/B Evaluator (v12.3)
-Genera una aplicación web estática 100% autocontenida (cero dependencias externas) para:
-  1. Inspeccionar diagramas del muestrario, hacer zoom/pan y revisar métricas + explain().
-  2. Alternar en vivo entre 4 estilos oficiales (TECH, BLUEPRINT, MONO, INSTITUTIONAL) sobre un mismo sistema.
-  3. Ejecutar evaluación humana ciega A/B con aleatorización de lado (A/B), sliders DAS
-     y registro estructurado de la taxonomía F01..F12 con exportación JSON compatible con FailureAuditor.
+Sketion Interactive Studio & Blind Human A/B Evaluator (v12.3.1)
+Aplicación web interactiva 100% autocontenida (cero dependencias externas) + API HTTP local opcional:
+  1. Live Studio Playground : Escribe un prompt o pega SQL/Prisma/Docker/K8s/OpenAPI/MD/CSV,
+     elige arquetipo y estilo, genera en vivo (vía --serve) y descarga .svg / .excalidraw / .pdf / .mmd.
+  2. Style Switcher + Explain : Alterna en vivo entre TECH, BLUEPRINT, MONO e INSTITUTIONAL con zoom/pan.
+  3. Showcase Gallery : Todos los diagramas embebidos inline (cero 404 en Safari/Chrome/file://),
+     con zoom, pan, búsqueda y descarga directa de SVG.
+  4. Blind Human A/B Eval (F01..F12 / DAS) : Evaluación ciega con histograma de fallos en vivo y JSON.
 """
 
+import base64
 import html
 import http.server
 import json
 import os
 import socketserver
 import tempfile
+import urllib.parse
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from design.theme_engine import VisualStyleType
+from export import export_scene
 from export.svg_exporter import SVGExporter
 from render.excalidraw_builder import ExcalidrawScene
 from validation.failure_taxonomy import FailureAuditor
+
+
+STYLE_MAP_LOCAL: Dict[str, VisualStyleType] = {
+    "tech": VisualStyleType.TECH,
+    "blueprint": VisualStyleType.BLUEPRINT,
+    "mono": VisualStyleType.MONO,
+    "institutional": VisualStyleType.INSTITUTIONAL,
+    "editorial": VisualStyleType.EDITORIAL,
+    "engineering": VisualStyleType.ENGINEERING,
+    "education": VisualStyleType.EDUCATION,
+    "neutral": VisualStyleType.NEUTRAL,
+}
 
 
 def _build_flat_box_baseline_svg(title: str, labels: List[str]) -> str:
     """Construye un diagrama baseline monocultivo (cajas planas) para evaluación ciega A/B."""
     sc = ExcalidrawScene(roughness=1, bg_color="#FFFFFF")
     fid = sc.add_frame(title, 20.0, 20.0, 1180.0, 320.0)
-    x0 = 50.0
-    y0 = 120.0
-    bw, bh, gap = 165.0, 82.0, 42.0
+    x0, y0, bw, bh, gap = 50.0, 120.0, 165.0, 82.0, 42.0
     for i, lbl in enumerate(labels[:5]):
         bx = x0 + i * (bw + gap)
         sc.add_rect(bx, y0, bw, bh, bg="#FFFFFF", stroke="#111111", stroke_w=1.4, roundness_type=0, frame_id=fid)
@@ -137,12 +152,10 @@ def _build_ab_pairs(gallery_dir: Optional[str] = None) -> List[Dict[str, Any]]:
 
 def generate_viewer_html(output_path: str,
                          gallery_dir: Optional[str] = None,
-                         title: str = "Sketion v12.3 — Interactive Inspector & Blind Human A/B Studio") -> str:
+                         title: str = "Sketion v12.3 — Interactive Studio, Gallery & Blind Human A/B Evaluator") -> str:
     """
-    Genera una aplicación HTML estática autocontenida con:
-      - Galería interactiva de los SVGs de `gallery_dir`
-      - Selector de estilos en vivo (TECH / BLUEPRINT / MONO / INSTITUTIONAL) + panel explain()
-      - Evaluador humano ciego A/B con taxonomía F01..F12, cálculo DAS y exportación JSON.
+    Genera una aplicación HTML estática 100% autocontenida (con SVGs embebidos inline -> cero 404
+    en Safari, Chrome, http://127.0.0.1 o file://) y soporte en vivo de /api/generate cuando se sirve con --serve.
     """
     root_dir = Path(__file__).resolve().parent.parent
     gal_path = Path(gallery_dir) if gallery_dir else (root_dir / "docs" / "gallery" / "showcase_v11")
@@ -150,12 +163,12 @@ def generate_viewer_html(output_path: str,
     showcase_items: List[Dict[str, Any]] = []
     if gal_path.is_dir():
         for svg_f in sorted(gal_path.glob("*.svg")):
-            rel_href = os.path.relpath(svg_f, Path(output_path).resolve().parent).replace("\\", "/")
+            svg_raw = svg_f.read_text(encoding="utf-8", errors="replace")
             showcase_items.append({
                 "id": svg_f.stem,
                 "label": svg_f.stem.replace("_", " ").title(),
-                "href": rel_href,
                 "size_kb": round(svg_f.stat().st_size / 1024.0, 1),
+                "svg": svg_raw,
             })
 
     style_variants = _render_style_variants()
@@ -188,56 +201,172 @@ def generate_viewer_html(output_path: str,
   }}
   * {{ box-sizing: border-box; }}
   body {{ margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); }}
-  header {{ display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }}
-  header h1 {{ margin: 0; font-size: 16px; letter-spacing: 0.02em; }}
-  .tabs {{ display: flex; gap: 8px; flex-wrap: wrap; }}
-  button {{ cursor: pointer; font: inherit; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 7px 14px; font-size: 13px; }}
+  header {{ display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 22px; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 30; flex-wrap: wrap; }}
+  header h1 {{ margin: 0; font-size: 15px; letter-spacing: 0.02em; display: flex; align-items: center; gap: 8px; }}
+  .badge-ver {{ font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--elevated); border: 1px solid var(--border); color: var(--accent); font-family: ui-monospace, monospace; }}
+  .tabs {{ display: flex; gap: 6px; flex-wrap: wrap; }}
+  button, select, input[type="text"] {{ font: inherit; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 7px 12px; font-size: 13px; }}
+  button {{ cursor: pointer; transition: background 0.12s ease, border-color 0.12s ease; }}
+  button:hover {{ border-color: var(--accent); }}
   button.active, button.primary {{ background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }}
-  main {{ max-width: 1440px; margin: 0 auto; padding: 20px 24px 48px; }}
+  textarea {{ width: 100%; min-height: 150px; border-radius: 10px; border: 1px solid var(--border); background: var(--elevated); color: var(--text); padding: 12px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; resize: vertical; }}
+  main {{ max-width: 1480px; margin: 0 auto; padding: 18px 22px 48px; }}
   .panel {{ display: none; }}
   .panel.active {{ display: block; }}
   .card {{ background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }}
-  .svg-stage {{ background: var(--elevated); border: 1px solid var(--border); border-radius: 10px; padding: 12px; overflow: auto; min-height: 360px; display: flex; align-items: center; justify-content: center; }}
-  .svg-stage svg, .svg-stage img {{ max-width: 100%; height: auto; display: block; }}
+  .toolbar {{ display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }}
+  .toolbar-group {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
+  .svg-viewport {{ position: relative; background: var(--elevated); border: 1px solid var(--border); border-radius: 10px; overflow: auto; min-height: 460px; max-height: 76vh; display: flex; align-items: center; justify-content: center; padding: 16px; }}
+  .svg-inner {{ transform-origin: top center; transition: transform 0.12s ease; display: flex; align-items: center; justify-content: center; width: 100%; }}
+  .svg-inner svg {{ max-width: 100%; height: auto; display: block; border-radius: 6px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08); }}
   .grid-2 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; }}
-  .showcase-bar {{ display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }}
-  .meta-row {{ display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 10px; }}
-  .pill {{ display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--elevated); border: 1px solid var(--border); font-family: ui-monospace, monospace; font-size: 11px; }}
-  pre {{ background: var(--elevated); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow: auto; font-size: 12px; white-space: pre-wrap; }}
+  .studio-grid {{ display: grid; grid-template-columns: 380px 1fr; gap: 16px; align-items: start; }}
+  @media (max-width: 1024px) {{ .studio-grid {{ grid-template-columns: 1fr; }} }}
+  .showcase-bar {{ display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }}
+  .meta-row {{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 10px; }}
+  .pill {{ display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--elevated); border: 1px solid var(--border); font-family: ui-monospace, monospace; font-size: 11px; color: var(--text); }}
+  .pill.ok {{ border-color: var(--ok); color: var(--ok); }}
+  pre {{ background: var(--elevated); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow: auto; font-size: 12px; white-space: pre-wrap; margin: 8px 0 0; }}
   .tax-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin-top: 10px; }}
   .tax-chip {{ text-align: left; padding: 8px 10px; font-size: 12px; border-radius: 8px; }}
   .tax-chip.selected {{ background: #FEE2E2; border-color: #DC2626; color: #7F1D1D; }}
   [data-theme="dark"] .tax-chip.selected {{ background: #450A0A; border-color: #F87171; color: #FECACA; }}
-  .sliders {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 12px 0; }}
+  .sliders {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 12px 0; }}
   .slider-item {{ background: var(--elevated); padding: 10px; border-radius: 8px; font-size: 12px; }}
   .slider-item input {{ width: 100%; }}
   .stats-row {{ display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }}
-  .stat-box {{ flex: 1; min-width: 160px; background: var(--elevated); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }}
+  .stat-box {{ flex: 1; min-width: 150px; background: var(--elevated); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }}
   .stat-val {{ font-size: 22px; font-weight: 700; color: var(--accent); }}
+  .hist-bar {{ display: flex; align-items: center; gap: 8px; font-size: 12px; margin: 4px 0; }}
+  .hist-fill {{ height: 10px; border-radius: 999px; background: var(--accent); min-width: 8px; }}
 </style>
 </head>
 <body>
 <header>
-  <h1>SKETION v12.3 — VIEWER &amp; BLIND HUMAN A/B EVALUATOR</h1>
+  <h1>SKETION STUDIO <span class="badge-ver">v12.3</span></h1>
   <div class="tabs">
-    <button class="tab-btn active" data-tab="styles">1. Style Switcher + Explain</button>
-    <button class="tab-btn" data-tab="ab">2. Blind A/B Eval (F01-F12 / DAS)</button>
-    <button class="tab-btn" data-tab="gallery">3. Showcase Gallery</button>
-    <button id="themeToggle">Toggle Dark UI</button>
+    <button class="tab-btn active" data-tab="gallery">1. Showcase Gallery (13)</button>
+    <button class="tab-btn" data-tab="studio">2. Live Playground</button>
+    <button class="tab-btn" data-tab="styles">3. Style Switcher + Explain</button>
+    <button class="tab-btn" data-tab="ab">4. Blind A/B Eval (F01-F12)</button>
+    <button id="themeToggle">Dark UI</button>
   </div>
 </header>
 <main>
-  <section id="tab-styles" class="panel active">
+  <!-- TAB 1: SHOWCASE GALLERY (INLINE SVGS -> 0 404s) -->
+  <section id="tab-gallery" class="panel active">
     <div class="card">
-      <div class="meta-row">
-        <strong>Live Style Lock Preview:</strong>
-        <button class="style-btn active" data-style="TECH">TECH</button>
-        <button class="style-btn" data-style="BLUEPRINT">BLUEPRINT (Dark)</button>
-        <button class="style-btn" data-style="MONO">MONO (Chroma=0)</button>
-        <button class="style-btn" data-style="INSTITUTIONAL">INSTITUTIONAL</button>
-        <span class="pill" id="styleVcsPill">VCS: --</span>
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <input type="text" id="gallerySearch" placeholder="Filter diagrams (e.g. c4, docker, bento, mono)..." style="min-width: 280px;"/>
+          <span class="pill" id="galleryCountPill"></span>
+        </div>
+        <div class="toolbar-group">
+          <button id="galZoomOut">-</button>
+          <span class="pill" id="galZoomLbl">100%</span>
+          <button id="galZoomIn">+</button>
+          <button id="galZoomReset">Fit</button>
+          <button class="primary" id="galDownloadSvg">Download SVG</button>
+          <button id="galCopySvg">Copy SVG</button>
+        </div>
       </div>
-      <div class="svg-stage" id="styleStage"></div>
+      <div class="showcase-bar" id="galleryButtons"></div>
+      <div class="meta-row" id="galleryMeta"></div>
+      <div class="svg-viewport"><div class="svg-inner" id="galleryStage"></div></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: LIVE PLAYGROUND (PROMPT OR REAL CODE -> SVG / PDF / EXCALIDRAW / MERMAID) -->
+  <section id="tab-studio" class="panel">
+    <div class="studio-grid">
+      <div class="card" style="margin:0;">
+        <div class="meta-row"><strong>Input Mode &amp; Presets</strong> <span class="pill" id="apiStatusPill">Checking API...</span></div>
+        <div class="toolbar-group" style="margin-bottom:10px;">
+          <select id="studioMode" style="flex:1;">
+            <option value="compose">Natural Prompt (compose)</option>
+            <option value="import">Real Source (SQL / Prisma / Docker / K8s / MD / CSV)</option>
+            <option value="render">Structured Archetype (C4 / Journey / Bento / Table)</option>
+          </select>
+        </div>
+        <div class="toolbar-group" style="margin-bottom:10px;">
+          <select id="studioStyle" style="flex:1;">
+            <option value="tech">Theme: TECH</option>
+            <option value="blueprint">Theme: BLUEPRINT (Dark)</option>
+            <option value="mono">Theme: MONO (Chroma=0)</option>
+            <option value="institutional">Theme: INSTITUTIONAL</option>
+            <option value="editorial">Theme: EDITORIAL</option>
+            <option value="engineering">Theme: ENGINEERING</option>
+            <option value="education">Theme: EDUCATION</option>
+          </select>
+          <select id="studioArchetype" style="flex:1;">
+            <option value="c4_model">c4_model</option>
+            <option value="customer_journey">customer_journey</option>
+            <option value="bento_kpi">bento_kpi</option>
+            <option value="comparison_table">comparison_table</option>
+            <option value="er_data_model">er_data_model</option>
+            <option value="value_chain">value_chain</option>
+          </select>
+        </div>
+        <div class="toolbar-group" style="margin-bottom:10px;">
+          <button class="preset-btn" data-preset="prompt">Preset: Fintech</button>
+          <button class="preset-btn" data-preset="sql">Preset: SQL ER</button>
+          <button class="preset-btn" data-preset="docker">Preset: Docker</button>
+          <button class="preset-btn" data-preset="c4">Preset: C4</button>
+        </div>
+        <textarea id="studioInput" placeholder="Describe your architecture, or paste SQL DDL, Prisma, docker-compose.yml, Kubernetes YAML, Markdown, or CSV..."></textarea>
+        <div class="toolbar-group" style="margin-top:12px;">
+          <button class="primary" id="studioRunBtn" style="flex:1;">Generate Diagram</button>
+        </div>
+        <div class="meta-row" id="studioFeedback" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card" style="margin:0;">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <span class="pill ok" id="studioVcsPill">VCS: --</span>
+            <span class="pill" id="studioArchPill">Archetype: --</span>
+          </div>
+          <div class="toolbar-group">
+            <button id="stZoomOut">-</button>
+            <span class="pill" id="stZoomLbl">100%</span>
+            <button id="stZoomIn">+</button>
+            <button id="stZoomReset">Fit</button>
+            <button class="primary" id="dlStudioSvg">SVG</button>
+            <button id="dlStudioExcalidraw">Excalidraw</button>
+            <button id="dlStudioPdf">PDF</button>
+            <button id="dlStudioMmd">Mermaid</button>
+          </div>
+        </div>
+        <div class="svg-viewport"><div class="svg-inner" id="studioStage"><div class="meta-row">Click "Generate Diagram" to compile live with Sketion.</div></div></div>
+        <details style="margin-top:12px;">
+          <summary style="cursor:pointer;font-weight:600;font-size:13px;">Explainability &amp; Mermaid Output</summary>
+          <pre id="studioExplain"></pre>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: STYLE SWITCHER + EXPLAIN -->
+  <section id="tab-styles" class="panel">
+    <div class="card">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <strong>Live Style Lock:</strong>
+          <button class="style-btn active" data-style="TECH">TECH</button>
+          <button class="style-btn" data-style="BLUEPRINT">BLUEPRINT (Dark)</button>
+          <button class="style-btn" data-style="MONO">MONO (Chroma=0)</button>
+          <button class="style-btn" data-style="INSTITUTIONAL">INSTITUTIONAL</button>
+          <span class="pill ok" id="styleVcsPill">VCS: --</span>
+        </div>
+        <div class="toolbar-group">
+          <button id="styZoomOut">-</button>
+          <span class="pill" id="styZoomLbl">100%</span>
+          <button id="styZoomIn">+</button>
+          <button id="styZoomReset">Fit</button>
+          <button class="primary" id="styDownloadSvg">Download SVG</button>
+        </div>
+      </div>
+      <div class="svg-viewport"><div class="svg-inner" id="styleStage"></div></div>
       <details open style="margin-top: 12px;">
         <summary style="cursor:pointer; font-weight:600; font-size:13px;">DesignDecisionTrace — result.explain()</summary>
         <pre id="styleExplain"></pre>
@@ -245,41 +374,43 @@ def generate_viewer_html(output_path: str,
     </div>
   </section>
 
+  <!-- TAB 4: BLIND HUMAN A/B EVALUATOR -->
   <section id="tab-ab" class="panel">
     <div class="card">
       <div class="stats-row">
         <div class="stat-box"><div class="meta-row">Evaluations Recorded</div><div class="stat-val" id="statCount">0</div></div>
         <div class="stat-box"><div class="meta-row">Candidate Preference</div><div class="stat-val" id="statWin">0%</div></div>
         <div class="stat-box"><div class="meta-row">Mean Human DAS</div><div class="stat-val" id="statDas">0.0</div></div>
-        <div class="stat-box" style="display:flex;align-items:center;gap:8px;">
+        <div class="stat-box" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <button class="primary" id="exportJsonBtn">Export JSON Report</button>
           <button id="clearEvalBtn">Reset</button>
         </div>
       </div>
+      <div id="histBox" style="margin-bottom:12px;"></div>
       <div class="meta-row">
         <strong>Pair:</strong>
-        <select id="abPairSelect" style="padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);"></select>
+        <select id="abPairSelect"></select>
         <span class="pill" id="abPromptPill"></span>
         <button id="revealBtn">Reveal Identities</button>
       </div>
       <div class="grid-2">
         <div class="card" style="margin:0;">
           <div class="meta-row"><strong id="labelLeft">DIAGRAM A (BLIND)</strong></div>
-          <div class="svg-stage" id="stageLeft"></div>
+          <div class="svg-viewport" style="min-height:340px;"><div class="svg-inner" id="stageLeft"></div></div>
         </div>
         <div class="card" style="margin:0;">
           <div class="meta-row"><strong id="labelRight">DIAGRAM B (BLIND)</strong></div>
-          <div class="svg-stage" id="stageRight"></div>
+          <div class="svg-viewport" style="min-height:340px;"><div class="svg-inner" id="stageRight"></div></div>
         </div>
       </div>
       <div class="card" style="margin-top:16px;">
         <div class="meta-row">
-          <strong>1. Blind Winner:</strong>
+          <strong>1. Blind Winner (Shortcuts: A / T / B):</strong>
           <button class="win-btn" data-win="left">Prefer Diagram A</button>
           <button class="win-btn" data-win="tie">Tie</button>
           <button class="win-btn" data-win="right">Prefer Diagram B</button>
         </div>
-        <div class="meta-row"><strong>2. Design Advantage Score (DAS) — Perceived Delta for Preferred Side (0-100):</strong></div>
+        <div class="meta-row"><strong>2. Design Advantage Score (DAS) — Perceived Score (0-100):</strong></div>
         <div class="sliders" id="dasSliders"></div>
         <div class="meta-row"><strong>3. Observed Failure Modes (F01..F12):</strong></div>
         <div class="tax-grid" id="taxGrid"></div>
@@ -288,14 +419,6 @@ def generate_viewer_html(output_path: str,
           <span class="meta-row" id="saveStatus" style="margin:0;"></span>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section id="tab-gallery" class="panel">
-    <div class="card">
-      <div class="showcase-bar" id="galleryButtons"></div>
-      <div class="meta-row" id="galleryMeta"></div>
-      <div class="svg-stage" id="galleryStage"></div>
     </div>
   </section>
 </main>
@@ -311,11 +434,37 @@ const DAS_DIMS = [
   ["aesthetic_polish", "Aesthetic Polish (15%)"]
 ];
 
-let currentPairIdx = 0;
-let candidateOnLeft = true;
-let selectedWinnerSide = null;
-let selectedFailures = new Set();
-let revealed = false;
+function downloadBlob(content, filename, mime, isBase64 = false) {{
+  let blob;
+  if (isBase64) {{
+    const bin = atob(content);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    blob = new Blob([bytes], {{ type: mime }});
+  }} else {{
+    blob = new Blob([content], {{ type: mime }});
+  }}
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}}
+
+function bindZoom(stageId, lblId, outId, inId, resetId) {{
+  let scale = 1.0;
+  const apply = () => {{
+    document.getElementById(stageId).style.transform = `scale(${{scale}})`;
+    document.getElementById(lblId).textContent = Math.round(scale * 100) + "%";
+  }};
+  document.getElementById(outId).addEventListener("click", () => {{ scale = Math.max(0.4, Number((scale - 0.15).toFixed(2))); apply(); }});
+  document.getElementById(inId).addEventListener("click", () => {{ scale = Math.min(2.6, Number((scale + 0.15).toFixed(2))); apply(); }});
+  document.getElementById(resetId).addEventListener("click", () => {{ scale = 1.0; apply(); }});
+  return () => {{ scale = 1.0; apply(); }};
+}}
+
+const resetGalZoom = bindZoom("galleryStage", "galZoomLbl", "galZoomOut", "galZoomIn", "galZoomReset");
+const resetStudioZoom = bindZoom("studioStage", "stZoomLbl", "stZoomOut", "stZoomIn", "stZoomReset");
+const resetStyZoom = bindZoom("styleStage", "styZoomLbl", "styZoomOut", "styZoomIn", "styZoomReset");
 
 // Tabs & UI Dark Mode
 document.querySelectorAll(".tab-btn").forEach(btn => {{
@@ -331,19 +480,144 @@ document.getElementById("themeToggle").addEventListener("click", () => {{
   root.dataset.theme = root.dataset.theme === "dark" ? "" : "dark";
 }});
 
-// 1. Style Switcher
+// TAB 1: SHOWCASE GALLERY (INLINE SVGs -> ZERO 404s)
+let currentGalItem = null;
+const gBtns = document.getElementById("galleryButtons");
+function showGalleryItem(item) {{
+  currentGalItem = item;
+  resetGalZoom();
+  document.querySelectorAll(".gal-btn").forEach(b => b.classList.toggle("active", b.dataset.id === item.id));
+  document.getElementById("galleryMeta").innerHTML = `<span class="pill">${{item.id}}</span><span class="pill ok">${{item.size_kb}} KB Inline SVG</span>`;
+  document.getElementById("galleryStage").innerHTML = item.svg;
+}}
+function renderGalleryButtons(filterText = "") {{
+  const q = filterText.trim().toLowerCase();
+  gBtns.innerHTML = "";
+  const matches = APP.showcase.filter(it => !q || it.id.toLowerCase().includes(q) || it.label.toLowerCase().includes(q));
+  document.getElementById("galleryCountPill").textContent = matches.length + " / " + APP.showcase.length + " diagrams";
+  matches.forEach(item => {{
+    const b = document.createElement("button");
+    b.className = "gal-btn";
+    b.dataset.id = item.id;
+    b.textContent = item.id.slice(0, 2) + " · " + item.label.slice(3, 30);
+    b.addEventListener("click", () => showGalleryItem(item));
+    gBtns.appendChild(b);
+  }});
+  if (matches.length && (!currentGalItem || !matches.some(m => m.id === currentGalItem.id))) {{
+    showGalleryItem(matches[0]);
+  }}
+}}
+document.getElementById("gallerySearch").addEventListener("input", e => renderGalleryButtons(e.target.value));
+document.getElementById("galDownloadSvg").addEventListener("click", () => {{
+  if (currentGalItem) downloadBlob(currentGalItem.svg, currentGalItem.id + ".svg", "image/svg+xml");
+}});
+document.getElementById("galCopySvg").addEventListener("click", async () => {{
+  if (currentGalItem && navigator.clipboard) {{
+    await navigator.clipboard.writeText(currentGalItem.svg);
+    document.getElementById("galCopySvg").textContent = "Copied!";
+    setTimeout(() => document.getElementById("galCopySvg").textContent = "Copy SVG", 1400);
+  }}
+}});
+renderGalleryButtons("");
+
+// TAB 2: LIVE PLAYGROUND
+const PRESETS = {{
+  prompt: {{ mode: "compose", style: "blueprint", text: "Arquitectura Fintech Zero-Trust: Cloudflare WAF protege API Gateway, enruta a Core de Pagos FastAPI para publicar eventos en Kafka y persistir en PostgreSQL Ledger y Redis Cache." }},
+  sql: {{ mode: "import", style: "tech", text: "CREATE TABLE organizations (id UUID PRIMARY KEY, name TEXT, plan VARCHAR(20));\\nCREATE TABLE users (id UUID PRIMARY KEY, org_id UUID REFERENCES organizations(id), email TEXT);\\nCREATE TABLE invoices (id UUID PRIMARY KEY, org_id UUID REFERENCES organizations(id), amount_cents INT, status TEXT);" }},
+  docker: {{ mode: "import", style: "blueprint", text: "services:\\n  web:\\n    image: nextjs:15\\n    ports: ['3000:3000']\\n    depends_on: [api]\\n  api:\\n    image: python:3.12-fastapi\\n    depends_on: [postgres, kafka]\\n  postgres:\\n    image: postgres:16\\n  kafka:\\n    image: bitnami/kafka:3.7" }},
+  c4: {{ mode: "render", style: "blueprint", archetype: "c4_model", text: JSON.stringify({{ level: "Container", system_name: "AI Billing Platform" }}, null, 2) }}
+}};
+document.getElementById("studioInput").value = PRESETS.prompt.text;
+document.querySelectorAll(".preset-btn").forEach(btn => {{
+  btn.addEventListener("click", () => {{
+    const p = PRESETS[btn.dataset.preset];
+    document.getElementById("studioMode").value = p.mode;
+    document.getElementById("studioStyle").value = p.style;
+    if (p.archetype) document.getElementById("studioArchetype").value = p.archetype;
+    document.getElementById("studioInput").value = p.text;
+  }});
+}});
+
+let lastStudioResult = null;
+async function checkApi() {{
+  try {{
+    const r = await fetch("/api/health");
+    if (r.ok) {{
+      document.getElementById("apiStatusPill").textContent = "Live Engine Connected";
+      document.getElementById("apiStatusPill").classList.add("ok");
+      return;
+    }}
+  }} catch (_) {{}}
+  document.getElementById("apiStatusPill").textContent = "Static Mode (run --serve for Live)";
+}}
+checkApi();
+
+document.getElementById("studioRunBtn").addEventListener("click", async () => {{
+  const fb = document.getElementById("studioFeedback");
+  fb.textContent = "Compiling diagram with Sketion...";
+  try {{
+    const resp = await fetch("/api/generate", {{
+      method: "POST",
+      headers: {{ "Content-Type": "application/json" }},
+      body: JSON.stringify({{
+        mode: document.getElementById("studioMode").value,
+        style: document.getElementById("studioStyle").value,
+        archetype: document.getElementById("studioArchetype").value,
+        input: document.getElementById("studioInput").value
+      }})
+    }});
+    const data = await resp.json();
+    if (!resp.ok || data.error) throw new Error(data.error || "Generation failed");
+    lastStudioResult = data;
+    resetStudioZoom();
+    document.getElementById("studioStage").innerHTML = data.svg;
+    document.getElementById("studioVcsPill").textContent = "VCS: " + Number(data.vcs).toFixed(1) + " / 100";
+    document.getElementById("studioArchPill").textContent = "Archetype: " + data.archetype;
+    document.getElementById("studioExplain").textContent = (data.explain || "") + "\\n\\n--- MERMAID ---\\n" + (data.mermaid || "");
+    fb.textContent = "Generated in " + data.elapsed_ms + " ms (" + data.elements + " vector elements).";
+  }} catch (err) {{
+    fb.textContent = "Error: " + err.message + " (Start with: python3 sketion_cli.py viewer --serve)";
+  }}
+}});
+
+document.getElementById("dlStudioSvg").addEventListener("click", () => {{
+  if (lastStudioResult) downloadBlob(lastStudioResult.svg, "sketion_diagram.svg", "image/svg+xml");
+}});
+document.getElementById("dlStudioExcalidraw").addEventListener("click", () => {{
+  if (lastStudioResult) downloadBlob(lastStudioResult.excalidraw, "sketion_diagram.excalidraw", "application/json");
+}});
+document.getElementById("dlStudioPdf").addEventListener("click", () => {{
+  if (lastStudioResult) downloadBlob(lastStudioResult.pdf_b64, "sketion_diagram.pdf", "application/pdf", true);
+}});
+document.getElementById("dlStudioMmd").addEventListener("click", () => {{
+  if (lastStudioResult) downloadBlob(lastStudioResult.mermaid, "sketion_diagram.mmd", "text/plain");
+}});
+
+// TAB 3: STYLE SWITCHER
+let currentStyleKey = "TECH";
 function renderStyle(key) {{
   const item = APP.styles[key];
   if (!item) return;
+  currentStyleKey = key;
+  resetStyZoom();
   document.querySelectorAll(".style-btn").forEach(b => b.classList.toggle("active", b.dataset.style === key));
   document.getElementById("styleStage").innerHTML = item.svg;
   document.getElementById("styleVcsPill").textContent = "VCS: " + item.vcs.toFixed(1) + " / 100";
   document.getElementById("styleExplain").textContent = item.explain;
 }}
 document.querySelectorAll(".style-btn").forEach(b => b.addEventListener("click", () => renderStyle(b.dataset.style)));
+document.getElementById("styDownloadSvg").addEventListener("click", () => {{
+  const item = APP.styles[currentStyleKey];
+  if (item) downloadBlob(item.svg, "sketion_style_" + currentStyleKey.toLowerCase() + ".svg", "image/svg+xml");
+}});
 renderStyle("TECH");
 
-// 2. Blind A/B Evaluator
+// TAB 4: BLIND HUMAN A/B EVALUATOR
+let currentPairIdx = 0;
+let candidateOnLeft = true;
+let selectedWinnerSide = null;
+let selectedFailures = new Set();
+
 const pairSel = document.getElementById("abPairSelect");
 APP.ab_pairs.forEach((p, idx) => {{
   const opt = document.createElement("option");
@@ -380,7 +654,6 @@ function loadPair(idx) {{
   currentPairIdx = idx;
   const pair = APP.ab_pairs[idx];
   candidateOnLeft = Math.random() >= 0.5;
-  revealed = false;
   selectedWinnerSide = null;
   selectedFailures.clear();
   document.querySelectorAll(".win-btn").forEach(b => b.classList.remove("active"));
@@ -400,7 +673,6 @@ document.querySelectorAll(".win-btn").forEach(b => {{
   }});
 }});
 document.getElementById("revealBtn").addEventListener("click", () => {{
-  revealed = true;
   document.getElementById("labelLeft").textContent = candidateOnLeft ? "DIAGRAM A — SKETION CANDIDATE" : "DIAGRAM A — FLAT-BOX BASELINE";
   document.getElementById("labelRight").textContent = candidateOnLeft ? "DIAGRAM B — FLAT-BOX BASELINE" : "DIAGRAM B — SKETION CANDIDATE";
 }});
@@ -411,15 +683,28 @@ function loadEvals() {{
 function refreshStats() {{
   const evals = loadEvals();
   document.getElementById("statCount").textContent = evals.length;
+  const histBox = document.getElementById("histBox");
   if (!evals.length) {{
     document.getElementById("statWin").textContent = "0%";
     document.getElementById("statDas").textContent = "0.0";
+    histBox.innerHTML = "";
     return;
   }}
   const wins = evals.filter(e => e.winner === "candidate").length;
   const meanDas = evals.reduce((acc, e) => acc + (Number(e.das_score) || 0), 0) / evals.length;
   document.getElementById("statWin").textContent = Math.round((wins / evals.length) * 100) + "%";
   document.getElementById("statDas").textContent = meanDas.toFixed(1);
+
+  const counts = {{}};
+  evals.forEach(e => (e.failure_codes || []).forEach(c => counts[c] = (counts[c] || 0) + 1));
+  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  if (sorted.length) {{
+    const maxC = sorted[0][1];
+    histBox.innerHTML = "<div class='meta-row'><strong>Failure Taxonomy Histogram:</strong></div>" +
+      sorted.map(([code, cnt]) => `<div class='hist-bar'><span class='pill'>${{code}}</span><div class='hist-fill' style='width:${{Math.round((cnt / maxC) * 240)}}px'></div><span>${{cnt}}</span></div>`).join("");
+  }} else {{
+    histBox.innerHTML = "";
+  }}
 }}
 
 document.getElementById("submitEvalBtn").addEventListener("click", () => {{
@@ -460,11 +745,7 @@ document.getElementById("submitEvalBtn").addEventListener("click", () => {{
 }});
 
 document.getElementById("exportJsonBtn").addEventListener("click", () => {{
-  const blob = new Blob([JSON.stringify(loadEvals(), null, 2)], {{ type: "application/json" }});
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "sketion_human_ab_evaluations.json";
-  a.click();
+  downloadBlob(JSON.stringify(loadEvals(), null, 2), "sketion_human_ab_evaluations.json", "application/json");
 }});
 document.getElementById("clearEvalBtn").addEventListener("click", () => {{
   localStorage.removeItem(STORAGE_KEY);
@@ -473,24 +754,6 @@ document.getElementById("clearEvalBtn").addEventListener("click", () => {{
 
 if (APP.ab_pairs.length) loadPair(0);
 refreshStats();
-
-// 3. Showcase Gallery
-const gBtns = document.getElementById("galleryButtons");
-function showGalleryItem(idx) {{
-  const item = APP.showcase[idx];
-  if (!item) return;
-  document.querySelectorAll(".gal-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
-  document.getElementById("galleryMeta").innerHTML = `<span class="pill">${{item.id}}</span><span class="pill">${{item.size_kb}} KB SVG</span><a href="${{item.href}}" target="_blank">Open Raw SVG</a>`;
-  document.getElementById("galleryStage").innerHTML = `<img src="${{item.href}}" alt="${{item.label}}"/>`;
-}}
-APP.showcase.forEach((item, idx) => {{
-  const b = document.createElement("button");
-  b.className = "gal-btn";
-  b.textContent = item.id.slice(0, 2) + " · " + item.label.slice(3, 28);
-  b.addEventListener("click", () => showGalleryItem(idx));
-  gBtns.appendChild(b);
-}});
-if (APP.showcase.length) showGalleryItem(0);
 </script>
 </body>
 </html>
@@ -501,10 +764,107 @@ if (APP.showcase.length) showGalleryItem(0);
     return output_path
 
 
+def _execute_live_studio_request(body: Dict[str, Any]) -> Dict[str, Any]:
+    """Ejecuta una generación en vivo desde el Playground del Visor (compose / import / render)."""
+    import time
+    import sketion
+
+    t0 = time.time()
+    mode = str(body.get("mode") or "compose").strip().lower()
+    style_key = str(body.get("style") or "tech").strip().lower()
+    style_enum = STYLE_MAP_LOCAL.get(style_key, VisualStyleType.TECH)
+    arch = str(body.get("archetype") or "c4_model").strip()
+    raw_input = str(body.get("input") or "").strip()
+    if not raw_input:
+        raise ValueError("Input text cannot be empty.")
+
+    if mode == "import":
+        res = sketion.from_source(raw_input, source_type="auto", style=style_enum)
+        selected_arch = res.trace.selected_archetype
+        explain_txt = res.explain()
+    elif mode == "render":
+        try:
+            payload = json.loads(raw_input)
+            if not isinstance(payload, dict):
+                payload = {"title": str(payload), "prompt": raw_input}
+        except json.JSONDecodeError:
+            payload = {"title": raw_input[:54], "prompt": raw_input}
+        res = sketion.render(payload=payload, archetype=arch, style=style_enum)
+        selected_arch = res.trace.selected_archetype
+        explain_txt = res.explain()
+    else:
+        res = sketion.compose(prompt=raw_input, style=style_enum)
+        selected_arch = getattr(res, "selected_pattern", "compose")
+        explain_txt = res.explain()
+
+    with tempfile.TemporaryDirectory() as td:
+        svg_p = os.path.join(td, "out.svg")
+        exc_p = os.path.join(td, "out.excalidraw")
+        pdf_p = os.path.join(td, "out.pdf")
+        mmd_p = os.path.join(td, "out.mmd")
+        export_scene(res.scene, svg_p, format="svg")
+        export_scene(res.scene, exc_p, format="excalidraw")
+        export_scene(res.scene, pdf_p, format="pdf")
+        export_scene(res.scene, mmd_p, format="mermaid")
+        return {
+            "svg": Path(svg_p).read_text(encoding="utf-8"),
+            "excalidraw": Path(exc_p).read_text(encoding="utf-8"),
+            "pdf_b64": base64.b64encode(Path(pdf_p).read_bytes()).decode("ascii"),
+            "mermaid": Path(mmd_p).read_text(encoding="utf-8"),
+            "vcs": res.vcs_score,
+            "archetype": str(selected_arch),
+            "elements": len(res.scene.elements),
+            "explain": explain_txt,
+            "elapsed_ms": int((time.time() - t0) * 1000),
+        }
+
+
+class _ReusableTCPServer(socketserver.TCPServer):
+    allow_reuse_address = True
+
+
+def _make_studio_handler(static_dir: str):
+    class SketionStudioHandler(http.server.SimpleHTTPRequestHandler):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, directory=static_dir, **kwargs)
+
+        def log_message(self, format, *args):
+            return
+
+        def _send_json(self, code: int, data: Dict[str, Any]):
+            raw = json.dumps(data, ensure_ascii=False).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def do_GET(self):
+            parsed = urllib.parse.urlparse(self.path)
+            if parsed.path == "/api/health":
+                self._send_json(200, {"status": "ok", "engine": "sketion-12.3"})
+                return
+            super().do_GET()
+
+        def do_POST(self):
+            parsed = urllib.parse.urlparse(self.path)
+            if parsed.path != "/api/generate":
+                self._send_json(404, {"error": "Not found"})
+                return
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                body = json.loads(self.rfile.read(length).decode("utf-8"))
+                out = _execute_live_studio_request(body)
+                self._send_json(200, out)
+            except Exception as exc:
+                self._send_json(400, {"error": str(exc)})
+
+    return SketionStudioHandler
+
+
 def serve_viewer(directory: str, port: int = 8765) -> None:
-    """Sirve localmente el Visor HTML de Sketion usando http.server de la librería estándar."""
-    os.chdir(directory)
-    handler = http.server.SimpleHTTPRequestHandler
-    with socketserver.TCPServer(("127.0.0.1", port), handler) as httpd:
-        print(f"[OK] Sketion Viewer disponible en http://127.0.0.1:{port}/index.html (Ctrl+C para detener)")
+    """Sirve localmente Sketion Studio (HTML + /api/health + /api/generate) en 127.0.0.1."""
+    handler_cls = _make_studio_handler(os.path.abspath(directory))
+    with _ReusableTCPServer(("127.0.0.1", port), handler_cls) as httpd:
+        print(f"[OK] Sketion Studio disponible en http://127.0.0.1:{port}/index.html (Ctrl+C para detener)")
         httpd.serve_forever()

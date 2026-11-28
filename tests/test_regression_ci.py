@@ -562,7 +562,14 @@ def run_full_ci_suite():
         vh_txt = open(viewer_html, "r", encoding="utf-8").read()
         assert_test(
             "Interactive HTML Viewer embeds 4 styles, A/B pairs & F01..F12 taxonomy",
-            all(tok in vh_txt for tok in ("TECH", "BLUEPRINT", "MONO", "INSTITUTIONAL", "F01", "F12", "DIAGRAM A (BLIND)", "Export JSON Report")),
+            all(tok in vh_txt for tok in ("TECH", "BLUEPRINT", "MONO", "INSTITUTIONAL", "F01", "F12", "DIAGRAM A (BLIND)", "Export JSON Report", "Live Playground", "galDownloadSvg"))
+            and "../gallery/" not in vh_txt,
+        )
+        from validation.human_eval_viewer import _execute_live_studio_request
+        live_res = _execute_live_studio_request({"mode": "import", "style": "blueprint", "input": "CREATE TABLE users (id UUID PRIMARY KEY); CREATE TABLE orders (id UUID PRIMARY KEY, user_id UUID REFERENCES users(id));"})
+        assert_test(
+            "Live Studio /api/generate returns SVG, Excalidraw, PDF & Mermaid",
+            live_res["svg"].lstrip().startswith("<svg") and live_res["vcs"] >= 95.0 and len(live_res["pdf_b64"]) > 100 and "flowchart LR" in live_res["mermaid"],
         )
 
         # Resumen de evaluaciones humanas A/B

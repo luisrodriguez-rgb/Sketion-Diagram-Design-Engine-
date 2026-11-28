@@ -405,6 +405,87 @@ def run_full_ci_suite():
                 libs_ok += 1
     assert_test("3 curated Excalidraw v2 domain libraries present & valid", libs_ok == 3, f"({libs_ok}/3)")
 
+    # TEST 21: Real Input Adapters v12.1 (SQL, Prisma, Docker Compose, K8s, OpenAPI, Markdown, CSV, Repo AST)
+    print("\n • [21/21] Verificando Adaptadores de Entrada Real v12.1 (SQL/Prisma/Compose/K8s/OpenAPI/MD/CSV/Repo)...")
+    sql_sample = """
+    CREATE TABLE users (
+        id UUID PRIMARY KEY,
+        email VARCHAR(255) NOT NULL
+    );
+    CREATE TABLE orders (
+        id UUID PRIMARY KEY,
+        user_id UUID REFERENCES users(id),
+        total DECIMAL(12, 2)
+    );
+    """
+    res_sql = sketion.from_source(sql_sample)
+    sql_txt = " ".join(str(e.get("text", "")) for e in res_sql.scene.to_dict()["elements"] if e.get("type") == "text")
+    assert_test("SQL DDL adapter generates ER model with PK/FK", "users" in sql_txt and "orders" in sql_txt and "[PK]" in sql_txt and "[FK]" in sql_txt)
+
+    prisma_sample = """
+    model Account {
+      id String @id
+      email String
+    }
+    model Payment {
+      id String @id
+      accountId String
+      account Account @relation(fields: [accountId], references: [id])
+    }
+    """
+    p_prisma = sketion.parse_source(prisma_sample)
+    assert_test("Prisma adapter detects models & @relation FK", p_prisma.source_type == "prisma" and len(p_prisma.payload["entities"]) == 2 and len(p_prisma.payload["relationships"]) == 1)
+
+    dc_sample = """
+    services:
+      web:
+        image: nextjs:14
+        depends_on: [api]
+      api:
+        image: fastapi:latest
+        depends_on: [db, broker]
+      db:
+        image: postgres:16
+      broker:
+        image: bitnami/kafka:3
+    """
+    res_dc_ci = sketion.from_source(dc_sample, style=VisualStyleType.BLUEPRINT)
+    assert_test("Docker Compose adapter builds certified topology", res_dc_ci.vcs_score >= 95.0 and len(res_dc_ci.scene.elements) >= 15)
+
+    k8s_sample = """
+    apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: api-ingress
+    ---
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: core-svc
+    ---
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: core-api
+    spec:
+      replicas: 3
+    """
+    p_k8s = sketion.parse_source(k8s_sample)
+    assert_test("Kubernetes multi-doc adapter infers Ingress->Service->Deployment", p_k8s.source_type == "kubernetes" and len(p_k8s.nodes) == 3 and len(p_k8s.edges) >= 2)
+
+    oa_sample = '{"openapi":"3.0.3","info":{"title":"Billing API","version":"2.0"},"paths":{"/v1/invoices":{"get":{}},"/v1/payments":{"post":{}}},"components":{"schemas":{"Invoice":{},"Payment":{}}}}'
+    p_oa = sketion.parse_source(oa_sample)
+    assert_test("OpenAPI adapter groups endpoints & schemas", p_oa.source_type == "openapi" and len(p_oa.nodes) >= 4)
+
+    csv_gantt = "task,start,end\nDiscovery,0,1\nBuild,1,2.2\nLaunch,2,3\n"
+    p_csv = sketion.parse_source(csv_gantt, source_type="csv")
+    md_tree = "# Platform\n## Core\n- Auth\n- Billing\n## Data\n- Lakehouse\n"
+    p_md = sketion.parse_source(md_tree, source_type="markdown")
+    assert_test("CSV->Gantt & Markdown->Tree auto-routing", p_csv.archetype == "gantt" and p_md.archetype == "tree" and len(p_md.payload["branches"]) == 2)
+
+    res_repo_ci = sketion.from_source(workspace_dir, source_type="repo")
+    assert_test("Repo AST adapter scans Sketion packages & imports", res_repo_ci.vcs_score >= 95.0 and res_repo_ci.trace.entity_count >= 5)
+
     elapsed = time.time() - start_time
     print("\n" + "=" * 115)
     print("🏆 RESULTADO FINAL DE LA SUITE DE INTEGRACIÓN CONTINUA (CI)")

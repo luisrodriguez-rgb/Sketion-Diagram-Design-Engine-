@@ -17,7 +17,7 @@ from visual_intelligence.visual_composition import VisualCompositionEngine
 from render.excalidraw_builder import ExcalidrawScene, place_reset, place
 from validation.validator import validate_scene
 
-OUT_DIR = os.path.join(workspace_dir, "PRUEBAS_V7")
+OUT_DIR = os.path.join(workspace_dir, "tests", "artifacts", "pruebas_v7")
 os.makedirs(OUT_DIR, exist_ok=True)
 
 

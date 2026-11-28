@@ -55,13 +55,13 @@ def test_pipeline():
 
     # 3. Quality Validation Check
     scene_dict = scene.to_dict()
-    report = validate_scene(scene_dict)
+    _, report = validate_scene(scene_dict)
     print(report.summary())
 
     assert report.is_valid, f"Validation failed with errors: {report.errors}"
     assert len(report.errors) == 0
 
-    output_path = "/Users/leonfeliperodriguez/.gemini/antigravity-ide/brain/4aecd325-b837-4fa5-a126-056e3c810c01/scratch/pipeline_test.excalidraw"
+    output_path = os.path.join(workspace_dir, "tests", "fixtures", "pipeline_test.excalidraw")
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
     scene.save(output_path)
     print(f"\nSUCCESS: Pipeline test complete. Generated {output_path}")

@@ -93,11 +93,11 @@ def run_zero_hint_benchmark():
         print(f" [Raw] \"{st[:45]}...\"")
         print(f"   └──► Title: '{dec.title}' | Badge: '{dec.badge}' | Icon: '{dec.icon_suggestion}' | BlockType: '{dec.block_type}'")
 
-    # 6. AUDITORÍA DEL TABLERO GENERADO EN PRUEBAS_V7
+    # 6. AUDITORÍA DEL TABLERO GENERADO EN tests/artifacts/pruebas_v7
     print("\n" + "─" * 80)
-    print("6. AUDITORÍA DE CALIDAD & REPAIR DEPENDENCY SCORE (RDS) EN PRUEBAS_V7")
+    print("6. AUDITORÍA DE CALIDAD & REPAIR DEPENDENCY SCORE (RDS) EN tests/artifacts/pruebas_v7")
     print("─" * 80)
-    scene_path = os.path.join(workspace_dir, "PRUEBAS_V7", "restaurante_cola_cero_optimizacion.excalidraw")
+    scene_path = os.path.join(workspace_dir, "tests", "artifacts", "pruebas_v7", "restaurante_cola_cero_optimizacion.excalidraw")
     if os.path.exists(scene_path):
         is_valid, report = validate_scene(scene_path)
         print(f" • Archivo Evaluado       : {os.path.basename(scene_path)}")

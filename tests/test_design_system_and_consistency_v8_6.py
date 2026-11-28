@@ -19,7 +19,7 @@ from design import (
 )
 import sketion
 
-OUT_DIR = os.path.join(workspace_dir, "PRUEBAS_V7")
+OUT_DIR = os.path.join(workspace_dir, "tests", "artifacts", "pruebas_v7")
 os.makedirs(OUT_DIR, exist_ok=True)
 
 

@@ -30,7 +30,7 @@ from render.excalidraw_builder import ExcalidrawScene, place_reset, place
 from validation.validator import validate_scene
 from tests.stress_information_architecture_benchmark import STRESS_ENTITIES
 
-OUT_DIR = os.path.join(workspace_dir, "PRUEBAS_V7")
+OUT_DIR = os.path.join(workspace_dir, "tests", "artifacts", "pruebas_v7")
 os.makedirs(OUT_DIR, exist_ok=True)
 
 

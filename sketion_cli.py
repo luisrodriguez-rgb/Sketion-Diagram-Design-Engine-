@@ -66,6 +66,8 @@ def cmd_generate(args):
 
     if getattr(args, "remote_assets", False):
         os.environ["SKETION_REMOTE_ASSETS"] = "1"
+    if getattr(args, "assets", None):
+        os.environ["SKETION_USER_ASSETS_DIR"] = os.path.abspath(args.assets)
 
     payload = {}
 
@@ -145,6 +147,7 @@ def main():
     gen_p.add_argument("--mode", default="render", choices=["render", "compose"], help="Pipeline render() o compose()")
     gen_p.add_argument("--style", default="neutral", choices=list(STYLE_MAP.keys()), help="Tema visual para compose()")
     gen_p.add_argument("--remote-assets", action="store_true", help="Habilita descarga bajo demanda desde SVGL e Iconify/Iconoir")
+    gen_p.add_argument("--assets", default=None, help="Directorio local con logos o imágenes del usuario (.svg/.png/.jpg/.webp)")
     gen_p.add_argument("--audience", "-a", default="engineer", help="Perfil de audiencia (engineer/tech, executive/biz, operations/ops, auditor/audit)")
     gen_p.add_argument("--archetype", default="auto", help="Arquetipo espacial o tipo canónico (auto, layered, pipeline, radial_hub, split_duel, etc.)")
     gen_p.add_argument("--aspect-ratio", default="16:9", choices=["16:9", "4:3", "1:1", "3:4", "auto"], help="Proporción geométrica")

@@ -272,10 +272,22 @@ class SVGExporter:
                     )
                 elif len(points) > 2:
                     pts_str = " ".join(f"{x + p[0]:.1f},{y + p[1]:.1f}" for p in points)
-                    svg_parts.append(
-                        f'  <polyline points="{pts_str}" fill="none" stroke="{html.escape(str(stroke), quote=True)}" '
-                        f'stroke-width="{stroke_w:.1f}"{dash}{opacity_attr} />'
+                    is_closed = (
+                        len(points) >= 4
+                        and abs(float(points[0][0]) - float(points[-1][0])) < 1.0
+                        and abs(float(points[0][1]) - float(points[-1][1])) < 1.0
                     )
+                    has_fill = str(bg or "").strip().lower() not in ("", "none", "transparent")
+                    if is_closed and has_fill:
+                        svg_parts.append(_wrap_rot(
+                            f'  <polygon points="{pts_str}" fill="{html.escape(str(bg), quote=True)}" '
+                            f'stroke="{html.escape(str(stroke), quote=True)}" stroke-width="{stroke_w:.1f}"{dash}{opacity_attr} />'
+                        ))
+                    else:
+                        svg_parts.append(_wrap_rot(
+                            f'  <polyline points="{pts_str}" fill="none" stroke="{html.escape(str(stroke), quote=True)}" '
+                            f'stroke-width="{stroke_w:.1f}"{dash}{opacity_attr} />'
+                        ))
 
             elif t == "arrow":
                 points = el.get("points", [[0, 0], [w, h]])

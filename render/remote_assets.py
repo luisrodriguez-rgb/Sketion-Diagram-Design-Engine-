@@ -534,3 +534,33 @@ class RemoteAssetResolver:
 
         simple_slug = meta.get("simple") or brand_id
         return cls.fetch_iconify("simple-icons", simple_slug, color=color, allow_remote=allow_remote)
+
+    @classmethod
+    def resolve_user_asset(cls, source: str) -> Optional[str]:
+        """
+        Resuelve imágenes/logos locales provistos por el usuario:
+        - Ruta directa existente (.png, .jpg, .jpeg, .webp, .svg), con o sin prefijo `file:`
+        - Archivo coincidente dentro de `$SKETION_USER_ASSETS_DIR`
+        """
+        raw = str(source or "").strip()
+        if not raw:
+            return None
+        if raw.lower().startswith("file:"):
+            raw = raw[5:].strip()
+
+        allowed_exts = (".png", ".jpg", ".jpeg", ".webp", ".svg")
+        if os.path.isfile(raw) and raw.lower().endswith(allowed_exts):
+            return os.path.abspath(raw)
+
+        user_dir = os.environ.get("SKETION_USER_ASSETS_DIR", "").strip()
+        if user_dir and os.path.isdir(user_dir):
+            cand = Path(user_dir) / raw
+            if cand.is_file() and cand.suffix.lower() in allowed_exts:
+                return str(cand.resolve())
+            stem = Path(raw).stem
+            if stem:
+                for ext in (".svg", ".png", ".jpg", ".jpeg", ".webp"):
+                    alt = Path(user_dir) / f"{stem}{ext}"
+                    if alt.is_file():
+                        return str(alt.resolve())
+        return None

@@ -13,12 +13,18 @@ import os
 
 from .svg_exporter import SVGExporter
 from .miro_exporter import MiroExporter
+from .multichannel_exporters import (
+    MermaidExporter,
+    PNGExporter,
+    VectorPDFExporter,
+    export_dual_theme,
+)
 
 
 def export_scene(scene_input: Union[Dict[str, Any], Any],
                  output_path: str,
                  format: str = "svg") -> str:
-    """Exporta cualquier escena de Sketion al formato de destino especificado (svg, excalidraw, miro)."""
+    """Exporta cualquier escena de Sketion al formato indicado (svg, excalidraw, miro, png, pdf, mermaid)."""
     fmt = format.lower().strip()
 
     # Extraer diccionario de escena
@@ -35,6 +41,12 @@ def export_scene(scene_input: Union[Dict[str, Any], Any],
         return SVGExporter.export(scene_dict, output_path)
     elif fmt in ["miro", ".miro", "miro.json", ".miro.json"]:
         return MiroExporter.export(scene_dict, output_path)
+    elif fmt in ["png", ".png"]:
+        return PNGExporter.export(scene_dict, output_path)
+    elif fmt in ["pdf", ".pdf"]:
+        return VectorPDFExporter.export(scene_dict, output_path)
+    elif fmt in ["mermaid", ".mermaid", "mmd", ".mmd"]:
+        return MermaidExporter.export(scene_dict, output_path)
     elif fmt in ["excalidraw", ".excalidraw", "json", ".json"]:
         with open(output_path, "w", encoding="utf-8") as f:
             json.dump(scene_dict, f, indent=2, ensure_ascii=False)
@@ -42,3 +54,14 @@ def export_scene(scene_input: Union[Dict[str, Any], Any],
     else:
         # Fallback a SVG por defecto
         return SVGExporter.export(scene_dict, output_path)
+
+
+__all__ = [
+    "export_scene",
+    "SVGExporter",
+    "MiroExporter",
+    "MermaidExporter",
+    "VectorPDFExporter",
+    "PNGExporter",
+    "export_dual_theme",
+]

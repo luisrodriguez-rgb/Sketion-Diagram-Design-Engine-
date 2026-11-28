@@ -10,16 +10,20 @@ from typing import Dict, Any
 
 @dataclass(frozen=True)
 class TypographyScale:
+    DISPLAY_HERO: int = 42
+    DISPLAY_LARGE: int = 28
     FRAME_TITLE: int = 22
-    FRAME_KICKER: int = 12
-    SECTION_HEADER: int = 13
+    FRAME_TITLE_COMPACT: int = 20
     CARD_TITLE_LARGE: int = 16
     CARD_TITLE_MEDIUM: int = 14
+    SECTION_HEADER: int = 13
+    FRAME_KICKER: int = 12
     CARD_TITLE_SMALL: int = 13
     BODY_TEXT: int = 12
     BODY_MUTED: int = 11
     BADGE_TEXT: int = 10
     MICRO_LABEL: int = 9
+    MICRO_TINY: int = 8
 
 
 @dataclass(frozen=True)

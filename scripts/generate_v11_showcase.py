@@ -383,6 +383,35 @@ services:
         title="SKETION PLATFORM — EXECUTIVE BENTO KPI DASHBOARD (v12.2)",
     )
     _export_and_verify("13_bento_kpi_dashboard", res_bento.scene)
+
+    # 14. Terraform HCL -> AWS Cloud Architecture (v12.4)
+    sample_tf = '''
+resource "aws_cloudfront_distribution" "edge_cdn" {
+  origin_domain = aws_apigatewayv2_api.payments_gateway.api_endpoint
+}
+resource "aws_apigatewayv2_api" "payments_gateway" {
+  target = aws_lambda_function.checkout_core.arn
+}
+resource "aws_lambda_function" "checkout_core" {
+  depends_on = [aws_db_instance.ledger_postgres, aws_sqs_queue.settlement_queue, aws_elasticache_cluster.session_redis]
+}
+resource "aws_sqs_queue" "settlement_queue" {
+  fifo_queue = true
+}
+resource "aws_db_instance" "ledger_postgres" {
+  engine = "postgres"
+}
+resource "aws_elasticache_cluster" "session_redis" {
+  engine = "redis"
+}
+'''
+    res_tf = sketion.from_source(
+        sample_tf,
+        source_type="terraform",
+        style=VisualStyleType.BLUEPRINT,
+        title="TERRAFORM HCL -> AWS CLOUD ARCHITECTURE (v12.4)",
+    )
+    _export_and_verify("14_adapter_terraform_aws_cloud", res_tf.scene)
     print("=" * 95)
 
 

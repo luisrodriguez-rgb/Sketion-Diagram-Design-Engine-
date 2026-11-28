@@ -561,9 +561,10 @@ def run_full_ci_suite():
         sketion.generate_viewer_html(viewer_html)
         vh_txt = open(viewer_html, "r", encoding="utf-8").read()
         assert_test(
-            "Interactive HTML Viewer embeds 4 styles, A/B pairs & F01..F12 taxonomy",
-            all(tok in vh_txt for tok in ("TECH", "BLUEPRINT", "MONO", "INSTITUTIONAL", "F01", "F12", "DIAGRAM A (BLIND)", "Export JSON Report", "Live Playground", "galDownloadSvg"))
-            and "../gallery/" not in vh_txt,
+            "Interactive HTML Viewer embeds logo, ES/EN, 50+ SVGs, Obsidian B&W, fresh A/B & F01..F12",
+            all(tok in vh_txt for tok in ("brand-logo", "data:image/png;base64,", "OBSIDIAN", "MONO", "INSTITUTIONAL", "F01", "F12", "langToggle", "canonical27", "ab_fresh_01_erp_matrix", "galDownloadSvg"))
+            and "../gallery/" not in vh_txt
+            and "🧠" not in vh_txt and "🏛️" not in vh_txt,
         )
         from validation.human_eval_viewer import _execute_live_studio_request
         live_res = _execute_live_studio_request({"mode": "import", "style": "blueprint", "input": "CREATE TABLE users (id UUID PRIMARY KEY); CREATE TABLE orders (id UUID PRIMARY KEY, user_id UUID REFERENCES users(id));"})

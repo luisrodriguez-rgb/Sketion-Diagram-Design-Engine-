@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sketion"
+version = "12.3.0"
+description = "Autonomous Diagram Design Engine for Software Architecture, Business Systems, and Complex Flows (Excalidraw, SVG, PDF, PNG, Mermaid & MCP)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.8"
+authors = [
+    { name = "Luis Rodriguez" }
+]
+keywords = ["diagrams", "excalidraw", "svg", "architecture", "c4", "mermaid", "mcp", "layout"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Multimedia :: Graphics :: Presentation",
+    "Topic :: Software Development :: Documentation",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/luisrodriguez-rgb/Sketion-Diagram-Design-Engine-"
+Repository = "https://github.com/luisrodriguez-rgb/Sketion-Diagram-Design-Engine-"
+
+[project.scripts]
+sketion = "sketion_cli:main"
+sketion-mcp = "sketion_mcp_server:main"
+
+[tool.setuptools]
+py-modules = ["sketion_cli", "sketion_mcp_server"]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = [
+    "sketion*",
+    "adapters*",
+    "composition*",
+    "design*",
+    "export*",
+    "layout*",
+    "render*",
+    "repair*",
+    "semantic*",
+    "validation*",
+    "visual_intelligence*",
+]
+exclude = [
+    "engines*",
+    "rendering*",
+    "architecture*",
+    "templates*",
+    "tests*",
+    "outputs*",
+    "docs*",
+    "scripts*",
+    "AUDITORIA_*",
+]
+
+[tool.setuptools.package-data]
+"*" = ["assets/brands/*.svg", "assets/icons/*.svg", "assets/libraries/*.excalidrawlib"]

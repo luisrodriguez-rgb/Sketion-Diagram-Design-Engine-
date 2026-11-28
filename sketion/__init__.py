@@ -63,7 +63,7 @@ from composition.archetype_fitness import CompositionIntelligenceEngine, Archety
 from design.theme_engine import ThemeEngine, VisualStyleType, StyleIntent, SemanticColorRole, VisualDensity, VisualPersonality, StyleDefinition
 from adapters import AdapterResult, parse_source, render_from_source as from_source
 
-__version__ = "12.4.0"
+__version__ = "13.0.0"
 __all__ = [
     "render",
     "validate",
@@ -364,7 +364,7 @@ def render(payload: Optional[Dict[str, Any]] = None,
         ext = os.path.splitext(output)[1].lower()
         if "miro" in output.lower() or ext == ".miro":
             fmt = "miro"
-        elif ext in (".svg", ".png", ".pdf", ".mmd", ".mermaid"):
+        elif ext in (".svg", ".png", ".pdf", ".pptx", ".mmd", ".mermaid"):
             fmt = ext.lstrip(".")
         else:
             fmt = "excalidraw"
@@ -453,7 +453,7 @@ def export(scene_input: Union[Dict[str, Any], Any], output_path: str, format: st
         ext = os.path.splitext(output_path)[1].lower()
         if "miro" in output_path.lower() or ext == ".miro":
             fmt = "miro"
-        elif ext in (".svg", ".png", ".pdf", ".mmd", ".mermaid"):
+        elif ext in (".svg", ".png", ".pdf", ".pptx", ".mmd", ".mermaid"):
             fmt = ext.lstrip(".")
         else:
             fmt = "excalidraw"

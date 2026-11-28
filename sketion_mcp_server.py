@@ -32,7 +32,7 @@ from visual_intelligence.iconography import SemanticIconRegistry
 
 SERVER_INFO = {
     "name": "sketion-mcp",
-    "version": "12.4.0",
+    "version": "13.0.0",
 }
 
 STYLE_LOOKUP: Dict[str, VisualStyleType] = {
@@ -90,7 +90,7 @@ TOOLS_SPEC: List[Dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "source": {"type": "string", "description": "File path, repository directory path, or raw source content."},
-                "source_type": {"type": "string", "default": "auto", "description": "auto, sql, prisma, docker_compose, kubernetes, terraform, openapi, markdown, csv, or repo."},
+                "source_type": {"type": "string", "default": "auto", "description": "auto, sql, prisma, docker_compose, kubernetes, terraform, notes, openapi, markdown, csv, or repo."},
                 "style": {"type": "string", "default": "tech"},
                 "title": {"type": "string"},
                 "output_path": {"type": "string"},

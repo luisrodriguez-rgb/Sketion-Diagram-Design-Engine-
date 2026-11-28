@@ -28,7 +28,7 @@ LEGACY_AND_DEV_EXCLUDES = [
 
 setup(
     name="sketion",
-    version="12.4.0",
+    version="13.0.0",
     description="Autonomous Diagram Design Engine (Excalidraw, SVG, PDF, PNG, Mermaid & MCP)",
     author="Luis Rodriguez",
     url="https://github.com/luisrodriguez-rgb/Sketion-Diagram-Design-Engine-",

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sketion"
-version = "12.4.0"
+version = "13.0.0"
 description = "Autonomous Diagram Design Engine for Software Architecture, Business Systems, and Complex Flows (Excalidraw, SVG, PDF, PNG, Mermaid & MCP)"
 readme = "README.md"
 license = { text = "MIT" }

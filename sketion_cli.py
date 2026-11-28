@@ -241,7 +241,7 @@ def main():
     imp_p = subparsers.add_parser("import", help="Convierte SQL, Prisma, Docker Compose, K8s, Terraform, OpenAPI, Markdown, CSV o un repo Python/TS/JS en diagrama")
     imp_p.add_argument("source", help="Ruta al archivo, directorio de repositorio o texto crudo")
     imp_p.add_argument("--output", "-o", default="imported_diagram.svg", help="Ruta de salida (.svg, .excalidraw, .png, .pdf, .pptx o .mmd)")
-    imp_p.add_argument("--type", default="auto", choices=["auto", "sql", "prisma", "docker_compose", "kubernetes", "openapi", "terraform", "markdown", "csv", "repo"], help="Tipo de adaptador de entrada")
+    imp_p.add_argument("--type", default="auto", choices=["auto", "sql", "prisma", "docker_compose", "kubernetes", "openapi", "terraform", "notes", "markdown", "csv", "repo"], help="Tipo de adaptador de entrada")
     imp_p.add_argument("--style", default="tech", choices=list(STYLE_MAP.keys()), help="Tema visual para topologías de grafo")
     imp_p.add_argument("--dual-theme", action="store_true", help="Exporta _light.svg + _dark.svg + snippet HTML <picture>")
     imp_p.add_argument("--title", default=None, help="Título personalizado del diagrama")

@@ -314,6 +314,47 @@ def run_full_ci_suite():
                     sw_perfs += 1
     assert_test("LayoutSolver SWIMLANE routes with 0 node interior perforations", sw_perfs == 0, f"(perfs={sw_perfs})")
 
+    # TEST 19: RemoteAssetResolver (SVGL/Iconify/MONO/Sanitizer), SVG ID Scoping & Swimlane Tight Width (F09)
+    print("\n • [19/19] Verificando Assets Vectoriales Offline, ID Scoping y Swimlane Tight Width...")
+    from render.remote_assets import RemoteAssetResolver, sanitize_svg
+    from export.svg_exporter import _render_embedded_svg
+    import base64 as _b64_ci
+
+    dirty_svg = '<svg width="24" height="24" onload="alert(1)"><script>evil()</script><path fill="#FF0055" d="M0 0h24v24H0z"/></svg>'
+    mono_clean = sanitize_svg(dirty_svg, monochrome_color="#333333")
+    assert_test("sanitize_svg strips XSS & enforces MONO chroma == 0", bool(mono_clean and "script" not in mono_clean and "onload" not in mono_clean and "#FF0055" not in mono_clean.upper()))
+
+    prev_off = os.environ.get("SKETION_OFFLINE")
+    os.environ["SKETION_OFFLINE"] = "1"
+    try:
+        t_off_0 = time.time()
+        st_svg = RemoteAssetResolver.resolve_asset("brand:stripe", monochrome=False)
+        st_mono_svg = RemoteAssetResolver.resolve_asset("brand:stripe", color="#333333", monochrome=True)
+        ico_svg = RemoteAssetResolver.resolve_asset("iconoir:brain", color="#0F172A")
+        missing_off = RemoteAssetResolver.resolve_asset("svgl:nonexistent_slug_xyz_999")
+        dt_off = time.time() - t_off_0
+    finally:
+        if prev_off is None:
+            os.environ.pop("SKETION_OFFLINE", None)
+        else:
+            os.environ["SKETION_OFFLINE"] = prev_off
+
+    mono_brand_non_gray = [hx for hx in _re_ci.findall(r"#[0-9A-Fa-f]{6}", st_mono_svg or "") if not _is_chroma_zero(hx)]
+    assert_test("Offline brand & iconoir pack resolves fast with MONO chroma=0", bool(st_svg and ico_svg and not mono_brand_non_gray and missing_off is None and dt_off < 0.2), f"(dt={dt_off:.3f}s)")
+
+    grad_svg = '<svg viewBox="0 0 24 24"><defs><linearGradient id="a"><stop stop-color="#2563EB"/></linearGradient></defs><rect width="24" height="24" fill="url(#a)"/></svg>'
+    grad_b64 = "data:image/svg+xml;base64," + _b64_ci.b64encode(grad_svg.encode("utf-8")).decode("ascii")
+    s1 = _render_embedded_svg(grad_b64, 10.0, 10.0, 24.0, 24.0, "")
+    s2 = _render_embedded_svg(grad_b64, 90.0, 10.0, 24.0, 24.0, "")
+    id1 = _re_ci.search(r'id="(emb_[^"]+)"', s1)
+    id2 = _re_ci.search(r'id="(emb_[^"]+)"', s2)
+    assert_test("SVGExporter scopes colliding <defs> gradient IDs", bool(id1 and id2 and id1.group(1) != id2.group(1) and f"url(#{id1.group(1)})" in s1))
+
+    lane_max_w = max((lw for _, _, _, lw, _ in solver_sw._computed_lanes), default=0.0)
+    node_max_right = max((n.x + n.width for n in solver_sw.nodes.values()), default=0.0)
+    right_tail = (solver_sw.origin_x + lane_max_w) - node_max_right
+    assert_test("LayoutSolver SWIMLANE avoids excessive trailing whitespace (F09)", 10.0 <= right_tail <= 120.0, f"(right_tail={right_tail:.1f}px)")
+
     elapsed = time.time() - start_time
     print("\n" + "=" * 115)
     print("🏆 RESULTADO FINAL DE LA SUITE DE INTEGRACIÓN CONTINUA (CI)")

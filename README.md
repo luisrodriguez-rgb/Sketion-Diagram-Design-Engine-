@@ -2,14 +2,15 @@
 
 <img src="assets/logo.png" alt="Sketion Official Logo" width="160"/>
 
-# Sketion Diagram Design Engine (v11.0 GA)
+# Sketion Diagram Design Engine (v13.0)
 
 **Motor autónomo empresarial de diseño y composición visual de diagramas de arquitectura de software, infraestructura, sistemas complejos, negocios y estrategia.**  
-*Produce lienzos vectoriales editoriales con cero colisiones, 100% libres de emojis, con reconocimiento automático de marcas, 20 patrones de composición, 27 tipos visuales nativos, 8 temas semánticos y exportación nativa a `.excalidraw` y `.svg`.*
+*Produce lienzos vectoriales editoriales con cero colisiones, 100% libres de emojis, con reconocimiento automático de marcas, 20 patrones de composición, 27 tipos visuales + 4 arquetipos avanzados (`C4`, `Customer Journey`, `Bento KPI`, `Comparison Table`), 8 temas (incluyendo `OBSIDIAN` B&N y `MONO` `chroma == 0`), 10 adaptadores reales (SQL, Prisma, Docker, K8s, Terraform, OpenAPI, Minutas, MD, CSV, Repo AST Python/TS/JS) y exportación nativa a `.excalidraw`, `.svg`, `.pdf`, `.pptx`, `.png`, `.mmd` y `.miro.json`.*
 
+[![GitHub Actions CI](https://github.com/luisrodriguez-rgb/Sketion-Diagram-Design-Engine-/actions/workflows/ci.yml/badge.svg)](https://github.com/luisrodriguez-rgb/Sketion-Diagram-Design-Engine-/actions/workflows/ci.yml)
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![CI Tests](https://img.shields.io/badge/CI%20Tests-70%2F70%20PASS-brightgreen.svg)](tests/test_regression_ci.py)
+[![CI Tests](https://img.shields.io/badge/CI%20Tests-73%2F73%20PASS-brightgreen.svg)](tests/test_regression_ci.py)
 [![Visual Consistency](https://img.shields.io/badge/VCS%20holdout-99.3%2F100-success.svg)](design/consistency.py)
 [![27 Visual Types](https://img.shields.io/badge/Canonical%20Types-27%20Supported-purple.svg)](docs/gallery/README.md)
 [![20 Composition Patterns](https://img.shields.io/badge/Composition%20Patterns-20%20Structural-blue.svg)](composition/composition_patterns.py)
@@ -479,7 +480,7 @@ docker build -t sketion-studio . && docker run -p 8765:8765 sketion-studio
 | **Retención semántica (holdout)** | 805 / 805 entidades presentes en el lienzo | `tests/holdout/holdout_runner.py` |
 | **Velocidad de renderizado** | 1.32 s para 160 diagramas (0.008 s / diagrama) | `tests/holdout/holdout_runner.py` |
 | **Adversarial Holdout (negativo + positivo)** | 10 / 10 gates aprobados (27/27 tipos, MONO chroma=0, router 0 perforaciones/colapsos, >=95% retención) | `tests/holdout/adversarial_holdout.py` |
-| **Suite de regresión CI** | 70 / 70 checks aprobados offline (27/27 tipos, MONO chroma=0, SVGL/Iconify, 7 formas v12.0, 9 adaptadores incl. Terraform + Python/TS/JS AST, 4 arquetipos v12.2, PDF/PPTX/PNG/Mermaid/Dual, Sketion Studio Live + MCP + CI/Docker/Action v12.4) | `tests/test_regression_ci.py` |
+| **Suite de regresión CI** | 73 / 73 checks aprobados offline (27/27 tipos, MONO chroma=0, OBSIDIAN B&N, SVGL/Iconify, 7 formas v12.0, 10 adaptadores incl. Terraform/Minutas/Python+TS+JS AST, 4 arquetipos v12.2, PDF/PPTX con logos reales embebidos, Sketion Studio Drag&Drop + MCP + CI/Docker/Action v13.0) | `tests/test_regression_ci.py` |
 | **27 tipos visuales** | 27 / 27 renderers consumen dinámicamente el payload del usuario (entidades, pasos, ejes, sets o prompt) | `visual_intelligence/visual_types_27.py` |
 
 > [!NOTE]
@@ -489,6 +490,8 @@ docker build -t sketion-studio . && docker run -p 8765:8765 sketion-studio
 
 ## Documentación Adicional
 
+* [**DEPLOY.md**](DEPLOY.md): Guía de despliegue público de Sketion Studio (Docker, Render, Railway, Hugging Face Spaces), publicación PyPI OIDC y GitHub Action.
+* [**ASSETS_LICENSE.md**](ASSETS_LICENSE.md): Licencias y atribución de íconos Iconoir y logos vectoriales de marcas de terceros.
 * [**SKETION_10_GA_CERTIFICATION.md**](docs/SKETION_10_GA_CERTIFICATION.md): Reporte oficial de auditoría cuantitativa, protocolos y certificación de producto.
 * [**ROADMAP.md**](ROADMAP.md): Hoja de ruta estratégica completa y matriz de certificación de módulos (v11.0).
 * [**GUIA_DE_USO_UNIVERSAL.md**](GUIA_DE_USO_UNIVERSAL.md): Guía maestra de integración en Antigravity IDE, Cursor, Claude Code y Web LLMs.

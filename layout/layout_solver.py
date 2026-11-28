@@ -23,7 +23,17 @@ class LayoutAlgorithm(Enum):
     TIMELINE = "timeline"
     SWIMLANE = "swimlane"
     NETWORK = "network"
+    BOARD = "board"
+    DASHBOARD = "dashboard"
+    STORYBOARD = "storyboard"
     FREEFORM = "freeform"
+
+    # ── 9 Arquetipos Canónicos (Español / Alias Oficiales) ──
+    MATRIZ = "matrix"
+    FLUJO = "swimlane"
+    RED = "network"
+    CEREBRO = "radial"
+    ARBOL = "tree"
 
 
 @dataclass
@@ -74,7 +84,30 @@ class LayoutSolver:
                  canvas_width: float = 1440.0,
                  canvas_height: float = 900.0):
         if isinstance(algorithm, str):
-            self.algorithm = LayoutAlgorithm(algorithm.lower())
+            clean = algorithm.lower().strip()
+            if clean in ["matriz", "matrix", "swot", "lean_canvas", "rice", "eisenhower", "2x2"]:
+                self.algorithm = LayoutAlgorithm.MATRIX
+            elif clean in ["board", "kanban", "scrum", "sales_pipeline"]:
+                self.algorithm = LayoutAlgorithm.BOARD
+            elif clean in ["flujo", "flow", "swimlane", "journey", "user_journey", "sop", "pipeline"]:
+                self.algorithm = LayoutAlgorithm.SWIMLANE
+            elif clean in ["timeline", "roadmap", "gantt", "cronograma"]:
+                self.algorithm = LayoutAlgorithm.TIMELINE
+            elif clean in ["red", "network", "cloud", "mesh", "microservices", "rag_systems"]:
+                self.algorithm = LayoutAlgorithm.NETWORK
+            elif clean in ["dashboard", "kpis", "metrics", "financial_metrics", "operations"]:
+                self.algorithm = LayoutAlgorithm.DASHBOARD
+            elif clean in ["cerebro", "radial", "mind_map", "mindmap", "empathy_map", "hub_spoke"]:
+                self.algorithm = LayoutAlgorithm.RADIAL
+            elif clean in ["arbol", "tree", "organigrama", "hierarchy", "taxonomy", "wbs"]:
+                self.algorithm = LayoutAlgorithm.TREE
+            elif clean in ["storyboard", "slides", "presentation", "narrative_board"]:
+                self.algorithm = LayoutAlgorithm.STORYBOARD
+            else:
+                try:
+                    self.algorithm = LayoutAlgorithm(clean)
+                except ValueError:
+                    self.algorithm = LayoutAlgorithm.HIERARCHICAL
         else:
             self.algorithm = algorithm
         self.direction = direction.upper()
@@ -88,6 +121,7 @@ class LayoutSolver:
         self.nodes: Dict[str, LayoutNode] = {}
         self.edges: List[LayoutEdge] = []
         self.groups: Dict[str, List[str]] = {}
+        self._computed_lanes: List[Tuple[str, float, float, float, float]] = []
 
     def add_node(self,
                  node_id: str,
@@ -128,7 +162,8 @@ class LayoutSolver:
 
     def solve(self):
         """Ejecuta el algoritmo de distribución espacial seleccionado."""
-        if self.algorithm == LayoutAlgorithm.HIERARCHICAL or self.algorithm == LayoutAlgorithm.LAYERED:
+        self._computed_lanes = []
+        if self.algorithm in [LayoutAlgorithm.HIERARCHICAL, LayoutAlgorithm.LAYERED]:
             self._solve_hierarchical()
         elif self.algorithm == LayoutAlgorithm.RADIAL:
             self._solve_radial()
@@ -136,15 +171,86 @@ class LayoutSolver:
             self._solve_tree()
         elif self.algorithm == LayoutAlgorithm.MATRIX:
             self._solve_matrix()
-        elif self.algorithm == LayoutAlgorithm.TIMELINE or self.algorithm == LayoutAlgorithm.SWIMLANE:
+        elif self.algorithm == LayoutAlgorithm.TIMELINE:
             self._solve_timeline()
+        elif self.algorithm == LayoutAlgorithm.SWIMLANE:
+            self._solve_swimlane()
         elif self.algorithm == LayoutAlgorithm.NETWORK:
             self._solve_network()
+        elif self.algorithm == LayoutAlgorithm.BOARD:
+            self._solve_board()
+        elif self.algorithm == LayoutAlgorithm.DASHBOARD:
+            self._solve_dashboard()
+        elif self.algorithm == LayoutAlgorithm.STORYBOARD:
+            self._solve_storyboard()
         else:
             self._solve_hierarchical()
 
+    def _compute_automatic_layers(self):
+        """
+        Calcula automáticamente la estratificación por capas (Layering Sugiyama)
+        utilizando ordenamiento topológico y detección/ruptura de ciclos (DFS Back-Edge Detection).
+        Solo se ejecuta si todos los nodos tienen layer_index == 0 y existen aristas declaradas.
+        """
+        if not self.nodes or not self.edges:
+            return
+
+        # Si el usuario ya asignó capas distintas manualmente, respetar su diseño
+        explicit_layers = {n.layer_index for n in self.nodes.values()}
+        if len(explicit_layers) > 1 or (0 not in explicit_layers):
+            return
+
+        # 1. Construir grafo de adyacencia
+        adj: Dict[str, List[str]] = {nid: [] for nid in self.nodes}
+        in_degree: Dict[str, int] = {nid: 0 for nid in self.nodes}
+
+        for edge in self.edges:
+            if edge.source_id in adj and edge.target_id in adj:
+                adj[edge.source_id].append(edge.target_id)
+
+        # 2. Romper ciclos mediante DFS (eliminar aristas hacia atrás / back-edges para el cálculo)
+        visited: Dict[str, int] = {nid: 0 for nid in self.nodes}  # 0=unvisited, 1=visiting, 2=visited
+        dag_adj: Dict[str, List[str]] = {nid: [] for nid in self.nodes}
+
+        def dfs_break_cycles(u: str):
+            visited[u] = 1
+            for v in adj[u]:
+                if visited[v] == 1:
+                    # Ciclo detectado (back-edge): omitir en dag_adj para evitar ciclos en layering
+                    continue
+                dag_adj[u].append(v)
+                in_degree[v] += 1
+                if visited[v] == 0:
+                    dfs_break_cycles(v)
+            visited[u] = 2
+
+        for nid in self.nodes:
+            if visited[nid] == 0:
+                dfs_break_cycles(nid)
+
+        # 3. Asignación de capas por camino más largo (Longest Path Layering)
+        queue = [nid for nid in self.nodes if in_degree[nid] == 0]
+        layer_map: Dict[str, int] = {nid: 0 for nid in self.nodes}
+
+        while queue:
+            u = queue.pop(0)
+            u_layer = layer_map[u]
+            for v in dag_adj[u]:
+                if u_layer + 1 > layer_map[v]:
+                    layer_map[v] = u_layer + 1
+                in_degree[v] -= 1
+                if in_degree[v] == 0:
+                    queue.append(v)
+
+        # Asignar capas calculadas a los nodos
+        for nid, layer in layer_map.items():
+            self.nodes[nid].layer_index = layer
+
     def _solve_hierarchical(self):
         """Distribución en capas ordenadas (Sugiyama DAG) horizontal o vertical."""
+        # Computar capas automáticas si no fueron especificadas
+        self._compute_automatic_layers()
+
         # Agrupar nodos por layer_index
         layers: Dict[int, List[LayoutNode]] = {}
         for node in self.nodes.values():
@@ -249,28 +355,195 @@ class LayoutSolver:
             node.y = fixed_y
             curr_x += node.width + self.spacing_x
 
-    def _solve_network(self):
-        """Distribución basada en fuerzas simuladas para grafos densos."""
-        self._solve_radial()
+    def _solve_swimlane(self):
+        """Distribución real en carriles funcionales horizontales (Swimlanes)."""
+        node_list = list(self.nodes.values())
+        if not node_list:
+            return
 
-    def render_to_scene(self, scene: ExcalidrawScene, frame_id: Optional[str] = None) -> List[RoutedPath]:
+        order_index = {n.id: i for i, n in enumerate(node_list)}
+        lanes_map: Dict[str, List[LayoutNode]] = {}
+        for n in node_list:
+            g_name = (n.group or "").strip() or f"CARRIL {n.layer_index + 1}"
+            lanes_map.setdefault(g_name, []).append(n)
+
+        lane_header_w = 180.0
+        lane_pad_x = 28.0
+        lane_pad_y = 26.0
+        lane_gap = 20.0
+        step_gap = max(65.0, self.spacing_x * 0.65)
+        lane_left = self.origin_x
+        content_start_x = lane_left + lane_header_w + lane_pad_x
+
+        raw_lanes: List[Tuple[str, float, float, float, float]] = []
+        curr_y = self.origin_y
+        max_right = self.canvas_width - lane_left
+
+        for g_name, lane_nodes in lanes_map.items():
+            # Ordenar nodos dentro del carril según su avance de etapa o inserción
+            lane_nodes.sort(key=lambda n: (n.layer_index, order_index[n.id]))
+            max_h = max((n.height for n in lane_nodes), default=110.0)
+            lane_h = max_h + lane_pad_y * 2.0
+
+            curr_x = content_start_x + lane_nodes[0].layer_index * (220.0 * 0.25) if len(lanes_map) > 1 and all(n.layer_index > 0 for n in lane_nodes) and len(lane_nodes) == 1 else content_start_x
+            for n in lane_nodes:
+                n.x = curr_x
+                n.y = curr_y + (lane_h - n.height) * 0.5
+                curr_x += n.width + step_gap
+            max_right = max(max_right, curr_x - step_gap + lane_pad_x)
+            raw_lanes.append((g_name, lane_left, curr_y, max_right - lane_left, lane_h))
+            curr_y += lane_h + lane_gap
+
+        uniform_w = max(self.canvas_width - lane_left * 2.0, max_right - lane_left)
+        self._computed_lanes = [(name, lx, ly, uniform_w, lh) for name, lx, ly, _, lh in raw_lanes]
+
+    def _solve_network(self):
+        """Distribución en malla escalonada multifila sin colisiones ni colapso circular."""
+        node_list = list(self.nodes.values())
+        n_total = len(node_list)
+        if n_total == 0:
+            return
+
+        # Priorizar nodos Hero hacia el centro visual de la malla
+        hero_nodes = [n for n in node_list if n.is_hero]
+        other_nodes = [n for n in node_list if not n.is_hero]
+        ordered = list(other_nodes)
+        if hero_nodes:
+            mid_idx = len(ordered) // 2
+            ordered[mid_idx:mid_idx] = hero_nodes
+
+        cols = 2 if n_total <= 4 else (3 if n_total <= 9 else 4)
+        max_w = max((n.width for n in ordered), default=240.0)
+        max_h = max((n.height for n in ordered), default=110.0)
+        col_step = max_w + self.spacing_x
+        row_step = max_h + self.spacing_y
+
+        for idx, node in enumerate(ordered):
+            r = idx // cols
+            c = idx % cols
+            stagger_x = 0.35 * col_step if (r % 2 == 1 and n_total > cols) else 0.0
+            node.x = self.origin_x + c * col_step + stagger_x
+            node.y = self.origin_y + r * row_step
+
+    def _solve_board(self):
+        """Distribución en columnas verticales paralelas (Kanban / Board)."""
+        node_list = list(self.nodes.values())
+        if not node_list:
+            return
+        cols: Dict[int, List[LayoutNode]] = {}
+        for i, n in enumerate(node_list):
+            c_idx = n.layer_index if n.layer_index > 0 else (i % 4)
+            if c_idx not in cols:
+                cols[c_idx] = []
+            cols[c_idx].append(n)
+
+        sorted_cols = sorted(cols.keys())
+        col_w = (self.canvas_width - self.origin_x * 2 - (len(sorted_cols) - 1) * self.spacing_x) / max(1, len(sorted_cols))
+
+        for c_order, c_key in enumerate(sorted_cols):
+            cx = self.origin_x + c_order * (col_w + self.spacing_x)
+            cy = self.origin_y
+            for n in cols[c_key]:
+                n.width = min(n.width, col_w)
+                n.x = cx
+                n.y = cy
+                cy += n.height + self.spacing_y * 0.4
+
+    def _solve_dashboard(self):
+        """Distribución en Dashboard (KPI chips en fila superior y paneles operativos abajo)."""
+        node_list = list(self.nodes.values())
+        if not node_list:
+            return
+        hero_nodes = [n for n in node_list if n.is_hero]
+        other_nodes = [n for n in node_list if not n.is_hero]
+
+        if hero_nodes:
+            chip_w = (self.canvas_width - self.origin_x * 2 - (len(hero_nodes) - 1) * 20.0) / len(hero_nodes)
+            for i, hn in enumerate(hero_nodes):
+                hn.width = chip_w
+                hn.x = self.origin_x + i * (chip_w + 20.0)
+                hn.y = self.origin_y
+            start_other_y = self.origin_y + 140.0
+        else:
+            start_other_y = self.origin_y
+
+        cols = 2
+        col_w = (self.canvas_width - self.origin_x * 2 - self.spacing_x) / cols
+        for i, on in enumerate(other_nodes):
+            c = i % cols
+            r = i // cols
+            on.width = min(on.width, col_w)
+            on.x = self.origin_x + c * (col_w + self.spacing_x)
+            on.y = start_other_y + r * (on.height + self.spacing_y)
+
+    def _solve_storyboard(self):
+        """Distribución en marcos secuenciales horizontales tipo Slide."""
+        node_list = list(self.nodes.values())
+        if not node_list:
+            return
+        n_cnt = len(node_list)
+        slide_w = (self.canvas_width - self.origin_x * 2 - (n_cnt - 1) * 24.0) / max(1, n_cnt)
+        for i, n in enumerate(node_list):
+            n.width = slide_w
+            n.x = self.origin_x + i * (slide_w + 24.0)
+            n.y = self.origin_y
+
+    @staticmethod
+    def _resolve_palette(theme: Optional[Any]) -> Optional[Any]:
+        """Normaliza VisualStyleType, StyleDefinition o SemanticColorRole a paleta semántica."""
+        if theme is None:
+            return None
+        if hasattr(theme, "accent") and hasattr(theme, "surface") and hasattr(theme, "text_main"):
+            return theme
+        if hasattr(theme, "palette"):
+            return theme.palette
+        try:
+            from design.theme_engine import ThemeEngine, VisualStyleType
+            if isinstance(theme, VisualStyleType):
+                return ThemeEngine.get_palette(theme)
+            if isinstance(theme, str):
+                return ThemeEngine.get_palette(VisualStyleType(theme))
+        except Exception:
+            pass
+        return None
+
+    def render_to_scene(self, scene: ExcalidrawScene, frame_id: Optional[str] = None, theme: Optional[Any] = None) -> List[RoutedPath]:
         """
         Ejecuta el layout solver, coloca los nodos en la escena y enruta todas las conexiones
-        usando el ManhattanRouter sin colisiones.
+        usando el ManhattanRouter sin colisiones. Respeta carriles Swimlane y paleta ThemeEngine.
         """
         self.solve()
+        palette = self._resolve_palette(theme)
+
+        # 0. Si hay carriles Swimlane calculados, dibujar sus contenedores ANTES de nodos y conectores
+        if self._computed_lanes:
+            for idx, (lane_name, lx, ly, lw, lh) in enumerate(self._computed_lanes):
+                track_bg = (palette.surface if idx % 2 == 1 else palette.background) if palette else ("#F8FAFC" if idx % 2 == 1 else "#FFFFFF")
+                track_stroke = palette.border if palette else "#CBD5E1"
+                hdr_bg = palette.surface_elevated if palette else "#F1F5F9"
+                hdr_text = palette.accent if palette else "#334155"
+                scene.add_rect(lx, ly, lw, lh, bg=track_bg, stroke=track_stroke, stroke_w=1.2, stroke_style="dashed", roundness_type=3, frame_id=frame_id)
+                scene.add_rect(lx, ly, 180.0, lh, bg=hdr_bg, stroke=track_stroke, stroke_w=1.2, roundness_type=3, frame_id=frame_id)
+                lbl = scene.add_text(lx + 14.0, ly + (lh * 0.5) - 9.0, lane_name.upper()[:24], font_size=11, font_family=3, color=hdr_text, align="center", frame_id=frame_id)
+                lbl["width"] = 152.0
 
         # 1. Configurar contexto de enrutamiento y registrar obstáculos
         router = ManhattanRouter()
         for node in self.nodes.values():
             router.add_obstacle(node.boundary)
 
-        # 2. Renderizar nodos según su forma declarada
+        # 2. Renderizar nodos según su forma declarada y paleta
         for node in self.nodes.values():
-            self._render_node_shape(scene, node, frame_id)
+            self._render_node_shape(scene, node, frame_id, palette=palette)
 
         # 3. Enrutar y renderizar conexiones ortogonales
         routed_paths: List[RoutedPath] = []
+        default_stroke = palette.connector if palette else "#0F172A"
+        hero_stroke = palette.accent if palette else "#D93829"
+        pill_bg = palette.surface_elevated if palette else "#FFFFFF"
+        pill_stroke = palette.border if palette else "#CBD5E1"
+        pill_text = palette.text_muted if palette else "#475569"
+
         for edge in self.edges:
             if edge.source_id not in self.nodes or edge.target_id not in self.nodes:
                 continue
@@ -286,48 +559,88 @@ class LayoutSolver:
             )
             routed_paths.append(path)
 
-            # Dibujar la ruta en la escena
+            # Dibujar la ruta en la escena como polilínea unificada multipunto
             pts = path.points
-            for i in range(len(pts) - 1):
-                p1 = pts[i]
-                p2 = pts[i+1]
-                is_last_segment = (i == len(pts) - 2)
-                stroke_color = "#D93829" if edge.relation_type == "critical" or src_node.is_hero else "#0F172A"
-                stroke_w = 2.0 if edge.relation_type == "critical" else 1.5
-
-                if is_last_segment:
-                    # Flecha en el segmento final
-                    scene.add_arrow(p1[0], p1[1], p2[0], p2[1], stroke=stroke_color, stroke_w=stroke_w, frame_id=frame_id)
-                else:
-                    # Segmento de línea intermedio
-                    scene.add_line(p1[0], p1[1], p2[0], p2[1], stroke=stroke_color, stroke_w=stroke_w, frame_id=frame_id)
+            stroke_color = hero_stroke if edge.relation_type == "critical" or src_node.is_hero else default_stroke
+            stroke_w = 2.0 if edge.relation_type == "critical" else 1.5
+            if len(pts) >= 2:
+                arrow_el = scene.add_arrow(pts[0][0], pts[0][1], pts[-1][0], pts[-1][1], stroke=stroke_color, stroke_w=stroke_w, frame_id=frame_id)
+                ox, oy = pts[0][0], pts[0][1]
+                rel_pts = [[p[0] - ox, p[1] - oy] for p in pts]
+                arrow_el["points"] = rel_pts
+                arrow_el["width"] = max(1.0, max(abs(rp[0]) for rp in rel_pts))
+                arrow_el["height"] = max(1.0, max(abs(rp[1]) for rp in rel_pts))
 
             # Dibujar pastilla de etiqueta si existe
             if path.label and path.label_point:
                 lx, ly = path.label_point
                 label_w = min(160.0, max(60.0, len(path.label) * 8.0 + 20.0))
-                scene.add_rect(lx - label_w * 0.5, ly - 12.0, label_w, 24.0, bg="#FFFFFF", stroke="#CBD5E1", stroke_w=1.0, roundness_type=3, frame_id=frame_id)
-                scene.add_text(lx - label_w * 0.5 + 8.0, ly - 7.0, path.label, font_size=9, font_family=3, color="#475569", frame_id=frame_id)
+                scene.add_rect(lx - label_w * 0.5, ly - 12.0, label_w, 24.0, bg=pill_bg, stroke=pill_stroke, stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+                scene.add_text(lx - label_w * 0.5 + 8.0, ly - 7.0, path.label, font_size=9, font_family=3, color=pill_text, frame_id=frame_id)
 
         return routed_paths
 
-    def _render_node_shape(self, scene: ExcalidrawScene, node: LayoutNode, frame_id: Optional[str]):
-        """Renderiza la forma geométrica adecuada según el tipo de nodo."""
+    def _render_node_shape(self, scene: ExcalidrawScene, node: LayoutNode, frame_id: Optional[str], palette: Optional[Any] = None):
+        """Renderiza la forma geométrica adecuada según el tipo de nodo y tema."""
         s = node.shape.lower()
+        bg = (palette.surface_elevated if node.is_hero else palette.surface) if palette else None
+        stroke = (palette.accent if node.is_hero else palette.border) if palette else None
+        text_col = palette.text_main if palette else None
+
         if s == "database" or "db" in s:
-            scene.add_database_cylinder(node.x, node.y, node.width, node.height, node.label, node.description, frame_id=frame_id)
+            scene.add_database_cylinder(
+                node.x, node.y, node.width, node.height, node.label, node.description,
+                is_hero=node.is_hero,
+                bg=bg or "#EFF6FF",
+                stroke=stroke or "#2563EB",
+                text_color=text_col,
+                frame_id=frame_id,
+            )
         elif s == "queue" or s == "pipe" or "stream" in s:
-            scene.add_streaming_pipe(node.x, node.y, node.width, node.height, node.label, [node.description] if node.description else [], is_hero=node.is_hero, frame_id=frame_id)
+            scene.add_streaming_pipe(
+                node.x, node.y, node.width, node.height, node.label,
+                [node.description] if node.description else [],
+                is_hero=node.is_hero,
+                bg=bg or "#EEF2FF",
+                stroke=stroke or "#4F46E5",
+                text_color=text_col,
+                frame_id=frame_id,
+            )
         elif s == "actor" or s == "user":
-            scene.add_actor_node(node.x, node.y, node.width, node.height, node.label, node.description, frame_id=frame_id)
-        elif s == "security" or s == "waf":
-            scene.add_security_barrier(node.x, node.y, node.width, node.height, node.label, [node.description] if node.description else [], badge=node.badge or "SECURITY", frame_id=frame_id)
+            scene.add_actor_node(
+                node.x, node.y, node.width, node.height, node.label, node.description,
+                is_hero=node.is_hero,
+                bg=bg or "#FFFFFF",
+                stroke=stroke or "#94A3B8",
+                text_color=text_col,
+                frame_id=frame_id,
+            )
+        elif s == "security" or s == "waf" or s == "security_gate":
+            scene.add_security_barrier(
+                node.x, node.y, node.width, node.height, node.label,
+                [node.description] if node.description else [],
+                badge=node.badge or "SECURITY",
+                bg=bg or "#F8FAFC",
+                stroke=stroke or "#64748B",
+                text_color=text_col,
+                frame_id=frame_id,
+            )
+        elif s in ("diamond", "decision"):
+            d_bg = bg or ("#FFF5F2" if node.is_hero else "#FFFBEB")
+            d_stroke = stroke or ("#D93829" if node.is_hero else "#D97706")
+            d_text = text_col or ("#991B1B" if node.is_hero else "#92400E")
+            scene.add_diamond(node.x, node.y, node.width, node.height, bg=d_bg, stroke=d_stroke, stroke_w=1.8, frame_id=frame_id)
+            lbl_elem = scene.add_text(node.x + 12.0, node.y + node.height * 0.5 - 8.0, node.label, font_size=12, font_family=2, color=d_text, align="center", frame_id=frame_id)
+            lbl_elem["width"] = max(40.0, node.width - 24.0)
         else:
             # Card estándar o hero
             scene.add_quad_card(
                 node.x, node.y, node.width, node.height,
                 node.label, node.description,
                 badge=node.badge or node.role.upper(),
+                bg=bg or "#FFFFFF",
+                stroke=stroke or "#0C0C0C",
+                text_color=text_col or "#0F172A",
                 is_hero=node.is_hero,
                 frame_id=frame_id
             )

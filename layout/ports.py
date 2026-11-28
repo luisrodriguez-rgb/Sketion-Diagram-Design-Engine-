@@ -48,6 +48,14 @@ class NodeBoundary:
     role: str = "service"
 
     @property
+    def width(self) -> float:
+        return self.w
+
+    @property
+    def height(self) -> float:
+        return self.h
+
+    @property
     def left(self) -> float:
         return self.x
 

@@ -24,8 +24,28 @@ from tests.holdout.comparative_benchmark import run_comparative_benchmark
 from tests.test_regression_ci import run_full_ci_suite
 
 
+AUDIENCE_MAP = {
+    "tech": "engineer",
+    "technical": "engineer",
+    "dev": "engineer",
+    "engineer": "engineer",
+    "biz": "executive",
+    "business": "executive",
+    "executive": "executive",
+    "ops": "operations",
+    "operations": "operations",
+    "audit": "auditor",
+    "auditor": "auditor",
+    "security": "auditor"
+}
+
+
 def cmd_generate(args):
-    raw_input = args.prompt
+    raw_input = args.prompt_flag or args.prompt
+    if not raw_input:
+        print("[!] Error: Debes especificar el prompt como argumento o con --prompt / -p.")
+        sys.exit(1)
+
     payload = {}
 
     if os.path.exists(raw_input):
@@ -38,14 +58,16 @@ def cmd_generate(args):
     else:
         payload = {"title": raw_input, "prompt": raw_input}
 
-    print(f"[*] Sketion 10.0 GA — Renderizando '{payload.get('title')}'...")
-    print(f"[*] Audiencia: {args.audience.upper()} | Arquetipo: {args.archetype.upper()} | Aspect Ratio: {args.aspect_ratio}")
+    normalized_audience = AUDIENCE_MAP.get(args.audience.lower(), args.audience.lower())
+
+    print(f"[*] Sketion 11.0 GA — Renderizando '{payload.get('title')}'...")
+    print(f"[*] Audiencia: {normalized_audience.upper()} | Arquetipo: {args.archetype.upper()} | Aspect Ratio: {args.aspect_ratio}")
 
     res = sketion.render(
         payload=payload,
         archetype=args.archetype,
         aspect_ratio=args.aspect_ratio,
-        audience=args.audience,
+        audience=normalized_audience,
         output=args.output
     )
 
@@ -76,15 +98,16 @@ def cmd_validate(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Sketion 10.0 GA — CLI Unificado de Generación de Diagramas")
+    parser = argparse.ArgumentParser(description="Sketion 11.0 GA — CLI Unificado de Generación de Diagramas")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     # 1. Generate
     gen_p = subparsers.add_parser("generate", help="Genera un diagrama de arquitectura")
-    gen_p.add_argument("prompt", help="Texto del prompt o archivo JSON de arquitectura")
+    gen_p.add_argument("prompt", nargs="?", default=None, help="Texto del prompt o archivo JSON de arquitectura")
+    gen_p.add_argument("--prompt", "-p", dest="prompt_flag", default=None, help="Texto del prompt alternativo")
     gen_p.add_argument("--output", "-o", default="architecture.excalidraw", help="Ruta del archivo de salida (.excalidraw o .svg)")
-    gen_p.add_argument("--audience", "-a", default="engineer", choices=["engineer", "executive", "operations", "auditor"], help="Perfil de audiencia")
-    gen_p.add_argument("--archetype", default="auto", choices=["auto", "layered", "pipeline", "radial_hub", "split_duel"], help="Arquetipo espacial")
+    gen_p.add_argument("--audience", "-a", default="engineer", help="Perfil de audiencia (engineer/tech, executive/biz, operations/ops, auditor/audit)")
+    gen_p.add_argument("--archetype", default="auto", help="Arquetipo espacial o tipo canónico (auto, layered, pipeline, radial_hub, split_duel, etc.)")
     gen_p.add_argument("--aspect-ratio", default="16:9", choices=["16:9", "4:3", "1:1", "3:4", "auto"], help="Proporción geométrica")
     gen_p.add_argument("--explain", action="store_true", help="Imprime la traza de explicabilidad de decisiones de diseño")
     gen_p.set_defaults(func=cmd_generate)

@@ -58,6 +58,61 @@ class FailureAuditor:
     """Auditor formal de fallos y clasificador de debilidades de diseño."""
 
     @classmethod
+    def get_taxonomy_catalog(cls) -> List[Dict[str, str]]:
+        """Devuelve el catálogo estructurado F01..F12 para UI, reportes y MCP."""
+        return [
+            {"code": fm.code, "id": fm.name, "title": fm.title, "description": fm.description}
+            for fm in FailureMode
+        ]
+
+    @classmethod
+    def summarize_human_eval_report(cls, records: List[Dict[str, Any]]) -> Dict[str, Any]:
+        """
+        Agrega un lote de evaluaciones humanas ciegas A/B (exportadas desde el Visor HTML v12.3).
+        Calcula tasa de preferencia real (win/tie/loss), DAS compuesto medio y conteo de fallos F01..F12.
+        """
+        total = len(records)
+        if total == 0:
+            return {
+                "total_evaluations": 0,
+                "candidate_win_rate": 0.0,
+                "tie_rate": 0.0,
+                "baseline_win_rate": 0.0,
+                "mean_das": 0.0,
+                "failure_counts": {},
+            }
+
+        wins = sum(1 for r in records if str(r.get("winner", "")).lower() == "candidate")
+        ties = sum(1 for r in records if str(r.get("winner", "")).lower() == "tie")
+        losses = sum(1 for r in records if str(r.get("winner", "")).lower() == "baseline")
+
+        das_values: List[float] = []
+        failure_counts: Dict[str, int] = {}
+        for r in records:
+            c_sc = r.get("candidate_scores") or {}
+            b_sc = r.get("baseline_scores") or {}
+            if c_sc and b_sc:
+                das_values.append(cls.audit_comparison(c_sc, b_sc).composite_score)
+            elif "das_score" in r:
+                das_values.append(float(r["das_score"]))
+            for code in (r.get("failure_codes") or []):
+                c_up = str(code).upper().strip()
+                if c_up:
+                    failure_counts[c_up] = failure_counts.get(c_up, 0) + 1
+
+        return {
+            "total_evaluations": total,
+            "candidate_wins": wins,
+            "ties": ties,
+            "baseline_wins": losses,
+            "candidate_win_rate": round((wins / total) * 100.0, 1),
+            "tie_rate": round((ties / total) * 100.0, 1),
+            "baseline_win_rate": round((losses / total) * 100.0, 1),
+            "mean_das": round(sum(das_values) / max(1, len(das_values)), 1) if das_values else 0.0,
+            "failure_counts": dict(sorted(failure_counts.items(), key=lambda kv: kv[1], reverse=True)),
+        }
+
+    @classmethod
     def audit_comparison(cls,
                          candidate_scores: Dict[str, float],
                          baseline_scores: Dict[str, float]) -> DesignAdvantageScore:

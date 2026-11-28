@@ -355,6 +355,56 @@ def run_full_ci_suite():
     right_tail = (solver_sw.origin_x + lane_max_w) - node_max_right
     assert_test("LayoutSolver SWIMLANE avoids excessive trailing whitespace (F09)", 10.0 <= right_tail <= 120.0, f"(right_tail={right_tail:.1f}px)")
 
+    # TEST 20: Polymorphic Shapes, Filled Polygons, MONO chroma=0, User PNG Embedding & Libraries (v12.0 Fase B)
+    print("\n • [20/20] Verificando Formas Polimórficas v12, PNG de Usuario y Librerías .excalidrawlib...")
+    import json as _json_ci
+    from design.theme_engine import ThemeEngine as _TE_ci
+
+    mono_p = _TE_ci.get_palette(VisualStyleType.MONO)
+    sc_p_mono = ExcalidrawScene(roughness=0, bg_color=mono_p.background)
+    sc_p_mono.monochrome = True
+    f_pm = sc_p_mono.add_frame("POLY MONO", 0.0, 0.0, 1400.0, 620.0)
+    sc_p_mono.add_hexagon_node(40.0, 40.0, 220.0, 110.0, "Hex Worker", "Async", icon="brand:fastapi", bg=mono_p.surface, stroke=mono_p.border, frame_id=f_pm)
+    sc_p_mono.add_cloud_node(300.0, 40.0, 240.0, 130.0, "Cloud Edge", "SaaS", icon="brand:cloudflare", bg=mono_p.surface, stroke=mono_p.border, frame_id=f_pm)
+    sc_p_mono.add_document_node(580.0, 40.0, 220.0, 110.0, "Política SLA", "Ley 1581", bg=mono_p.surface, stroke=mono_p.border, frame_id=f_pm)
+    sc_p_mono.add_folder_node(840.0, 40.0, 220.0, 110.0, "Core SDK", "Monorepo", bg=mono_p.surface, stroke=mono_p.border, frame_id=f_pm)
+    sc_p_mono.add_device_mockup(40.0, 220.0, 230.0, 140.0, "Portal Web", "Next.js", device="browser", bg=mono_p.surface, stroke=mono_p.border, frame_id=f_pm)
+    sc_p_mono.add_kpi_sparkline_card(320.0, 220.0, 230.0, 125.0, "SLA API", "99.98%", delta="+0.4%", bg=mono_p.surface, stroke=mono_p.accent, frame_id=f_pm)
+    sc_p_mono.add_callout_pin(600.0, 240.0, 1, "Punto clave", bg=mono_p.surface, stroke=mono_p.accent, frame_id=f_pm)
+    p_mono_svg = os.path.join(ci_tmp_dir, "ci_poly_mono.svg")
+    sc_p_mono.export_svg(p_mono_svg)
+    p_mono_txt = open(p_mono_svg, "r", encoding="utf-8").read()
+    p_mono_non_gray = [hx for hx in _re_ci.findall(r"#[0-9A-Fa-f]{6}", p_mono_txt) if not _is_chroma_zero(hx)]
+    assert_test("7 new shapes fill polygons and enforce MONO chroma == 0", ("<polygon" in p_mono_txt and len(p_mono_non_gray) == 0), f"(non_gray={p_mono_non_gray})")
+
+    prev_uassets = os.environ.get("SKETION_USER_ASSETS_DIR")
+    os.environ["SKETION_USER_ASSETS_DIR"] = os.path.join(workspace_dir, "assets")
+    try:
+        sc_usr = ExcalidrawScene(roughness=0, bg_color="#FFFFFF")
+        f_usr = sc_usr.add_frame("USER ASSETS", 0.0, 0.0, 800.0, 320.0)
+        sv_usr = LayoutSolver(algorithm=LayoutAlgorithm.HIERARCHICAL, direction="LR", origin_x=40.0, origin_y=60.0)
+        sv_usr.add_node("u1", "Cliente Brand PNG", shape="mobile", image="logo.png", description="Desde SKETION_USER_ASSETS_DIR")
+        sv_usr.render_to_scene(sc_usr, frame_id=f_usr)
+        usr_svg = os.path.join(ci_tmp_dir, "ci_user_png.svg")
+        sc_usr.export_svg(usr_svg)
+        usr_svg_txt = open(usr_svg, "r", encoding="utf-8").read()
+        has_png_file = any(v.get("mimeType") == "image/png" for v in sc_usr.files.values())
+        assert_test("User PNG asset embeds via SKETION_USER_ASSETS_DIR in Excalidraw & SVG", has_png_file and "data:image/png;base64," in usr_svg_txt)
+    finally:
+        if prev_uassets is None:
+            os.environ.pop("SKETION_USER_ASSETS_DIR", None)
+        else:
+            os.environ["SKETION_USER_ASSETS_DIR"] = prev_uassets
+
+    libs_ok = 0
+    for lib_name in ("sketion_cloud_ai.excalidrawlib", "sketion_fintech_latam.excalidrawlib", "sketion_product_ops.excalidrawlib"):
+        lp = os.path.join(workspace_dir, "assets", "libraries", lib_name)
+        if os.path.isfile(lp):
+            ld = _json_ci.load(open(lp, "r", encoding="utf-8"))
+            if ld.get("type") == "excalidrawlib" and ld.get("version") == 2 and len(ld.get("libraryItems", [])) >= 5:
+                libs_ok += 1
+    assert_test("3 curated Excalidraw v2 domain libraries present & valid", libs_ok == 3, f"({libs_ok}/3)")
+
     elapsed = time.time() - start_time
     print("\n" + "=" * 115)
     print("🏆 RESULTADO FINAL DE LA SUITE DE INTEGRACIÓN CONTINUA (CI)")

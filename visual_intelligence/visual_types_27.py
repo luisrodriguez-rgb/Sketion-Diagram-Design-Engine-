@@ -15,8 +15,8 @@ Cada uno de los 27 tipos posee su propia geometría real:
 
 from enum import Enum
 import math
-from typing import Dict, Any, List, Optional, Union
-from render.excalidraw_builder import ExcalidrawScene
+from typing import Dict, Any, List, Optional, Tuple, Union
+from render.excalidraw_builder import ExcalidrawScene, _wrap_text
 
 
 class VisualType27(Enum):
@@ -52,37 +52,131 @@ class VisualType27(Enum):
 class VisualTypes27Engine:
     """Motor especializado para renderizar los 27 tipos visuales canónicos de Diagram Design."""
 
+    @staticmethod
+    def _norm_item(item: Any, idx: int) -> Dict[str, Any]:
+        """Normaliza strings o dicts heterogéneos del payload a una estructura uniforme."""
+        if isinstance(item, dict):
+            lbl = str(item.get("label") or item.get("name") or item.get("title") or item.get("table") or f"Elemento {idx + 1}")
+            sub = str(item.get("description") or item.get("desc") or item.get("sub") or item.get("role") or "")
+            role = str(item.get("role") or item.get("type") or item.get("shape") or "service").lower()
+            return {"label": lbl, "sub": sub, "role": role, "is_hero": bool(item.get("is_hero", False)), "raw": item}
+        lbl = str(item)
+        return {"label": lbl, "sub": f"Componente #{idx + 1}", "role": "service", "is_hero": False, "raw": {"label": lbl}}
+
+    @classmethod
+    def _extract_items(
+        cls,
+        payload: Optional[Dict[str, Any]],
+        keys: Tuple[str, ...] = ("entities", "nodes", "steps", "stages", "items", "tasks", "elements", "slices", "stations", "tiers"),
+        limit: int = 12,
+    ) -> List[Dict[str, Any]]:
+        """Extrae ítems estructurados del payload o desde prompt en lenguaje natural."""
+        if not payload or not isinstance(payload, dict):
+            return []
+        for k in keys:
+            val = payload.get(k)
+            if isinstance(val, list) and val:
+                items = [cls._norm_item(it, i) for i, it in enumerate(val[:limit])]
+                if items and not any(it["is_hero"] for it in items):
+                    items[min(len(items) - 1, len(items) // 2)]["is_hero"] = True
+                return items
+        layers = payload.get("layers") or payload.get("lanes")
+        if isinstance(layers, list) and layers:
+            flat: List[Dict[str, Any]] = []
+            for lr in layers:
+                if isinstance(lr, dict):
+                    sub_ents = lr.get("entities") or lr.get("items") or lr.get("steps") or []
+                    if sub_ents:
+                        for se in sub_ents:
+                            norm = cls._norm_item(se, len(flat))
+                            norm["group"] = str(lr.get("name") or lr.get("title") or "")
+                            flat.append(norm)
+                    else:
+                        flat.append(cls._norm_item(lr, len(flat)))
+                else:
+                    flat.append(cls._norm_item(lr, len(flat)))
+            if flat:
+                if not any(it["is_hero"] for it in flat):
+                    flat[len(flat) // 2]["is_hero"] = True
+                return flat[:limit]
+        raw_prompt = str(payload.get("prompt") or "").strip()
+        if raw_prompt:
+            from semantic.retrieval import extract_prompt_entities
+            ents = extract_prompt_entities(raw_prompt, max_entities=limit)
+            if ents:
+                return [cls._norm_item(e, i) for i, e in enumerate(ents)]
+        return []
+
     # -----------------------------------------------------------------------------------------------
     # 01. ARCHITECTURE (Components + Connections)
     # -----------------------------------------------------------------------------------------------
-    @staticmethod
-    def render_architecture(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
-        # Contenedor Cloud
+    @classmethod
+    def render_architecture(cls, scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                            frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                            title: Optional[str] = None):
+        items = cls._extract_items(payload)
+        if not items:
+            scene.add_rect(x + 20, y + 20, w - 40, h - 40, bg="#F8FAFC", stroke="#CBD5E1", stroke_w=1.5, stroke_style="dashed", roundness_type=3, frame_id=frame_id)
+            scene.add_text(x + 40, y + 35, "AWS CLOUD ENVIRONMENT (US-EAST-1)", font_size=11, font_family=3, color="#475569", frame_id=frame_id)
+            scene.add_quad_card(x + 50, y + 70, 220, 110, "CloudFront Edge", "Global Anycast CDN", badge="EDGE", icon="cloud", is_hero=False, frame_id=frame_id)
+            scene.add_quad_card(x + 50, y + 210, 220, 110, "ALB Ingress Gateway", "mTLS & Path Routing", badge="INGRESS", icon="gateway", is_hero=False, frame_id=frame_id)
+            scene.add_quad_card(x + 350, y + 130, 280, 140, "Core API Gateway", "JWT Auth & Rate Limiter", badge="HERO CORE", icon="server", is_hero=True, frame_id=frame_id)
+            scene.add_quad_card(x + 710, y + 70, 240, 110, "Order Service", "Saga Coordinator", badge="SERVICE", icon="server", is_hero=False, frame_id=frame_id)
+            scene.add_quad_card(x + 710, y + 210, 240, 110, "Payment Service", "Stripe & Visa Proxy", badge="SERVICE", icon="server", is_hero=False, frame_id=frame_id)
+            scene.add_database_cylinder(x + 1030, y + 70, 240, 115, "Aurora PostgreSQL", "ACID Orders Store", badge="ACID DB", is_hero=False, frame_id=frame_id)
+            scene.add_streaming_pipe(x + 1030, y + 210, 280, 115, "Kafka Event Bus", ["order.created", "tx.settled"], badge="STREAM", frame_id=frame_id)
+            for y1, y2 in ((125, 170), (265, 230)):
+                scene.add_arrow(x + 270, y + y1, x + 350, y + y2, stroke="#64748B", frame_id=frame_id)
+            for y1, y2 in ((170, 125), (230, 265)):
+                scene.add_arrow(x + 630, y + y1, x + 710, y + y2, stroke="#64748B", frame_id=frame_id)
+            scene.add_arrow(x + 950, y + 125, x + 1030, y + 125, stroke="#64748B", frame_id=frame_id)
+            scene.add_arrow(x + 950, y + 265, x + 1030, y + 265, stroke="#64748B", frame_id=frame_id)
+            return
+
+        hdr_lbl = str(title or (payload or {}).get("title") or "SYSTEM ARCHITECTURE ENVIRONMENT").upper()
         scene.add_rect(x + 20, y + 20, w - 40, h - 40, bg="#F8FAFC", stroke="#CBD5E1", stroke_w=1.5, stroke_style="dashed", roundness_type=3, frame_id=frame_id)
-        scene.add_text(x + 40, y + 35, "AWS CLOUD ENVIRONMENT (US-EAST-1)", font_size=11, font_family=3, color="#64748B", frame_id=frame_id)
+        scene.add_text(x + 40, y + 35, hdr_lbl[:64], font_size=11, font_family=3, color="#475569", frame_id=frame_id)
 
-        # Capa Ingress
-        scene.add_quad_card(x + 50, y + 70, 220, 110, "CloudFront Edge", "Global Anycast CDN", badge="EDGE", icon="cloud", is_hero=False, frame_id=frame_id)
-        scene.add_quad_card(x + 50, y + 210, 220, 110, "ALB Ingress Gateway", "mTLS & Path Routing", badge="INGRESS", icon="gateway", is_hero=False, frame_id=frame_id)
+        ingress = [it for it in items if it["role"] in ("actor", "security", "security_gate", "gateway", "client")]
+        data = [it for it in items if it["role"] in ("database", "stream", "queue", "storage", "cache")]
+        core = [it for it in items if it not in ingress and it not in data]
+        cols = [c for c in (ingress, core, data) if c]
+        if len(cols) == 1 and len(items) >= 3:
+            c1 = max(1, len(items) // 3)
+            c2 = max(c1 + 1, (2 * len(items)) // 3)
+            cols = [items[:c1], items[c1:c2], items[c2:]]
 
-        # Capa Core (Hero)
-        scene.add_quad_card(x + 350, y + 130, 280, 140, "Core API Gateway", "JWT Auth & Rate Limiter", badge="HERO CORE", icon="server", is_hero=True, frame_id=frame_id)
+        n_cols = len(cols)
+        col_gap = 64.0
+        col_w = min(280.0, (w - 100.0 - (n_cols - 1) * col_gap) / max(1, n_cols))
+        col_centers: List[List[Tuple[float, float, float, float]]] = []
+        for ci, c_items in enumerate(cols):
+            cx = x + 50.0 + ci * (col_w + col_gap)
+            n_r = min(4, len(c_items))
+            row_h = min(115.0, max(82.0, (h - 110.0 - (n_r - 1) * 18.0) / max(1, n_r)))
+            start_y = y + 72.0 + max(0.0, (h - 110.0 - (n_r * row_h + (n_r - 1) * 18.0)) * 0.5)
+            boxes_c: List[Tuple[float, float, float, float]] = []
+            for ri, it in enumerate(c_items[:4]):
+                ry = start_y + ri * (row_h + 18.0)
+                sub = it["sub"] or "Componente del sistema"
+                rl = it["role"]
+                if rl in ("database", "storage"):
+                    scene.add_database_cylinder(cx, ry, col_w, row_h, it["label"], sub, badge="DATA", is_hero=it["is_hero"], frame_id=frame_id)
+                elif rl in ("stream", "queue"):
+                    scene.add_streaming_pipe(cx, ry, col_w, row_h, it["label"], [sub or "events.v1"], badge="STREAM", is_hero=it["is_hero"], frame_id=frame_id)
+                elif rl in ("actor", "client"):
+                    scene.add_actor_node(cx, ry, col_w, row_h, it["label"], sub or "ACTOR", is_hero=it["is_hero"], frame_id=frame_id)
+                elif rl in ("security", "security_gate"):
+                    scene.add_security_barrier(cx, ry, col_w, row_h, it["label"], [sub or "Security Policy"], frame_id=frame_id)
+                else:
+                    scene.add_quad_card(cx, ry, col_w, row_h, it["label"], sub, badge="CORE" if it["is_hero"] else rl.upper()[:10], is_hero=it["is_hero"], frame_id=frame_id)
+                boxes_c.append((cx, ry, col_w, row_h))
+            col_centers.append(boxes_c)
 
-        # Capa Microservicios
-        scene.add_quad_card(x + 710, y + 70, 240, 110, "Order Service", "Saga Coordinator", badge="SERVICE", icon="server", is_hero=False, frame_id=frame_id)
-        scene.add_quad_card(x + 710, y + 210, 240, 110, "Payment Service", "Stripe & Visa Proxy", badge="SERVICE", icon="server", is_hero=False, frame_id=frame_id)
-
-        # Capa Persistencia
-        scene.add_database_cylinder(x + 1030, y + 70, 240, 115, "Aurora PostgreSQL", "ACID Orders Store", badge="ACID DB", is_hero=False, frame_id=frame_id)
-        scene.add_streaming_pipe(x + 1030, y + 210, 280, 115, "Kafka Event Bus", ["order.created", "tx.settled"], badge="STREAM", frame_id=frame_id)
-
-        # Conectores
-        scene.add_arrow(x + 270, y + 125, x + 350, y + 170, stroke="#94A3B8", frame_id=frame_id)
-        scene.add_arrow(x + 270, y + 265, x + 350, y + 230, stroke="#94A3B8", frame_id=frame_id)
-        scene.add_arrow(x + 630, y + 170, x + 710, y + 125, stroke="#94A3B8", frame_id=frame_id)
-        scene.add_arrow(x + 630, y + 230, x + 710, y + 265, stroke="#94A3B8", frame_id=frame_id)
-        scene.add_arrow(x + 950, y + 125, x + 1030, y + 125, stroke="#94A3B8", frame_id=frame_id)
-        scene.add_arrow(x + 950, y + 265, x + 1030, y + 265, stroke="#94A3B8", frame_id=frame_id)
+        for ci in range(len(col_centers) - 1):
+            for (x1, y1, w1, h1) in col_centers[ci]:
+                tbox = col_centers[ci + 1][min(len(col_centers[ci + 1]) - 1, col_centers[ci].index((x1, y1, w1, h1)))]
+                scene.add_arrow(x1 + w1, y1 + h1 * 0.5, tbox[0], tbox[1] + tbox[3] * 0.5, stroke="#B91C1C" if ci == 0 else "#475569", stroke_w=1.8 if ci == 0 else 1.5, frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 02. FLOWCHART (Decision Logic)
@@ -585,565 +679,902 @@ class VisualTypes27Engine:
     # -----------------------------------------------------------------------------------------------
     # 07. SWIMLANE (Cross-Functional Flow)
     # -----------------------------------------------------------------------------------------------
-    @staticmethod
-    def render_swimlane(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
-        lanes = ["CLIENT / USER", "SALES & OPS", "ENGINEERING", "FINANCE & BILLING"]
-        lane_h = (h - 60) / len(lanes)
-        
-        for idx, lane in enumerate(lanes):
-            ly = y + 30 + idx * lane_h
-            # Lane background
-            scene.add_rect(x + 40, ly, w - 80, lane_h, bg="#FFFFFF" if idx % 2 == 0 else "#F8FAFC", stroke="#CBD5E1", stroke_w=1.0, frame_id=frame_id)
-            # Header column
-            scene.add_rect(x + 40, ly, 180, lane_h, bg="#F1F5F9", stroke="#CBD5E1", stroke_w=1.0, frame_id=frame_id)
-            scene.add_text(x + 55, ly + (lane_h * 0.5) - 8, lane, font_size=11, font_family=3, color="#475569", frame_id=frame_id)
-        
-        # Steps inside lanes
-        scene.add_quad_card(x + 260, y + 45, 180, 55, "Solicita Cotización", "Formulario Web", badge="STEP 1", icon="user", is_hero=False, frame_id=frame_id)
-        scene.add_quad_card(x + 480, y + 130, 200, 55, "Revisión Comercial", "Scoring de Crédito", badge="STEP 2", icon="card", is_hero=False, frame_id=frame_id)
-        scene.add_quad_card(x + 720, y + 215, 220, 60, "Aprovisiona Tenant", "K8s Namespace", badge="HERO CORE", icon="server", is_hero=True, frame_id=frame_id)
-        scene.add_quad_card(x + 980, y + 300, 200, 55, "Factura Emitida", "Stripe Invoice", badge="STEP 4", icon="card", is_hero=False, frame_id=frame_id)
-        scene.add_quad_card(x + 1220, y + 45, 180, 55, "Acceso Concedido", "Notificación Email", badge="DONE", icon="laptop", is_hero=False, frame_id=frame_id)
-        
-        # Cross-lane Arrows
-        scene.add_arrow(x + 440, y + 72, x + 480, y + 155, stroke="#94A3B8", frame_id=frame_id)
-        scene.add_arrow(x + 680, y + 155, x + 720, y + 245, stroke="#D93829", stroke_w=1.8, frame_id=frame_id)
-        scene.add_arrow(x + 940, y + 245, x + 980, y + 325, stroke="#94A3B8", frame_id=frame_id)
-        scene.add_arrow(x + 1180, y + 325, x + 1220, y + 72, stroke="#16A34A", stroke_w=1.8, frame_id=frame_id)
+    @classmethod
+    def render_swimlane(cls, scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                        frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                        title: Optional[str] = None):
+        raw_lanes = (payload or {}).get("lanes") or (payload or {}).get("layers")
+        items = cls._extract_items(payload)
+        if not raw_lanes and not items:
+            lanes = ["CLIENT / USER", "SALES & OPS", "ENGINEERING", "FINANCE & BILLING"]
+            lane_h = (h - 60) / len(lanes)
+            for idx, lane in enumerate(lanes):
+                ly = y + 30 + idx * lane_h
+                scene.add_rect(x + 40, ly, w - 80, lane_h, bg="#FFFFFF" if idx % 2 == 0 else "#F8FAFC", stroke="#CBD5E1", stroke_w=1.0, frame_id=frame_id)
+                scene.add_rect(x + 40, ly, 180, lane_h, bg="#F1F5F9", stroke="#CBD5E1", stroke_w=1.0, frame_id=frame_id)
+                scene.add_text(x + 55, ly + (lane_h * 0.5) - 8, lane, font_size=11, font_family=3, color="#475569", frame_id=frame_id)
+            scene.add_quad_card(x + 260, y + 45, 180, 55, "Solicita Cotización", "Formulario Web", badge="STEP 1", icon="user", is_hero=False, frame_id=frame_id)
+            scene.add_quad_card(x + 480, y + 130, 200, 55, "Revisión Comercial", "Scoring de Crédito", badge="STEP 2", icon="card", is_hero=False, frame_id=frame_id)
+            scene.add_quad_card(x + 720, y + 215, 220, 60, "Aprovisiona Tenant", "K8s Namespace", badge="HERO CORE", icon="server", is_hero=True, frame_id=frame_id)
+            scene.add_quad_card(x + 980, y + 300, 200, 55, "Factura Emitida", "Stripe Invoice", badge="STEP 4", icon="card", is_hero=False, frame_id=frame_id)
+            scene.add_quad_card(x + 1220, y + 45, 180, 55, "Acceso Concedido", "Notificación Email", badge="DONE", icon="laptop", is_hero=False, frame_id=frame_id)
+            scene.add_arrow(x + 440, y + 72, x + 480, y + 155, stroke="#475569", frame_id=frame_id)
+            scene.add_arrow(x + 680, y + 155, x + 720, y + 245, stroke="#B91C1C", stroke_w=1.8, frame_id=frame_id)
+            scene.add_arrow(x + 940, y + 245, x + 980, y + 325, stroke="#475569", frame_id=frame_id)
+            scene.add_arrow(x + 1180, y + 325, x + 1220, y + 72, stroke="#15803D", stroke_w=1.8, frame_id=frame_id)
+            return
+
+        lane_names: List[str] = []
+        steps_seq: List[Tuple[int, Dict[str, Any]]] = []
+        if isinstance(raw_lanes, list) and raw_lanes and isinstance(raw_lanes[0], dict) and (raw_lanes[0].get("steps") or raw_lanes[0].get("entities") or raw_lanes[0].get("items")):
+            for li, lr in enumerate(raw_lanes[:4]):
+                lane_names.append(str(lr.get("name") or lr.get("title") or f"CARRIL {li + 1}").upper()[:22])
+                for st in (lr.get("steps") or lr.get("entities") or lr.get("items") or []):
+                    steps_seq.append((li, cls._norm_item(st, len(steps_seq))))
+        else:
+            groups: Dict[str, int] = {}
+            for idx, it in enumerate(items[:8]):
+                g = str(it.get("group") or it["raw"].get("lane") or it["role"] or "FLUJO").upper()[:20]
+                if g not in groups and len(groups) < 4:
+                    groups[g] = len(groups)
+                li = groups.get(g, idx % max(1, len(groups)))
+                steps_seq.append((li, it))
+            lane_names = list(groups.keys()) or ["ETAPA 1", "ETAPA 2"]
+            if len(lane_names) == 1 and len(steps_seq) >= 3:
+                lane_names = ["1. INGRESO / ENTRADA", "2. PROCESO CORE", "3. VALIDACIÓN & SALIDA"]
+                steps_seq = [(min(2, (i * 3) // len(steps_seq)), st) for i, (_, st) in enumerate(steps_seq)]
+
+        lane_h = max(86.0, (h - 60.0) / max(1, len(lane_names)))
+        for li, lname in enumerate(lane_names):
+            ly = y + 30.0 + li * lane_h
+            scene.add_rect(x + 40.0, ly, w - 80.0, lane_h, bg="#FFFFFF" if li % 2 == 0 else "#F8FAFC", stroke="#CBD5E1", stroke_w=1.0, frame_id=frame_id)
+            scene.add_rect(x + 40.0, ly, 180.0, lane_h, bg="#F1F5F9", stroke="#CBD5E1", stroke_w=1.0, frame_id=frame_id)
+            t_ln = scene.add_text(x + 52.0, ly + (lane_h * 0.5) - 9.0, lname, font_size=10, font_family=3, color="#334155", frame_id=frame_id)
+            t_ln["width"] = 156.0
+
+        n_st = max(1, len(steps_seq))
+        avail_w = max(500.0, w - 300.0)
+        slot_step = avail_w / n_st
+        cw = min(210.0, max(145.0, slot_step - 38.0))
+        placed: List[Tuple[float, float, float, float, bool]] = []
+        for idx, (li, st) in enumerate(steps_seq):
+            sx = x + 245.0 + idx * slot_step
+            ly = y + 30.0 + li * lane_h
+            sy = ly + max(8.0, (lane_h - 66.0) * 0.5)
+            ch = min(74.0, lane_h - 14.0)
+            scene.add_quad_card(sx, sy, cw, ch, st["label"], st["sub"] or f"Paso {idx + 1}", badge="CORE" if st["is_hero"] else f"STEP {idx + 1}", is_hero=st["is_hero"], frame_id=frame_id)
+            placed.append((sx, sy, cw, ch, st["is_hero"]))
+        for idx in range(len(placed) - 1):
+            x1, y1, w1, h1, is_h = placed[idx]
+            x2, y2, w2, h2, _ = placed[idx + 1]
+            scene.add_arrow(x1 + w1, y1 + h1 * 0.5, x2, y2 + h2 * 0.5, stroke="#B91C1C" if is_h else "#475569", stroke_w=1.8 if is_h else 1.5, frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 08. QUADRANT (Two-Axis Positioning)
     # -----------------------------------------------------------------------------------------------
-    @staticmethod
-    def render_quadrant(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
+    @classmethod
+    def render_quadrant(cls, scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                        frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                        title: Optional[str] = None):
         cx = x + (w * 0.5)
         cy = y + (h * 0.5)
-        
-        # 4 Quadrants Background
-        scene.add_rect(x + 40, y + 40, (w - 80) * 0.5, (h - 80) * 0.5, bg="#FFF5F2", stroke="#CBD5E1", stroke_w=1.0, frame_id=frame_id) # Top-Left DO FIRST (Hero)
-        scene.add_rect(cx, y + 40, (w - 80) * 0.5, (h - 80) * 0.5, bg="#FFFFFF", stroke="#CBD5E1", stroke_w=1.0, frame_id=frame_id) # Top-Right MAJOR
-        scene.add_rect(x + 40, cy, (w - 80) * 0.5, (h - 80) * 0.5, bg="#FFFFFF", stroke="#CBD5E1", stroke_w=1.0, frame_id=frame_id) # Bottom-Left QUICK
-        scene.add_rect(cx, cy, (w - 80) * 0.5, (h - 80) * 0.5, bg="#F8FAFC", stroke="#CBD5E1", stroke_w=1.0, frame_id=frame_id) # Bottom-Right THANKLESS
-        
-        # Main Axes
+        qw = (w - 80) * 0.5
+        qh = (h - 80) * 0.5
+
+        p = payload or {}
+        q_titles = p.get("quadrants") or [
+            "DO FIRST (HIGH IMPACT · LOW EFFORT)",
+            "MAJOR PROJECTS (HIGH IMPACT · HIGH EFFORT)",
+            "QUICK WINS (LOW IMPACT · LOW EFFORT)",
+            "LOW PRIORITY (LOW IMPACT · HIGH EFFORT)",
+        ]
+        q_labels = [str(qt.get("title") or qt.get("label") or f"Q{qi+1}") if isinstance(qt, dict) else str(qt) for qi, qt in enumerate(q_titles[:4])]
+        while len(q_labels) < 4:
+            q_labels.append(f"CUADRANTE {len(q_labels) + 1}")
+
+        scene.add_rect(x + 40, y + 40, qw, qh, bg="#FFF5F2", stroke="#CBD5E1", stroke_w=1.0, frame_id=frame_id)
+        scene.add_rect(cx, y + 40, qw, qh, bg="#FFFFFF", stroke="#CBD5E1", stroke_w=1.0, frame_id=frame_id)
+        scene.add_rect(x + 40, cy, qw, qh, bg="#FFFFFF", stroke="#CBD5E1", stroke_w=1.0, frame_id=frame_id)
+        scene.add_rect(cx, cy, qw, qh, bg="#F8FAFC", stroke="#CBD5E1", stroke_w=1.0, frame_id=frame_id)
+
         scene.add_line(x + 40, cy, x + w - 40, cy, stroke="#0F172A", stroke_w=2.0, frame_id=frame_id)
         scene.add_line(cx, y + 40, cx, y + h - 40, stroke="#0F172A", stroke_w=2.0, frame_id=frame_id)
-        
-        # Quadrant Labels
-        scene.add_text(x + 60, y + 60, "DO FIRST (HIGH IMPACT · LOW EFFORT)", font_size=11, font_family=3, color="#D93829", frame_id=frame_id)
-        scene.add_text(cx + 20, y + 60, "MAJOR PROJECTS (HIGH IMPACT · HIGH EFFORT)", font_size=11, font_family=3, color="#475569", frame_id=frame_id)
-        scene.add_text(x + 60, cy + 20, "QUICK WINS (LOW IMPACT · LOW EFFORT)", font_size=11, font_family=3, color="#475569", frame_id=frame_id)
-        scene.add_text(cx + 20, cy + 20, "THANKLESS TASKS (LOW IMPACT · HIGH EFFORT)", font_size=11, font_family=3, color="#94A3B8", frame_id=frame_id)
-        
-        # Plotted Data Points
-        points = [
-            ("Auto-Repair Engine", x + 160, y + 140, True),
-            ("SVG High-Fidelity Export", x + 340, y + 180, True),
-            ("Kafka Pipeline Migration", cx + 220, y + 130, False),
-            ("CI Regression Suite", cx + 450, y + 200, False),
-            ("Fix Footer Padding", x + 200, cy + 120, False),
-            ("Legacy Script Refactor", cx + 320, cy + 140, False)
-        ]
+
+        scene.add_text(x + 60, y + 58, q_labels[0][:42], font_size=11, font_family=3, color="#B91C1C", frame_id=frame_id)
+        scene.add_text(cx + 20, y + 58, q_labels[1][:42], font_size=11, font_family=3, color="#475569", frame_id=frame_id)
+        scene.add_text(x + 60, cy + 18, q_labels[2][:42], font_size=11, font_family=3, color="#475569", frame_id=frame_id)
+        scene.add_text(cx + 20, cy + 18, q_labels[3][:42], font_size=11, font_family=3, color="#475569", frame_id=frame_id)
+
+        raw_pts = p.get("points")
+        items = cls._extract_items(payload)
+        if not raw_pts and not items:
+            points = [
+                ("Auto-Repair Engine", x + 160, y + 140, True),
+                ("SVG High-Fidelity Export", x + 340, y + 180, True),
+                ("Kafka Pipeline Migration", cx + 220, y + 130, False),
+                ("CI Regression Suite", cx + 450, y + 200, False),
+                ("Fix Footer Padding", x + 200, cy + 120, False),
+                ("Legacy Script Refactor", cx + 320, cy + 140, False),
+            ]
+        else:
+            src_pts = raw_pts if isinstance(raw_pts, list) and raw_pts else items
+            origins = [(x + 70.0, y + 95.0), (cx + 35.0, y + 95.0), (x + 70.0, cy + 52.0), (cx + 35.0, cy + 52.0)]
+            q_counts = [0, 0, 0, 0]
+            points = []
+            for idx, pt in enumerate(src_pts[:8]):
+                norm = cls._norm_item(pt, idx)
+                qi = int(norm["raw"].get("quadrant", idx % 4)) % 4
+                cnt_q = q_counts[qi]
+                q_counts[qi] += 1
+                ox, oy = origins[qi]
+                px = ox + (cnt_q % 2) * max(160.0, (qw - 80.0) * 0.45)
+                py = oy + (cnt_q // 2) * 52.0
+                points.append((norm["label"][:32], px, py, norm["is_hero"] or qi == 0))
+
         for label, px, py, is_hero in points:
-            col = "#D93829" if is_hero else "#2563EB"
+            col = "#B91C1C" if is_hero else "#1D4ED8"
             scene.add_ellipse(px - 6, py - 6, 12, 12, bg=col, stroke="#FFFFFF", stroke_w=1.5, frame_id=frame_id)
             scene.add_text(px + 12, py - 7, label, font_size=11, font_family=2, color="#0F172A", frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 09. NESTED (Hierarchy by Containment)
     # -----------------------------------------------------------------------------------------------
-    @staticmethod
-    def render_nested(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
-        # Nivel 1: Workspace
-        scene.add_rect(x + 40, y + 30, w - 80, h - 60, bg="#F8FAFC", stroke="#64748B", stroke_w=1.5, roundness_type=3, frame_id=frame_id)
-        scene.add_text(x + 60, y + 45, "WORKSPACE ROOT (/Users/sketion-engine)", font_size=12, font_family=3, color="#0F172A", frame_id=frame_id)
-        
-        # Nivel 2: .agents/ Directory
-        scene.add_rect(x + 80, y + 80, w - 160, h - 130, bg="#FFFFFF", stroke="#94A3B8", stroke_w=1.2, roundness_type=3, frame_id=frame_id)
-        scene.add_text(x + 100, y + 95, "CUSTOMIZATION ROOT (.agents/)", font_size=11, font_family=3, color="#475569", frame_id=frame_id)
-        
-        # Nivel 3: skills/ Directory
-        scene.add_rect(x + 120, y + 130, w - 240, h - 200, bg="#F1F5F9", stroke="#CBD5E1", stroke_w=1.0, roundness_type=3, frame_id=frame_id)
-        scene.add_text(x + 140, y + 145, "SKILLS BUNDLE (skills/sketion-diagram-design/)", font_size=11, font_family=3, color="#475569", frame_id=frame_id)
-        
-        # Nivel 4: SKILL.md (Hero Content)
-        scene.add_rect(x + 160, y + 180, w - 320, h - 270, bg="#FFF5F2", stroke="#D93829", stroke_w=2.0, roundness_type=3, frame_id=frame_id)
-        scene.add_text(x + 180, y + 198, "CORE MANIFEST (SKILL.md) — 100% ZERO EMOJIS & STRICT VERTICAL ZONING", font_size=12, font_family=3, color="#D93829", frame_id=frame_id)
-        scene.add_text(x + 180, y + 230, "• Composition Core (Frozen) · IA Ranking · Adaptive Rendering · Visual Consistency VCS 97.7", font_size=11, font_family=2, color="#334155", frame_id=frame_id)
+    @classmethod
+    def render_nested(cls, scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                      frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                      title: Optional[str] = None):
+        items = cls._extract_items(payload, keys=("levels", "layers", "entities", "items", "nodes"), limit=4)
+        if not items:
+            scene.add_rect(x + 40, y + 30, w - 80, h - 60, bg="#F8FAFC", stroke="#475569", stroke_w=1.5, roundness_type=3, frame_id=frame_id)
+            scene.add_text(x + 60, y + 45, "WORKSPACE ROOT (/Users/sketion-engine)", font_size=12, font_family=3, color="#0F172A", frame_id=frame_id)
+            scene.add_rect(x + 80, y + 80, w - 160, h - 130, bg="#FFFFFF", stroke="#64748B", stroke_w=1.2, roundness_type=3, frame_id=frame_id)
+            scene.add_text(x + 100, y + 95, "CUSTOMIZATION ROOT (.agents/)", font_size=11, font_family=3, color="#475569", frame_id=frame_id)
+            scene.add_rect(x + 120, y + 130, w - 240, h - 200, bg="#F1F5F9", stroke="#94A3B8", stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+            scene.add_text(x + 140, y + 145, "SKILLS BUNDLE (skills/sketion-diagram-design/)", font_size=11, font_family=3, color="#475569", frame_id=frame_id)
+            scene.add_rect(x + 160, y + 180, w - 320, h - 270, bg="#FFF5F2", stroke="#B91C1C", stroke_w=2.0, roundness_type=3, frame_id=frame_id)
+            scene.add_text(x + 180, y + 198, "CORE MANIFEST (SKILL.md) — 100% ZERO EMOJIS & STRICT VERTICAL ZONING", font_size=12, font_family=3, color="#B91C1C", frame_id=frame_id)
+            scene.add_text(x + 180, y + 230, "• Composition Core · IA Ranking · Adaptive Rendering · Visual Consistency", font_size=11, font_family=2, color="#334155", frame_id=frame_id)
+            return
+
+        styles = [("#F8FAFC", "#475569", "#0F172A", 1.5), ("#FFFFFF", "#64748B", "#475569", 1.2), ("#F1F5F9", "#94A3B8", "#334155", 1.2)]
+        n_lvl = len(items[:4])
+        for idx, it in enumerate(items[:4]):
+            is_inner = (idx == n_lvl - 1)
+            inset = 40.0 + idx * 38.0
+            top_off = 30.0 + idx * 48.0
+            bw = max(260.0, w - inset * 2.0)
+            bh = max(90.0, h - top_off - 30.0 - (n_lvl - 1 - idx) * 20.0)
+            bg, strk, tcol, sw = ("#FFF5F2", "#B91C1C", "#B91C1C", 2.0) if is_inner else styles[idx % len(styles)]
+            scene.add_rect(x + inset, y + top_off, bw, bh, bg=bg, stroke=strk, stroke_w=sw, roundness_type=3, frame_id=frame_id)
+            scene.add_text(x + inset + 18.0, y + top_off + 14.0, f"NIVEL {idx + 1}: {it['label'].upper()}", font_size=12 if (idx == 0 or is_inner) else 11, font_family=3, color=tcol, frame_id=frame_id)
+            if is_inner and it["sub"]:
+                scene.add_text(x + inset + 18.0, y + top_off + 44.0, f"• {it['sub']}", font_size=11, font_family=2, color="#334155", frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 10. TREE (Parent -> Children Branching)
     # -----------------------------------------------------------------------------------------------
-    @staticmethod
-    def render_tree(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
+    @classmethod
+    def render_tree(cls, scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                    frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                    title: Optional[str] = None):
         cx = x + (w * 0.5)
-        # Root Node
-        scene.add_quad_card(cx - 150, y + 30, 300, 65, "Sketion Skill Taxonomy", "Root Customization", badge="ROOT", icon="server", is_hero=True, frame_id=frame_id)
-        
-        # Level 1 Categories
-        cats = [
-            ("Visual Intelligence", cx - 460),
-            ("Layout & Matrix", cx - 50),
-            ("Quality & Exporters", cx + 360)
-        ]
-        for cname, cpx in cats:
-            scene.add_rect(cpx - 110, y + 150, 220, 50, bg="#F1F5F9", stroke="#CBD5E1", stroke_w=1.5, roundness_type=3, frame_id=frame_id)
-            scene.add_text(cpx - 90, y + 166, cname, font_size=12, font_family=2, color="#0F172A", frame_id=frame_id)
-            # Orthogonal connector from root
-            scene.add_line(cx, y + 95, cx, y + 120, stroke="#94A3B8", frame_id=frame_id)
-            scene.add_line(cx, y + 120, cpx, y + 120, stroke="#94A3B8", frame_id=frame_id)
-            scene.add_arrow(cpx, y + 120, cpx, y + 150, stroke="#94A3B8", frame_id=frame_id)
-            
-            # Level 2 Leaves
-            leaves = ["Module A", "Module B"]
-            for l_idx, lf in enumerate(leaves):
-                lpx = cpx - 80 + l_idx * 90
-                scene.add_rect(lpx - 35, y + 250, 70, 35, bg="#FFFFFF", stroke="#E2E8F0", stroke_w=1.0, roundness_type=3, frame_id=frame_id)
-                scene.add_text(lpx - 28, y + 260, lf, font_size=10, font_family=3, color="#64748B", frame_id=frame_id)
-                scene.add_arrow(cpx, y + 200, lpx, y + 250, stroke="#CBD5E1", frame_id=frame_id)
+        p = payload or {}
+        root_raw = p.get("root")
+        branches_raw = p.get("branches")
+        items = cls._extract_items(payload)
+
+        if not root_raw and not branches_raw and not items:
+            scene.add_quad_card(cx - 150, y + 30, 300, 65, "Sketion Skill Taxonomy", "Root Customization", badge="ROOT", icon="server", is_hero=True, frame_id=frame_id)
+            cats = [("Visual Intelligence", cx - 460), ("Layout & Matrix", cx - 50), ("Quality & Exporters", cx + 360)]
+            for cname, cpx in cats:
+                scene.add_rect(cpx - 110, y + 150, 220, 50, bg="#F1F5F9", stroke="#CBD5E1", stroke_w=1.5, roundness_type=3, frame_id=frame_id)
+                scene.add_text(cpx - 90, y + 166, cname, font_size=12, font_family=2, color="#0F172A", frame_id=frame_id)
+                scene.add_line(cx, y + 95, cx, y + 120, stroke="#64748B", frame_id=frame_id)
+                scene.add_line(cx, y + 120, cpx, y + 120, stroke="#64748B", frame_id=frame_id)
+                scene.add_arrow(cpx, y + 120, cpx, y + 150, stroke="#64748B", frame_id=frame_id)
+                for l_idx, lf in enumerate(["Module A", "Module B"]):
+                    lpx = cpx - 80 + l_idx * 90
+                    scene.add_rect(lpx - 35, y + 250, 70, 35, bg="#FFFFFF", stroke="#CBD5E1", stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+                    scene.add_text(lpx - 28, y + 260, lf, font_size=10, font_family=3, color="#475569", frame_id=frame_id)
+                    scene.add_arrow(cpx, y + 200, lpx, y + 250, stroke="#64748B", frame_id=frame_id)
+            return
+
+        root_lbl = str(root_raw.get("title") or root_raw.get("label") or root_raw) if isinstance(root_raw, dict) else (str(root_raw) if root_raw else (items[0]["label"] if items else str(title or "Root")))
+        root_sub = str(root_raw.get("sub") or "Nodo Raíz") if isinstance(root_raw, dict) else (items[0]["sub"] if items else "Taxonomía")
+        scene.add_quad_card(cx - 160, y + 25, 320, 70, root_lbl, root_sub or "Raíz", badge="ROOT", icon="server", is_hero=True, frame_id=frame_id)
+
+        branches: List[Tuple[str, List[str]]] = []
+        if isinstance(branches_raw, list) and branches_raw:
+            for br in branches_raw[:4]:
+                if isinstance(br, dict):
+                    branches.append((str(br.get("title") or br.get("label") or "Rama"), [str(lf.get("label") or lf) if isinstance(lf, dict) else str(lf) for lf in (br.get("leaves") or [])[:3]]))
+                else:
+                    branches.append((str(br), []))
+        else:
+            rest = items[1:] if len(items) > 1 else items
+            n_b = min(4, max(2, min(len(rest), 3)))
+            for bi in range(n_b):
+                chunk = rest[bi::n_b]
+                if chunk:
+                    branches.append((chunk[0]["label"], [c["label"] for c in chunk[1:3]]))
+
+        n_br = max(1, len(branches))
+        br_span = max(320.0, w - 160.0)
+        br_gap = 28.0
+        bw = min(260.0, (br_span - (n_br - 1) * br_gap) / n_br)
+        start_bx = cx - (n_br * bw + (n_br - 1) * br_gap) * 0.5
+        for bi, (b_lbl, leaves) in enumerate(branches):
+            bx = start_bx + bi * (bw + br_gap)
+            bcx = bx + bw * 0.5
+            scene.add_rect(bx, y + 150, bw, 56, bg="#F1F5F9", stroke="#64748B", stroke_w=1.5, roundness_type=3, frame_id=frame_id)
+            t_b = scene.add_text(bx + 10, y + 166, _wrap_text(b_lbl, bw - 20.0, 12), font_size=12, font_family=2, color="#0F172A", align="center", frame_id=frame_id)
+            t_b["width"] = max(50.0, bw - 20.0)
+            scene.add_line(cx, y + 95, cx, y + 122, stroke="#475569", frame_id=frame_id)
+            scene.add_line(cx, y + 122, bcx, y + 122, stroke="#475569", frame_id=frame_id)
+            scene.add_arrow(bcx, y + 122, bcx, y + 150, stroke="#475569", frame_id=frame_id)
+            if leaves:
+                lw = min(130.0, max(78.0, (bw - (len(leaves) - 1) * 10.0) / len(leaves)))
+                l_start = bcx - (len(leaves) * lw + (len(leaves) - 1) * 10.0) * 0.5
+                for li, lf in enumerate(leaves):
+                    lx = l_start + li * (lw + 10.0)
+                    scene.add_rect(lx, y + 255, lw, 46, bg="#FFFFFF", stroke="#CBD5E1", stroke_w=1.2, roundness_type=3, frame_id=frame_id)
+                    t_l = scene.add_text(lx + 6, y + 266, _wrap_text(lf, lw - 12.0, 10), font_size=10, font_family=3, color="#334155", align="center", frame_id=frame_id)
+                    t_l["width"] = max(40.0, lw - 12.0)
+                    scene.add_arrow(bcx, y + 206, lx + lw * 0.5, y + 255, stroke="#475569", frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 11. ORG CHART (Ownership + Routing)
     # -----------------------------------------------------------------------------------------------
-    @staticmethod
-    def render_org_chart(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
+    @classmethod
+    def render_org_chart(cls, scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                         frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                         title: Optional[str] = None):
         cx = x + (w * 0.5)
-        # Top Exec
-        scene.add_actor_node(cx - 130, y + 30, 260, 65, "Alex Vance", role="VP OF PLATFORM ENGINEERING", icon="user", is_hero=True, frame_id=frame_id)
-        
-        # Leads
-        leads = [
-            ("Core Architecture", "LEAD ARCHITECT", cx - 420),
-            ("Data Infrastructure", "DATA PLATFORM LEAD", cx),
-            ("Security & SRE", "HEAD OF INFRASEC", cx + 420)
-        ]
-        for lname, lrole, lx in leads:
-            scene.add_actor_node(lx - 120, y + 160, 240, 60, lname, role=lrole, icon="user", is_hero=False, frame_id=frame_id)
-            scene.add_line(cx, y + 95, cx, y + 130, stroke="#94A3B8", frame_id=frame_id)
-            scene.add_line(cx, y + 130, lx, y + 130, stroke="#94A3B8", frame_id=frame_id)
-            scene.add_arrow(lx, y + 130, lx, y + 160, stroke="#94A3B8", frame_id=frame_id)
-            
-            # Pod members
-            scene.add_rect(lx - 100, y + 260, 200, 45, bg="#F8FAFC", stroke="#CBD5E1", stroke_w=1.0, roundness_type=3, frame_id=frame_id)
-            scene.add_text(lx - 80, y + 274, "Squad Pod (4 Engineers)", font_size=11, font_family=2, color="#475569", frame_id=frame_id)
-            scene.add_arrow(lx, y + 220, lx, y + 260, stroke="#CBD5E1", frame_id=frame_id)
+        items = cls._extract_items(payload)
+        if not items:
+            scene.add_actor_node(cx - 130, y + 30, 260, 65, "Alex Vance", role="VP OF PLATFORM ENGINEERING", icon="user", is_hero=True, frame_id=frame_id)
+            leads = [("Core Architecture", "LEAD ARCHITECT", cx - 420), ("Data Infrastructure", "DATA PLATFORM LEAD", cx), ("Security & SRE", "HEAD OF INFRASEC", cx + 420)]
+            for lname, lrole, lx in leads:
+                scene.add_actor_node(lx - 120, y + 160, 240, 60, lname, role=lrole, icon="user", is_hero=False, frame_id=frame_id)
+                scene.add_line(cx, y + 95, cx, y + 130, stroke="#64748B", frame_id=frame_id)
+                scene.add_line(cx, y + 130, lx, y + 130, stroke="#64748B", frame_id=frame_id)
+                scene.add_arrow(lx, y + 130, lx, y + 160, stroke="#64748B", frame_id=frame_id)
+                scene.add_rect(lx - 100, y + 260, 200, 45, bg="#F8FAFC", stroke="#CBD5E1", stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+                scene.add_text(lx - 80, y + 274, "Squad Pod (4 Engineers)", font_size=11, font_family=2, color="#475569", frame_id=frame_id)
+                scene.add_arrow(lx, y + 220, lx, y + 260, stroke="#64748B", frame_id=frame_id)
+            return
+
+        head = items[0]
+        scene.add_actor_node(cx - 145, y + 25, 290, 72, head["label"], role=head["sub"] or "DIRECCIÓN PRINCIPAL", icon="user", is_hero=True, frame_id=frame_id)
+        leads_src = items[1:4] if len(items) > 1 else [head]
+        pods_src = items[4:]
+        n_ld = len(leads_src)
+        ld_gap = 36.0
+        lw = min(260.0, (w - 120.0 - (n_ld - 1) * ld_gap) / max(1, n_ld))
+        start_lx = cx - (n_ld * lw + (n_ld - 1) * ld_gap) * 0.5
+        for li, ld in enumerate(leads_src):
+            lx = start_lx + li * (lw + ld_gap)
+            lcx = lx + lw * 0.5
+            scene.add_actor_node(lx, y + 155, lw, 68, ld["label"], role=ld["sub"] or f"ÁREA {li + 1}", icon="user", is_hero=False, frame_id=frame_id)
+            scene.add_line(cx, y + 97, cx, y + 126, stroke="#475569", frame_id=frame_id)
+            scene.add_line(cx, y + 126, lcx, y + 126, stroke="#475569", frame_id=frame_id)
+            scene.add_arrow(lcx, y + 126, lcx, y + 155, stroke="#475569", frame_id=frame_id)
+            pod = pods_src[li] if li < len(pods_src) else None
+            pod_lbl = pod["label"] if pod else f"Equipo {ld['label'][:16]}"
+            scene.add_rect(lx + 10, y + 265, max(120.0, lw - 20.0), 48, bg="#F8FAFC", stroke="#CBD5E1", stroke_w=1.2, roundness_type=3, frame_id=frame_id)
+            t_p = scene.add_text(lx + 18, y + 279, _wrap_text(pod_lbl, max(100.0, lw - 36.0), 11), font_size=11, font_family=2, color="#334155", frame_id=frame_id)
+            t_p["width"] = max(90.0, lw - 36.0)
+            scene.add_arrow(lcx, y + 223, lcx, y + 265, stroke="#475569", frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 12. VENN (Set Overlap)
     # -----------------------------------------------------------------------------------------------
-    @staticmethod
-    def render_venn(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
+    @classmethod
+    def render_venn(cls, scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                    frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                    title: Optional[str] = None):
         cx = x + (w * 0.5)
         cy = y + (h * 0.5)
         r = 160.0
-        
-        # Circle 1: Top (Desirability)
+        p = payload or {}
+        sets = p.get("sets") or cls._extract_items(payload, keys=("sets", "entities", "items", "nodes"), limit=4)
+        s_labels = [cls._norm_item(s, i)["label"] for i, s in enumerate((sets or [])[:3])] if sets else ["DESIRABLE\n(People Want It)", "FEASIBLE\n(We Can Build It)", "VIABLE\n(Business Succeeds)"]
+        while len(s_labels) < 3:
+            s_labels.append(f"CONJUNTO {len(s_labels) + 1}")
+        core_lbl = str(p.get("core") or p.get("center") or (cls._norm_item(sets[3], 3)["label"] if sets and len(sets) > 3 else ("SHIPPABLE PRODUCT" if not sets else (title or "INTERSECCIÓN CORE"))))
+
         scene.add_ellipse(cx - r, cy - 140, r * 2, r * 2, bg="transparent", stroke="#0F172A", stroke_w=1.8, frame_id=frame_id)
-        scene.add_text(cx - 50, cy - 110, "DESIRABLE\n(People Want It)", font_size=11, font_family=2, color="#0F172A", align="center", frame_id=frame_id)
+        scene.add_text(cx - 65, cy - 110, _wrap_text(s_labels[0], 130.0, 11), font_size=11, font_family=2, color="#0F172A", align="center", frame_id=frame_id)
 
-        # Circle 2: Bottom-Left (Feasibility)
         scene.add_ellipse(cx - r - 80, cy - 30, r * 2, r * 2, bg="transparent", stroke="#0F172A", stroke_w=1.8, frame_id=frame_id)
-        scene.add_text(cx - r - 60, cy + 70, "FEASIBLE\n(We Can Build It)", font_size=11, font_family=2, color="#0F172A", align="center", frame_id=frame_id)
+        scene.add_text(cx - r - 60, cy + 70, _wrap_text(s_labels[1], 130.0, 11), font_size=11, font_family=2, color="#0F172A", align="center", frame_id=frame_id)
 
-        # Circle 3: Bottom-Right (Viability)
         scene.add_ellipse(cx - r + 80, cy - 30, r * 2, r * 2, bg="transparent", stroke="#0F172A", stroke_w=1.8, frame_id=frame_id)
-        scene.add_text(cx + 70, cy + 70, "VIABLE\n(Business Succeeds)", font_size=11, font_family=2, color="#0F172A", align="center", frame_id=frame_id)
+        scene.add_text(cx + 60, cy + 70, _wrap_text(s_labels[2], 130.0, 11), font_size=11, font_family=2, color="#0F172A", align="center", frame_id=frame_id)
 
-        # Center Overlap Box (Hero)
-        scene.add_rect(cx - 65, cy - 15, 130, 45, bg="#FFF5F2", stroke="#B91C1C", stroke_w=2.0, roundness_type=3, frame_id=frame_id)
-        scene.add_text(cx - 50, cy - 2, "SHIPPABLE PRODUCT", font_size=10, font_family=3, color="#B91C1C", frame_id=frame_id)
+        bw = min(190.0, max(130.0, len(core_lbl) * 7.5 + 24.0))
+        scene.add_rect(cx - bw * 0.5, cy - 18, bw, 46, bg="#FFF5F2", stroke="#B91C1C", stroke_w=2.0, roundness_type=3, frame_id=frame_id)
+        t_c = scene.add_text(cx - bw * 0.5 + 10.0, cy - 3, core_lbl[:24], font_size=10, font_family=3, color="#B91C1C", align="center", frame_id=frame_id)
+        t_c["width"] = max(60.0, bw - 20.0)
 
     # -----------------------------------------------------------------------------------------------
     # 13. LAYER STACK (Stacked Abstraction Layers)
     # -----------------------------------------------------------------------------------------------
-    @staticmethod
-    def render_layer_stack(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
-        layers = [
-            ("L5", "UI Surface & Visual Shell", "React 19 · WebGL Canvas · DOM Shaders", False),
-            ("L4", "Agent Harness & Reasoning Core", "Intent Parser · Constraint Solver · Tree-of-Thought", True), # Hero
-            ("L3", "Prompt Layer & Context Window", "Token Budgeter · Prompt Cache · Embedding Index", False),
-            ("L2", "SDK & Client Driver", "Python 3.12 SDK · TypeScript Bridge · REST Proxy", False),
-            ("L1", "Model Weights & GPU Backend", "vLLM Cluster · FP8 Quantization · TensorRT-LLM", False)
-        ]
-        layer_h = (h - 70) / len(layers)
-        
-        for idx, (tier, title, sub, is_hero) in enumerate(layers):
+    @classmethod
+    def render_layer_stack(cls, scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                           frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                           title: Optional[str] = None):
+        items = cls._extract_items(payload, keys=("layers", "tiers", "entities", "items", "nodes"), limit=6)
+        if not items:
+            layers = [
+                ("L5", "UI Surface & Visual Shell", "React 19 · WebGL Canvas · DOM Shaders", False),
+                ("L4", "Agent Harness & Reasoning Core", "Intent Parser · Constraint Solver · Tree-of-Thought", True),
+                ("L3", "Prompt Layer & Context Window", "Token Budgeter · Prompt Cache · Embedding Index", False),
+                ("L2", "SDK & Client Driver", "Python 3.12 SDK · TypeScript Bridge · REST Proxy", False),
+                ("L1", "Model Weights & GPU Backend", "vLLM Cluster · FP8 Quantization · TensorRT-LLM", False)
+            ]
+        else:
+            cnt = len(items)
+            layers = [(f"L{cnt - idx}", it["label"], it["sub"] or f"Capa operativa {cnt - idx}", it["is_hero"]) for idx, it in enumerate(items)]
+        layer_h = (h - 70) / max(1, len(layers))
+
+        for idx, (tier, tit, sub, is_hero) in enumerate(layers):
             ly = y + 35 + idx * layer_h
             bg = "#FFF5F2" if is_hero else "#FFFFFF"
-            strk = "#D93829" if is_hero else "#CBD5E1"
+            strk = "#B91C1C" if is_hero else "#CBD5E1"
             scene.add_rect(x + 60, ly, w - 120, layer_h - 10, bg=bg, stroke=strk, stroke_w=2.0 if is_hero else 1.2, roundness_type=3, frame_id=frame_id)
-            
-            # Tier Badge
-            scene.add_rect(x + 75, ly + 8, 40, 24, bg="#FEE2E2" if is_hero else "#F1F5F9", stroke=strk, stroke_w=1.0, roundness_type=3, frame_id=frame_id)
-            scene.add_text(x + 85, ly + 13, tier, font_size=11, font_family=3, color="#D93829" if is_hero else "#475569", frame_id=frame_id)
-            
-            scene.add_text(x + 130, ly + 12, title.upper(), font_size=13, font_family=2, color="#0F172A", frame_id=frame_id)
-            scene.add_text(x + w - 460, ly + 14, sub, font_size=11, font_family=3, color="#64748B", frame_id=frame_id)
+            scene.add_rect(x + 75, ly + 8, 44, 24, bg="#FEE2E2" if is_hero else "#F1F5F9", stroke=strk, stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+            scene.add_text(x + 85, ly + 13, tier, font_size=11, font_family=3, color="#B91C1C" if is_hero else "#475569", frame_id=frame_id)
+            scene.add_text(x + 132, ly + 12, tit.upper()[:36], font_size=13, font_family=2, color="#0F172A", frame_id=frame_id)
+            scene.add_text(x + w - 460, ly + 14, sub[:52], font_size=11, font_family=3, color="#475569", frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 14. PYRAMID / FUNNEL (Ranked Hierarchy Slices)
     # -----------------------------------------------------------------------------------------------
-    @staticmethod
-    def render_pyramid_funnel(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
+    @classmethod
+    def render_pyramid_funnel(cls, scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                              frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                              title: Optional[str] = None):
         cx = x + (w * 0.5)
-        slices = [
-            ("4. FLAGSHIP ASSET", "1 Producto de Alto Impacto (Apex)", 280, True),
-            ("3. LONG-FORM GUIDES", "12 Guías Técnicas de Arquitectura", 460, False),
-            ("2. DEEP-DIVE ESSAYS", "85 Ensayos de Ingeniería", 680, False),
-            ("1. SHORT POSTS & SNIPPETS", "1,200 Micro-Publicaciones (Base)", 920, False)
-        ]
-        slice_h = (h - 70) / len(slices)
-        
+        items = cls._extract_items(payload, keys=("slices", "stages", "steps", "entities", "items", "nodes"), limit=6)
+        if not items:
+            slices = [
+                ("4. FLAGSHIP ASSET", "1 Producto de Alto Impacto (Apex)", 280.0, True),
+                ("3. LONG-FORM GUIDES", "12 Guías Técnicas de Arquitectura", 460.0, False),
+                ("2. DEEP-DIVE ESSAYS", "85 Ensayos de Ingeniería", 680.0, False),
+                ("1. SHORT POSTS & SNIPPETS", "1,200 Micro-Publicaciones (Base)", 920.0, False)
+            ]
+        else:
+            n = len(items)
+            slices = []
+            for idx, it in enumerate(items):
+                sw = min(w - 140.0, 320.0 + (idx * (min(w - 460.0, 620.0) / max(1, n - 1)))) if n > 1 else 460.0
+                slices.append((f"{idx + 1}. {it['label'].upper()}", it["sub"] or f"Nivel {idx + 1}", sw, it["is_hero"]))
+        slice_h = (h - 70) / max(1, len(slices))
+
         for idx, (tier, desc, sw, is_hero) in enumerate(slices):
             sy = y + 35 + idx * slice_h
             bg = "#FFF5F2" if is_hero else "#FFFFFF"
-            strk = "#D93829" if is_hero else "#CBD5E1"
+            strk = "#B91C1C" if is_hero else "#CBD5E1"
             scene.add_rect(cx - (sw * 0.5), sy, sw, slice_h - 10, bg=bg, stroke=strk, stroke_w=2.0 if is_hero else 1.2, roundness_type=3, frame_id=frame_id)
-            scene.add_text(cx - (sw * 0.5) + 20, sy + 12, tier, font_size=12, font_family=3, color="#D93829" if is_hero else "#0F172A", frame_id=frame_id)
-            scene.add_text(cx + (sw * 0.5) - 240, sy + 14, desc, font_size=11, font_family=2, color="#64748B", frame_id=frame_id)
+            scene.add_text(cx - (sw * 0.5) + 18, sy + 12, tier[:28], font_size=12, font_family=3, color="#B91C1C" if is_hero else "#0F172A", frame_id=frame_id)
+            scene.add_text(cx + (sw * 0.5) - min(240.0, sw * 0.45), sy + 14, desc[:28], font_size=11, font_family=2, color="#475569", frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 15. CONSULTANT 2X2 (Scenario Matrix · Named Cells)
     # -----------------------------------------------------------------------------------------------
-    @staticmethod
-    def render_consultant_2x2(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
+    @classmethod
+    def render_consultant_2x2(cls, scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                              frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                              title: Optional[str] = None):
         cell_w = (w - 120) * 0.5
         cell_h = (h - 90) * 0.5
-        
-        cells = [
-            ("DISTRIBUTED HUMANS", "Async-first, global hiring.\nSaaS-heavy, human-centric workflows.\nLow automation leverage.", x + 50, y + 40, False),
-            ("AGENT TEAMS (HERO TARGET)", "Autonomous AI agents execute.\nHumans steer and audit outcomes.\nUltra-high leverage per seat.", x + 70 + cell_w, y + 40, True),
-            ("OFFICE CLASSIC", "Co-located physical desks.\nManual paper and sync meetings.\nLegacy operations baseline.", x + 50, y + 55 + cell_h, False),
-            ("IN-PERSON + AI ASSISTANTS", "Smart offices with edge compute.\nHybrid workforce model.\nHigh tooling cost.", x + 70 + cell_w, y + 55 + cell_h, False)
-        ]
-        for title, body, cx, cy, is_hero in cells:
+        p = payload or {}
+        items = cls._extract_items(payload, keys=("cells", "quadrants", "scenarios", "entities", "items", "nodes"), limit=4)
+        coords = [(x + 50, y + 40), (x + 70 + cell_w, y + 40), (x + 50, y + 55 + cell_h), (x + 70 + cell_w, y + 55 + cell_h)]
+        if not items:
+            cells = [
+                ("DISTRIBUTED HUMANS", "Async-first, global hiring.\nSaaS-heavy, human-centric workflows.\nLow automation leverage.", coords[0][0], coords[0][1], False),
+                ("AGENT TEAMS (HERO TARGET)", "Autonomous AI agents execute.\nHumans steer and audit outcomes.\nUltra-high leverage per seat.", coords[1][0], coords[1][1], True),
+                ("OFFICE CLASSIC", "Co-located physical desks.\nManual paper and sync meetings.\nLegacy operations baseline.", coords[2][0], coords[2][1], False),
+                ("IN-PERSON + AI ASSISTANTS", "Smart offices with edge compute.\nHybrid workforce model.\nHigh tooling cost.", coords[3][0], coords[3][1], False)
+            ]
+        else:
+            while len(items) < 4:
+                items.append({"label": f"Escenario {len(items) + 1}", "sub": "Análisis comparativo", "is_hero": False, "raw": {}})
+            cells = []
+            for idx, it in enumerate(items[:4]):
+                cx_c, cy_c = coords[idx]
+                raw_items = it["raw"].get("items") if isinstance(it["raw"].get("items"), list) else None
+                body = "\n".join(str(x_it) for x_it in raw_items[:3]) if raw_items else (it["sub"] or "Análisis estratégico del escenario.")
+                cells.append((it["label"].upper(), _wrap_text(body, cell_w - 40.0, 11), cx_c, cy_c, it["is_hero"]))
+
+        for c_title, body, cx, cy, is_hero in cells:
             bg = "#FFF5F2" if is_hero else "#FFFFFF"
-            strk = "#D93829" if is_hero else "#CBD5E1"
+            strk = "#B91C1C" if is_hero else "#CBD5E1"
             scene.add_rect(cx, cy, cell_w, cell_h, bg=bg, stroke=strk, stroke_w=2.0 if is_hero else 1.2, roundness_type=3, frame_id=frame_id)
-            scene.add_text(cx + 20, cy + 18, title, font_size=13, font_family=3, color="#D93829" if is_hero else "#0F172A", frame_id=frame_id)
+            scene.add_text(cx + 20, cy + 18, c_title[:38], font_size=13, font_family=3, color="#B91C1C" if is_hero else "#0F172A", frame_id=frame_id)
             scene.add_text(cx + 20, cy + 50, body, font_size=11, font_family=2, color="#475569", frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 16. RADAR / SPIDER (Multi-Axis Comparison)
     # -----------------------------------------------------------------------------------------------
-    @staticmethod
-    def render_radar_spider(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
+    @classmethod
+    def render_radar_spider(cls, scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                           frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                           title: Optional[str] = None):
         cx = x + (w * 0.5)
         cy = y + (h * 0.5)
-        axes = ["LATENCY", "THROUGHPUT", "RESILIENCE", "SECURITY", "SIMPLICITY"]
+        p = payload or {}
+        raw_axes = p.get("axes")
+        items = cls._extract_items(payload, keys=("axes", "entities", "items", "nodes"), limit=6)
+        if isinstance(raw_axes, list) and len(raw_axes) >= 3:
+            axes = [str(a.get("label") or a.get("name") or a)[:20].upper() if isinstance(a, dict) else str(a)[:20].upper() for a in raw_axes[:6]]
+            scores = [float(a.get("score", 0.85)) if isinstance(a, dict) else float((p.get("scores") or [0.85] * 6)[min(i, len(p.get("scores") or [0.85]) - 1)]) for i, a in enumerate(raw_axes[:6])]
+        elif len(items) >= 3:
+            axes = [it["label"][:20].upper() for it in items[:6]]
+            scores = [float(it["raw"].get("score", 0.72 + (0.06 * ((i * 2) % 4)))) for i, it in enumerate(items[:6])]
+        else:
+            axes = ["LATENCY", "THROUGHPUT", "RESILIENCE", "SECURITY", "SIMPLICITY"]
+            scores = p.get("scores") or [0.95, 0.90, 0.85, 0.98, 0.80]
         rad = 140.0
-        
-        # Draw 3 Concentric Polygons
+
         for r_factor in [0.33, 0.66, 1.0]:
             poly_rad = rad * r_factor
             for i in range(len(axes)):
                 a1 = (i * 2 * math.pi / len(axes)) - (math.pi / 2)
                 a2 = ((i + 1) * 2 * math.pi / len(axes)) - (math.pi / 2)
-                x1, y1 = cx + poly_rad * math.cos(a1), cy + poly_rad * math.sin(a1)
-                x2, y2 = cx + poly_rad * math.cos(a2), cy + poly_rad * math.sin(a2)
-                scene.add_line(x1, y1, x2, y2, stroke="#CBD5E1", stroke_w=1.0, dashed=True, frame_id=frame_id)
-        
-        # Radial Spoke Lines & Labels
+                scene.add_line(cx + poly_rad * math.cos(a1), cy + poly_rad * math.sin(a1), cx + poly_rad * math.cos(a2), cy + poly_rad * math.sin(a2), stroke="#CBD5E1", stroke_w=1.0, dashed=True, frame_id=frame_id)
+
         for i, ax_name in enumerate(axes):
             angle = (i * 2 * math.pi / len(axes)) - (math.pi / 2)
-            spoke_x = cx + rad * math.cos(angle)
-            spoke_y = cy + rad * math.sin(angle)
-            scene.add_line(cx, cy, spoke_x, spoke_y, stroke="#94A3B8", stroke_w=1.2, frame_id=frame_id)
-            lx = cx + (rad + 30) * math.cos(angle) - 30
-            ly = cy + (rad + 20) * math.sin(angle) - 8
+            scene.add_line(cx, cy, cx + rad * math.cos(angle), cy + rad * math.sin(angle), stroke="#64748B", stroke_w=1.2, frame_id=frame_id)
+            lx = cx + (rad + 32) * math.cos(angle) - 34
+            ly = cy + (rad + 22) * math.sin(angle) - 8
             scene.add_text(lx, ly, ax_name, font_size=11, font_family=3, color="#0F172A", frame_id=frame_id)
-            
-        # Target System Overlay Polygon (Hero)
-        scores = [0.95, 0.90, 0.85, 0.98, 0.80]
+
         poly_pts = []
-        for i, sc in enumerate(scores):
+        for i in range(len(axes)):
+            sc = max(0.15, min(1.0, float(scores[i % len(scores)])))
             angle = (i * 2 * math.pi / len(axes)) - (math.pi / 2)
             poly_pts.append((cx + (rad * sc) * math.cos(angle), cy + (rad * sc) * math.sin(angle)))
         for i in range(len(poly_pts)):
             p1 = poly_pts[i]
             p2 = poly_pts[(i + 1) % len(poly_pts)]
-            scene.add_line(p1[0], p1[1], p2[0], p2[1], stroke="#D93829", stroke_w=2.2, frame_id=frame_id)
-            scene.add_ellipse(p1[0] - 4, p1[1] - 4, 8, 8, bg="#D93829", stroke="#FFFFFF", stroke_w=1.5, frame_id=frame_id)
+            scene.add_line(p1[0], p1[1], p2[0], p2[1], stroke="#B91C1C", stroke_w=2.2, frame_id=frame_id)
+            scene.add_ellipse(p1[0] - 4, p1[1] - 4, 8, 8, bg="#B91C1C", stroke="#FFFFFF", stroke_w=1.5, frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 17. LOOP / FLYWHEEL (Stations Around a Hub)
     # -----------------------------------------------------------------------------------------------
-    @staticmethod
-    def render_loop_flywheel(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
+    @classmethod
+    def render_loop_flywheel(cls, scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                             frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                             title: Optional[str] = None):
         cx = x + (w * 0.5)
         cy = y + (h * 0.5)
-        
-        # Center Hub
-        scene.add_quad_card(cx - 120, cy - 50, 240, 100, "Core Flywheel Engine", "Self-Reinforcing Growth", badge="ENGINE", icon="server", is_hero=True, frame_id=frame_id)
-        
-        stations = [
-            ("1. Freemium Inbound", "Viral Organic Acquisition", cx, cy - 170),
-            ("2. Fast Time-to-Value", "Interactive Onboarding", cx + 360, cy),
-            ("3. Paid Expansion", "Stripe Self-Serve Upgrades", cx, cy + 170),
-            ("4. Multi-Seat Advocacy", "Word-of-Mouth Referral", cx - 360, cy)
-        ]
-        for name, sub, sx, sy in stations:
-            scene.add_quad_card(sx - 110, sy - 40, 220, 80, name, sub, badge="STATION", icon="laptop", is_hero=False, frame_id=frame_id)
-        
-        # Circular Perimeter Connectors
-        scene.add_arrow(cx + 120, cy - 140, cx + 240, cy - 50, stroke="#D93829", stroke_w=1.8, frame_id=frame_id)
-        scene.add_arrow(cx + 240, cy + 50, cx + 120, cy + 140, stroke="#D93829", stroke_w=1.8, frame_id=frame_id)
-        scene.add_arrow(cx - 120, cy + 140, cx - 240, cy + 50, stroke="#D93829", stroke_w=1.8, frame_id=frame_id)
-        scene.add_arrow(cx - 240, cy - 50, cx - 120, cy - 140, stroke="#D93829", stroke_w=1.8, frame_id=frame_id)
+        items = cls._extract_items(payload, keys=("stations", "steps", "entities", "items", "nodes"), limit=6)
+        if not items:
+            scene.add_quad_card(cx - 120, cy - 50, 240, 100, "Core Flywheel Engine", "Self-Reinforcing Growth", badge="ENGINE", icon="server", is_hero=True, frame_id=frame_id)
+            stations = [
+                ("1. Freemium Inbound", "Viral Organic Acquisition", cx, cy - 170),
+                ("2. Fast Time-to-Value", "Interactive Onboarding", cx + 360, cy),
+                ("3. Paid Expansion", "Stripe Self-Serve Upgrades", cx, cy + 170),
+                ("4. Multi-Seat Advocacy", "Word-of-Mouth Referral", cx - 360, cy)
+            ]
+            for name, sub, sx, sy in stations:
+                scene.add_quad_card(sx - 110, sy - 40, 220, 80, name, sub, badge="STATION", icon="laptop", is_hero=False, frame_id=frame_id)
+            for p_arr in ((cx + 120, cy - 140, cx + 240, cy - 50), (cx + 240, cy + 50, cx + 120, cy + 140), (cx - 120, cy + 140, cx - 240, cy + 50), (cx - 240, cy - 50, cx - 120, cy - 140)):
+                scene.add_arrow(*p_arr, stroke="#B91C1C", stroke_w=1.8, frame_id=frame_id)
+            return
+
+        hub = next((it for it in items if it["is_hero"]), items[0])
+        st_items = [it for it in items if it is not hub] or items
+        scene.add_quad_card(cx - 125, cy - 48, 250, 96, str(title or hub["label"]), hub["sub"] or "Núcleo del Ciclo", badge="CORE LOOP", icon="server", is_hero=True, frame_id=frame_id)
+        n_st = min(6, max(2, len(st_items)))
+        rx, ry_orb = min(370.0, w * 0.29), min(175.0, h * 0.36)
+        centers = []
+        for idx, it in enumerate(st_items[:n_st]):
+            ang = (idx * 2.0 * math.pi / n_st) - (math.pi / 2.0)
+            sx = cx + rx * math.cos(ang)
+            sy = cy + ry_orb * math.sin(ang)
+            scene.add_quad_card(sx - 110, sy - 42, 220, 84, f"{idx + 1}. {it['label']}", it["sub"] or "Estación del ciclo", badge="STEP", icon="laptop", is_hero=False, frame_id=frame_id)
+            centers.append((sx, sy))
+        for idx in range(len(centers)):
+            sx1, sy1 = centers[idx]
+            sx2, sy2 = centers[(idx + 1) % len(centers)]
+            scene.add_arrow(sx1, sy1, sx2, sy2, stroke="#B91C1C", stroke_w=1.8, frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 18. IT CURRENT-STATE (Legacy vs Target Modernization)
     # -----------------------------------------------------------------------------------------------
-    @staticmethod
-    def render_it_current_state(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
+    @classmethod
+    def render_it_current_state(cls, scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                                frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                                title: Optional[str] = None):
         half_w = (w - 120) * 0.5
-        # Legacy Landscape Box
-        scene.add_rect(x + 40, y + 40, half_w, h - 80, bg="#F8FAFC", stroke="#CBD5E1", stroke_w=1.5, roundness_type=3, frame_id=frame_id)
-        scene.add_text(x + 60, y + 60, "LEGACY AS-IS LANDSCAPE (2020)", font_size=13, font_family=3, color="#991B1B", frame_id=frame_id)
-        scene.add_quad_card(x + 60, y + 100, 220, 75, "PHP Monolith (v5.6)", "Spaghetti Codebase", badge="LEGACY", icon="server", is_hero=False, frame_id=frame_id)
-        scene.add_quad_card(x + 60, y + 190, 220, 75, "Single MySQL Instance", "Table Locks in High Concurrency", badge="SPOF", icon="database", is_hero=False, frame_id=frame_id)
-        
-        # Target Modernization Box
         rx = x + 80 + half_w
-        scene.add_rect(rx, y + 40, half_w, h - 80, bg="#FFF5F2", stroke="#D93829", stroke_w=2.0, roundness_type=3, frame_id=frame_id)
-        scene.add_text(rx + 20, y + 60, "TARGET TO-BE CLOUD-NATIVE (2026)", font_size=13, font_family=3, color="#D93829", frame_id=frame_id)
-        scene.add_quad_card(rx + 20, y + 100, 260, 75, "Kubernetes EKS Cluster", "Autonomous Microservices", badge="CLOUD-NATIVE", icon="server", is_hero=True, frame_id=frame_id)
-        scene.add_database_cylinder(rx + 20, y + 190, 260, 110, "Aurora Multi-AZ DB", "ACID Replication & Auto-Failover", badge="ACID DB", is_hero=False, frame_id=frame_id)
+        p = payload or {}
+        left_raw = p.get("left") or p.get("as_is")
+        right_raw = p.get("right") or p.get("to_be")
+        items = cls._extract_items(payload)
+
+        if not left_raw and not right_raw and not items:
+            scene.add_rect(x + 40, y + 40, half_w, h - 80, bg="#F8FAFC", stroke="#CBD5E1", stroke_w=1.5, roundness_type=3, frame_id=frame_id)
+            scene.add_text(x + 60, y + 60, "LEGACY AS-IS LANDSCAPE (2020)", font_size=13, font_family=3, color="#991B1B", frame_id=frame_id)
+            scene.add_quad_card(x + 60, y + 100, 220, 75, "PHP Monolith (v5.6)", "Spaghetti Codebase", badge="LEGACY", icon="server", is_hero=False, frame_id=frame_id)
+            scene.add_quad_card(x + 60, y + 190, 220, 75, "Single MySQL Instance", "Table Locks in High Concurrency", badge="SPOF", icon="database", is_hero=False, frame_id=frame_id)
+            scene.add_rect(rx, y + 40, half_w, h - 80, bg="#FFF5F2", stroke="#B91C1C", stroke_w=2.0, roundness_type=3, frame_id=frame_id)
+            scene.add_text(rx + 20, y + 60, "TARGET TO-BE CLOUD-NATIVE (2026)", font_size=13, font_family=3, color="#B91C1C", frame_id=frame_id)
+            scene.add_quad_card(rx + 20, y + 100, 260, 75, "Kubernetes EKS Cluster", "Autonomous Microservices", badge="CLOUD-NATIVE", icon="server", is_hero=True, frame_id=frame_id)
+            scene.add_database_cylinder(rx + 20, y + 190, 260, 110, "Aurora Multi-AZ DB", "ACID Replication & Auto-Failover", badge="ACID DB", is_hero=False, frame_id=frame_id)
+            return
+
+        l_title = str(left_raw.get("title") or "ESTADO ACTUAL / AS-IS").upper() if isinstance(left_raw, dict) else "ESTADO ACTUAL / AS-IS"
+        r_title = str(right_raw.get("title") or "ESTADO OBJETIVO / TO-BE").upper() if isinstance(right_raw, dict) else "ESTADO OBJETIVO / TO-BE"
+        mid = max(1, len(items) // 2)
+        l_items = [cls._norm_item(i, idx) for idx, i in enumerate(left_raw.get("items", []))] if isinstance(left_raw, dict) else (items[:mid] or [{"label": "Estado Actual", "sub": "Base legacy", "is_hero": False}])
+        r_items = [cls._norm_item(i, idx) for idx, i in enumerate(right_raw.get("items", []))] if isinstance(right_raw, dict) else (items[mid:] or [{"label": "Arquitectura Objetivo", "sub": "Modernización", "is_hero": True}])
+
+        scene.add_rect(x + 40, y + 40, half_w, h - 80, bg="#F8FAFC", stroke="#CBD5E1", stroke_w=1.5, roundness_type=3, frame_id=frame_id)
+        scene.add_text(x + 60, y + 60, l_title[:40], font_size=13, font_family=3, color="#991B1B", frame_id=frame_id)
+        for idx, it in enumerate(l_items[:3]):
+            scene.add_quad_card(x + 60, y + 100 + idx * 92, min(320.0, half_w - 40.0), 78, it["label"], it["sub"] or "AS-IS", badge="AS-IS", icon="server", is_hero=False, frame_id=frame_id)
+
+        scene.add_rect(rx, y + 40, half_w, h - 80, bg="#FFF5F2", stroke="#B91C1C", stroke_w=2.0, roundness_type=3, frame_id=frame_id)
+        scene.add_text(rx + 20, y + 60, r_title[:40], font_size=13, font_family=3, color="#B91C1C", frame_id=frame_id)
+        for idx, it in enumerate(r_items[:3]):
+            scene.add_quad_card(rx + 20, y + 100 + idx * 92, min(320.0, half_w - 40.0), 78, it["label"], it["sub"] or "TO-BE", badge="TARGET", icon="server", is_hero=(idx == 0 or it["is_hero"]), frame_id=frame_id)
+        scene.add_arrow(x + 40 + half_w, y + h * 0.5, rx, y + h * 0.5, stroke="#B91C1C", stroke_w=2.2, frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 19. GANTT (Tasks and Phases on a Timeline)
     # -----------------------------------------------------------------------------------------------
-    @staticmethod
-    def render_gantt(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
-        months = ["APRIL (W1-W4)", "MAY (W5-W8)", "JUNE (W9-W12)"]
-        col_w = (w - 300) / 3.0
-        
-        # Header Months
+    @classmethod
+    def render_gantt(cls, scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                     frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                     title: Optional[str] = None):
+        p = payload or {}
+        months = p.get("columns") or p.get("periods") or ["APRIL (W1-W4)", "MAY (W5-W8)", "JUNE (W9-W12)"]
+        months = [str(m)[:18] for m in months[:4]]
+        col_w = (w - 300) / max(1, len(months))
+
         for m_idx, m_name in enumerate(months):
             mx = x + 240 + m_idx * col_w
             scene.add_rect(mx, y + 30, col_w, 35, bg="#F1F5F9", stroke="#CBD5E1", stroke_w=1.0, frame_id=frame_id)
             scene.add_text(mx + 20, y + 42, m_name, font_size=11, font_family=3, color="#475569", frame_id=frame_id)
-            # Grid vertical lines
-            scene.add_line(mx, y + 65, mx, y + h - 30, stroke="#E2E8F0", stroke_w=1.0, dashed=True, frame_id=frame_id)
-        
-        tasks = [
-            ("Discovery & Spec", 0.0, 1.2, False),
-            ("Core Engine Build", 0.8, 2.0, True), # Hero task
-            ("Regression & CI", 1.8, 2.6, False),
-            ("General Availability (GA)", 2.4, 3.0, True)
-        ]
-        row_h = (h - 100) / len(tasks)
+            scene.add_line(mx, y + 65, mx, y + h - 30, stroke="#CBD5E1", stroke_w=1.0, dashed=True, frame_id=frame_id)
+
+        raw_tasks = cls._extract_items(payload, keys=("tasks", "milestones", "steps", "entities", "items"), limit=6)
+        if not raw_tasks:
+            tasks = [("Discovery & Spec", 0.0, 1.2, False), ("Core Engine Build", 0.8, 2.0, True), ("Regression & CI", 1.8, 2.6, False), ("General Availability (GA)", 2.4, 3.0, True)]
+        else:
+            n_t = len(raw_tasks)
+            span_tot = float(len(months))
+            seg = span_tot / max(1, n_t)
+            tasks = []
+            for idx, it in enumerate(raw_tasks):
+                st_u = float(it["raw"].get("start", max(0.0, idx * seg * 0.8)))
+                en_u = float(it["raw"].get("end", min(span_tot, st_u + max(0.7, seg * 1.1))))
+                tasks.append((it["label"][:24], st_u, en_u, it["is_hero"]))
+
+        row_h = (h - 100) / max(1, len(tasks))
+        bar_coords: List[Tuple[float, float, float]] = []
         for idx, (tname, start_u, end_u, is_hero) in enumerate(tasks):
             ty = y + 80 + idx * row_h
             scene.add_text(x + 40, ty + 8, tname, font_size=12, font_family=2, color="#0F172A", frame_id=frame_id)
-            
-            # Bar span
             bx = x + 240 + start_u * col_w
-            bw = (end_u - start_u) * col_w
+            bw = max(95.0, (end_u - start_u) * col_w)
             bg = "#FFF5F2" if is_hero else "#EFF6FF"
             strk = "#B91C1C" if is_hero else "#1D4ED8"
             scene.add_rect(bx, ty, bw, 28, bg=bg, stroke=strk, stroke_w=1.5, roundness_type=3, frame_id=frame_id)
-            scene.add_text(bx + 10, ty + 6, f"{int((end_u-start_u)*4)} Semanas", font_size=10, font_family=3, color=strk, frame_id=frame_id)
+            scene.add_text(bx + 10, ty + 6, f"{max(1, int((end_u - start_u) * 4))} Semanas", font_size=10, font_family=3, color=strk, frame_id=frame_id)
+            bar_coords.append((bx, ty, bw))
+        for idx in range(len(bar_coords) - 1):
+            bx1, ty1, bw1 = bar_coords[idx]
+            bx2, ty2, _ = bar_coords[idx + 1]
+            scene.add_arrow(bx1 + bw1, ty1 + 14.0, max(bx2, bx1 + bw1 + 8.0), ty2 + 14.0, stroke="#475569", stroke_w=1.3, frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 20. SCATTER PLOT (Distribution and Correlation)
     # -----------------------------------------------------------------------------------------------
-    @staticmethod
-    def render_scatter_plot(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
+    @classmethod
+    def render_scatter_plot(cls, scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                            frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                            title: Optional[str] = None):
         ox = x + 80
         oy = y + h - 60
         plot_w = w - 160
         plot_h = h - 120
-        
-        # Axes
-        scene.add_line(ox, oy, ox + plot_w, oy, stroke="#0F172A", stroke_w=1.8, frame_id=frame_id) # X Axis
-        scene.add_line(ox, oy, ox, oy - plot_h, stroke="#0F172A", stroke_w=1.8, frame_id=frame_id) # Y Axis
-        scene.add_text(ox + (plot_w * 0.5) - 60, oy + 20, "THROUGHPUT (REQS / SEC)", font_size=11, font_family=3, color="#475569", frame_id=frame_id)
-        scene.add_text(ox - 60, oy - (plot_h * 0.5), "P99 LATENCY", font_size=11, font_family=3, color="#475569", frame_id=frame_id)
-        
-        # Dotted Trendline
-        scene.add_line(ox + 40, oy - plot_h + 30, ox + plot_w - 40, oy - 40, stroke="#94A3B8", stroke_w=1.5, dashed=True, frame_id=frame_id)
-        
-        # Points
-        data = [
-            (ox + 60, oy - plot_h + 50, "Node 1", False),
-            (ox + 160, oy - plot_h + 120, "Node 2", False),
-            (ox + 300, oy - plot_h + 180, "Node 3", False),
-            (ox + 460, oy - plot_h + 230, "Optimized Core (Hero)", True),
-            (ox + 620, oy - plot_h + 290, "Node 5", False),
-            (ox + 780, oy - plot_h + 330, "Edge Target", True)
-        ]
+        p = payload or {}
+
+        scene.add_line(ox, oy, ox + plot_w, oy, stroke="#0F172A", stroke_w=1.8, frame_id=frame_id)
+        scene.add_line(ox, oy, ox, oy - plot_h, stroke="#0F172A", stroke_w=1.8, frame_id=frame_id)
+        scene.add_text(ox + (plot_w * 0.5) - 60, oy + 20, str(p.get("x_label") or "THROUGHPUT / EJE X").upper()[:30], font_size=11, font_family=3, color="#475569", frame_id=frame_id)
+        scene.add_text(ox - 60, oy - (plot_h * 0.5), str(p.get("y_label") or "P99 / EJE Y").upper()[:16], font_size=11, font_family=3, color="#475569", frame_id=frame_id)
+        scene.add_line(ox + 40, oy - plot_h + 30, ox + plot_w - 40, oy - 40, stroke="#64748B", stroke_w=1.5, dashed=True, frame_id=frame_id)
+
+        raw_pts = cls._extract_items(payload, keys=("points", "entities", "items", "nodes"), limit=8)
+        if not raw_pts:
+            data = [
+                (ox + 60, oy - plot_h + 50, "Node 1", False),
+                (ox + 160, oy - plot_h + 120, "Node 2", False),
+                (ox + 300, oy - plot_h + 180, "Node 3", False),
+                (ox + 460, oy - plot_h + 230, "Optimized Core (Hero)", True),
+                (ox + 620, oy - plot_h + 290, "Node 5", False),
+                (ox + 780, oy - plot_h + 330, "Edge Target", True)
+            ]
+        else:
+            n_p = len(raw_pts)
+            data = []
+            for idx, it in enumerate(raw_pts):
+                fx_v = float(it["raw"].get("x", (idx + 0.5) / max(1, n_p)))
+                fy_v = float(it["raw"].get("y", 0.25 + 0.65 * ((idx + 1) / max(1, n_p))))
+                px = ox + 50.0 + max(0.0, min(1.0, fx_v)) * (plot_w - 140.0)
+                py = oy - 35.0 - max(0.0, min(1.0, fy_v)) * (plot_h - 70.0)
+                data.append((px, py, it["label"][:24], it["is_hero"]))
         for px, py, label, is_hero in data:
-            col = "#D93829" if is_hero else "#2563EB"
+            col = "#B91C1C" if is_hero else "#1D4ED8"
             scene.add_ellipse(px - 6, py - 6, 12, 12, bg=col, stroke="#FFFFFF", stroke_w=1.5, frame_id=frame_id)
             scene.add_text(px + 10, py - 8, label, font_size=10, font_family=3, color="#0F172A", frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 21. PROCESS (Multi-Actor Sequential Workflow)
     # -----------------------------------------------------------------------------------------------
-    @staticmethod
-    def render_process(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
-        steps = [
-            ("1. RECEIVE ORDER", "Webhook Ingest", x + 50),
-            ("2. VERIFY FRAUD", "Risk Engine", x + 340),
-            ("3. SAGA LOCK", "ACID Hold", x + 630),
-            ("4. CAPTURE FUNDS", "Stripe API", x + 920),
-            ("5. DISPATCH", "Warehouse Event", x + 1210)
-        ]
-        for idx, (title, sub, sx) in enumerate(steps):
-            is_hero = idx == 2
-            scene.add_quad_card(sx, y + 140, 220, 95, title, sub, badge=f"STAGE {idx+1}", icon="server", is_hero=is_hero, frame_id=frame_id)
-            if idx < len(steps) - 1:
-                scene.add_arrow(sx + 220, y + 187, steps[idx+1][2], y + 187, stroke="#D93829" if is_hero else "#94A3B8", stroke_w=2.0 if is_hero else 1.5, frame_id=frame_id)
+    @classmethod
+    def render_process(cls, scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                       frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                       title: Optional[str] = None):
+        items = cls._extract_items(payload, keys=("steps", "stages", "entities", "items", "nodes"), limit=6)
+        if not items:
+            steps = [("1. RECEIVE ORDER", "Webhook Ingest", False), ("2. VERIFY FRAUD", "Risk Engine", False), ("3. SAGA LOCK", "ACID Hold", True), ("4. CAPTURE FUNDS", "Stripe API", False), ("5. DISPATCH", "Warehouse Event", False)]
+        else:
+            steps = [(f"{idx + 1}. {it['label']}", it["sub"] or f"Etapa {idx + 1}", it["is_hero"]) for idx, it in enumerate(items[:6])]
+        n = len(steps)
+        gap = 36.0
+        cw = min(230.0, (w - 100.0 - (n - 1) * gap) / max(1, n))
+        for idx, (st_tit, sub, is_hero) in enumerate(steps):
+            sx = x + 50.0 + idx * (cw + gap)
+            scene.add_quad_card(sx, y + 140, cw, 98, st_tit, sub, badge=f"STAGE {idx + 1}", icon="server", is_hero=is_hero, frame_id=frame_id)
+            if idx < n - 1:
+                scene.add_arrow(sx + cw, y + 189, sx + cw + gap, y + 189, stroke="#B91C1C" if is_hero else "#475569", stroke_w=2.0 if is_hero else 1.5, frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 22. MEDALLION (Multi-Tier Data Storage)
     # -----------------------------------------------------------------------------------------------
-    @staticmethod
-    def render_medallion(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
-        tiers = [
-            ("1. RAW LANDING", "Bronze S3 Bucket", "Raw Unstructured Logs", x + 50),
-            ("2. CLEAN & MASK", "Silver Delta Table", "De-Identified Records", x + 340),
-            ("3. STAGING", "Silver Parquet", "Aggregated Dimensions", x + 630),
-            ("4. AGGREGATED", "Gold ClickHouse OLAP", "Business Marts & KPIs", x + 920),
-            ("5. ARCHIVE", "Cold WORM Store", "7-Year Retention Policy", x + 1210)
-        ]
-        for idx, (tname, tengine, tdesc, tx) in enumerate(tiers):
-            is_hero = idx == 3
-            scene.add_database_cylinder(tx, y + 140, 240, 125, tengine, tdesc, badge=f"MEDALLION {idx+1}", is_hero=is_hero, frame_id=frame_id)
-            if idx < len(tiers) - 1:
-                # Arched connector on top
-                scene.add_arrow(tx + 240, y + 180, tiers[idx+1][3], y + 180, stroke="#D93829" if is_hero else "#94A3B8", stroke_w=1.8, frame_id=frame_id)
+    @classmethod
+    def render_medallion(cls, scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                         frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                         title: Optional[str] = None):
+        items = cls._extract_items(payload, keys=("tiers", "layers", "stages", "entities", "items"), limit=6)
+        if not items:
+            tiers = [("Bronze S3 Bucket", "Raw Unstructured Logs", False), ("Silver Delta Table", "De-Identified Records", False), ("Silver Parquet", "Aggregated Dimensions", False), ("Gold ClickHouse OLAP", "Business Marts & KPIs", True), ("Cold WORM Store", "7-Year Retention Policy", False)]
+        else:
+            tiers = [(it["label"], it["sub"] or f"Capa #{idx + 1}", it["is_hero"]) for idx, it in enumerate(items[:6])]
+        n = len(tiers)
+        gap = 34.0
+        cw = min(240.0, (w - 100.0 - (n - 1) * gap) / max(1, n))
+        for idx, (tengine, tdesc, is_hero) in enumerate(tiers):
+            tx = x + 50.0 + idx * (cw + gap)
+            scene.add_database_cylinder(tx, y + 135, cw, 128, tengine, tdesc, badge=f"TIER {idx + 1}", is_hero=is_hero, frame_id=frame_id)
+            if idx < n - 1:
+                scene.add_arrow(tx + cw, y + 182, tx + cw + gap, y + 182, stroke="#B91C1C" if is_hero else "#475569", stroke_w=1.8, frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 23. DATA FLOW (Role-Scoped Pipeline Steps)
     # -----------------------------------------------------------------------------------------------
-    @staticmethod
-    def render_data_flow(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
-        # Role 1: Data Engineer
-        scene.add_rect(x + 40, y + 40, w - 80, 110, bg="#F8FAFC", stroke="#CBD5E1", stroke_w=1.0, frame_id=frame_id)
-        scene.add_text(x + 55, y + 55, "ROLE: DATA ENGINEER", font_size=11, font_family=3, color="#475569", frame_id=frame_id)
-        scene.add_quad_card(x + 220, y + 50, 220, 80, "Capture Events", "Kafka Ingest", badge="INGEST", icon="stream", is_hero=False, frame_id=frame_id)
-        scene.add_quad_card(x + 500, y + 50, 220, 80, "Land Records", "S3 Storage", badge="RAW STORE", icon="database", is_hero=False, frame_id=frame_id)
-        
-        # Role 2: Data Scientist (Hero)
-        scene.add_rect(x + 40, y + 170, w - 80, 110, bg="#FFF5F2", stroke="#D93829", stroke_w=1.8, frame_id=frame_id)
-        scene.add_text(x + 55, y + 185, "ROLE: DATA SCIENTIST", font_size=11, font_family=3, color="#D93829", frame_id=frame_id)
-        scene.add_quad_card(x + 500, y + 180, 260, 85, "Clean & Feature Engineering", "Feature Store & PySpark", badge="HERO CORE", icon="server", is_hero=True, frame_id=frame_id)
-        scene.add_quad_card(x + 820, y + 180, 220, 85, "Train Model", "vLLM Checkpoint", badge="MODEL", icon="server", is_hero=False, frame_id=frame_id)
+    @classmethod
+    def render_data_flow(cls, scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                         frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                         title: Optional[str] = None):
+        items = cls._extract_items(payload, keys=("roles", "lanes", "layers", "steps", "entities", "items"), limit=8)
+        if not items:
+            scene.add_rect(x + 40, y + 40, w - 80, 110, bg="#F8FAFC", stroke="#CBD5E1", stroke_w=1.0, frame_id=frame_id)
+            scene.add_text(x + 55, y + 55, "ROLE: DATA ENGINEER", font_size=11, font_family=3, color="#475569", frame_id=frame_id)
+            scene.add_quad_card(x + 220, y + 50, 220, 80, "Capture Events", "Kafka Ingest", badge="INGEST", icon="stream", is_hero=False, frame_id=frame_id)
+            scene.add_quad_card(x + 500, y + 50, 220, 80, "Land Records", "S3 Storage", badge="RAW STORE", icon="database", is_hero=False, frame_id=frame_id)
+            scene.add_rect(x + 40, y + 170, w - 80, 110, bg="#FFF5F2", stroke="#B91C1C", stroke_w=1.8, frame_id=frame_id)
+            scene.add_text(x + 55, y + 185, "ROLE: DATA SCIENTIST", font_size=11, font_family=3, color="#B91C1C", frame_id=frame_id)
+            scene.add_quad_card(x + 500, y + 180, 260, 85, "Clean & Feature Engineering", "Feature Store & PySpark", badge="HERO CORE", icon="server", is_hero=True, frame_id=frame_id)
+            scene.add_quad_card(x + 820, y + 180, 220, 85, "Train Model", "vLLM Checkpoint", badge="MODEL", icon="server", is_hero=False, frame_id=frame_id)
+            scene.add_arrow(x + 440, y + 90, x + 500, y + 90, stroke="#475569", frame_id=frame_id)
+            scene.add_arrow(x + 610, y + 130, x + 610, y + 180, stroke="#B91C1C", stroke_w=1.8, frame_id=frame_id)
+            scene.add_arrow(x + 760, y + 222, x + 820, y + 222, stroke="#475569", frame_id=frame_id)
+            return
+
+        mid = max(1, len(items) // 2)
+        bands = [("ROL 1: INGESTA & PREPARACIÓN", items[:mid], False), ("ROL 2: PROCESO & SALIDA", items[mid:] or items, True)]
+        prev_last = None
+        for b_idx, (r_lbl, b_items, is_hero_b) in enumerate(bands):
+            by = y + 36.0 + b_idx * 145.0
+            scene.add_rect(x + 40, by, w - 80, 122.0, bg="#FFF5F2" if is_hero_b else "#F8FAFC", stroke="#B91C1C" if is_hero_b else "#CBD5E1", stroke_w=1.6 if is_hero_b else 1.1, frame_id=frame_id)
+            scene.add_text(x + 56, by + 14.0, r_lbl, font_size=11, font_family=3, color="#B91C1C" if is_hero_b else "#475569", frame_id=frame_id)
+            cw = min(240.0, max(160.0, (w - 300.0) / max(1, len(b_items[:4]))))
+            for ii, it in enumerate(b_items[:4]):
+                cx_i = x + 230.0 + ii * (cw + 28.0)
+                scene.add_quad_card(cx_i, by + 34.0, cw, 78.0, it["label"], it["sub"] or "Flujo", badge="CORE" if it["is_hero"] else "DATA", is_hero=it["is_hero"], frame_id=frame_id)
+                if ii > 0:
+                    scene.add_arrow(cx_i - 28.0, by + 73.0, cx_i, by + 73.0, stroke="#475569", frame_id=frame_id)
+                if b_idx == 1 and ii == 0 and prev_last is not None:
+                    scene.add_arrow(prev_last[0], prev_last[1], cx_i + cw * 0.5, by + 34.0, stroke="#B91C1C", stroke_w=1.8, frame_id=frame_id)
+                if b_idx == 0:
+                    prev_last = (cx_i + cw * 0.5, by + 112.0)
 
     # -----------------------------------------------------------------------------------------------
     # 24. DP INTEGRATION (Sources -> Core -> Consumers)
     # -----------------------------------------------------------------------------------------------
-    @staticmethod
-    def render_dp_integration(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
-        # 1. Sources
-        scene.add_quad_card(x + 50, y + 80, 200, 75, "CRM & ERP Feeds", "Daily Batch Sync", badge="SOURCE", icon="server", is_hero=False, frame_id=frame_id)
-        scene.add_quad_card(x + 50, y + 180, 200, 75, "POS Transactions", "Real-time MQTT", badge="SOURCE", icon="card", is_hero=False, frame_id=frame_id)
-        scene.add_quad_card(x + 50, y + 280, 200, 75, "Event Stream", "Kafka Backbone", badge="SOURCE", icon="stream", is_hero=False, frame_id=frame_id)
-        
-        # 2. Core Platform Box (Hero)
-        scene.add_rect(x + 330, y + 40, 520, h - 80, bg="#FFF5F2", stroke="#D93829", stroke_w=2.0, roundness_type=3, frame_id=frame_id)
-        scene.add_text(x + 350, y + 58, "CENTRAL DATA PLATFORM CORE", font_size=12, font_family=3, color="#D93829", frame_id=frame_id)
-        scene.add_database_cylinder(x + 360, y + 95, 200, 110, "Object Lakehouse", "Parquet Store", badge="LAKE", is_hero=False, frame_id=frame_id)
-        scene.add_quad_card(x + 600, y + 95, 220, 110, "Query Engine", "Trino / Presto SQL", badge="QUERY CORE", icon="server", is_hero=True, frame_id=frame_id)
-        
-        # 3. Consumers
-        scene.add_quad_card(x + 940, y + 80, 220, 75, "BI Executive Dashboards", "Superset & Tableau", badge="CONSUMER", icon="laptop", is_hero=False, frame_id=frame_id)
-        scene.add_quad_card(x + 940, y + 180, 220, 75, "Realtime Fraud AI", "Inference Microservice", badge="CONSUMER", icon="server", is_hero=False, frame_id=frame_id)
-        scene.add_quad_card(x + 940, y + 280, 220, 75, "Partner APIs", "REST / GraphQL Gateway", badge="CONSUMER", icon="gateway", is_hero=False, frame_id=frame_id)
-        
-        # Connectors
-        scene.add_arrow(x + 250, y + 117, x + 360, y + 145, stroke="#94A3B8", frame_id=frame_id)
-        scene.add_arrow(x + 250, y + 217, x + 360, y + 145, stroke="#94A3B8", frame_id=frame_id)
-        scene.add_arrow(x + 820, y + 150, x + 940, y + 117, stroke="#D93829", stroke_w=1.8, frame_id=frame_id)
-        scene.add_arrow(x + 820, y + 150, x + 940, y + 217, stroke="#D93829", stroke_w=1.8, frame_id=frame_id)
+    @classmethod
+    def render_dp_integration(cls, scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                              frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                              title: Optional[str] = None):
+        p = payload or {}
+        src_raw = p.get("sources")
+        cons_raw = p.get("consumers")
+        core_raw = p.get("core")
+        items = cls._extract_items(payload)
+
+        if not src_raw and not cons_raw and not core_raw and not items:
+            srcs = [("CRM & ERP Feeds", "Daily Batch Sync", "SOURCE"), ("POS Transactions", "Real-time MQTT", "SOURCE"), ("Event Stream", "Kafka Backbone", "SOURCE")]
+            cores = [("Object Lakehouse", "Parquet Store", True), ("Query Engine", "Trino / Presto SQL", False)]
+            conss = [("BI Executive Dashboards", "Superset & Tableau", "CONSUMER"), ("Realtime Fraud AI", "Inference Microservice", "CONSUMER"), ("Partner APIs", "REST / GraphQL Gateway", "CONSUMER")]
+        else:
+            s_list = [cls._norm_item(s, i) for i, s in enumerate(src_raw)] if isinstance(src_raw, list) and src_raw else (items[:max(1, len(items) // 3)] if items else [{"label": "Fuentes de Entrada", "sub": "Ingesta"}])
+            rem = items[len(s_list):] if items else []
+            c_list = [cls._norm_item(c, i) for i, c in enumerate(cons_raw)] if isinstance(cons_raw, list) and cons_raw else (rem[-max(1, len(rem) // 2):] if len(rem) >= 2 else [{"label": "Consumidores / Salida", "sub": "Entrega"}])
+            mid_list = [cls._norm_item(core_raw, 0)] if core_raw else (rem[:max(1, len(rem) - len(c_list))] or [items[len(items) // 2]] if items else [{"label": "Plataforma Central", "sub": "Orquestador"}])
+            srcs = [(it["label"], it.get("sub") or "Origen", "SOURCE") for it in s_list[:3]]
+            cores = [(it["label"], it.get("sub") or "Core", it.get("role") == "database") for it in mid_list[:2]]
+            conss = [(it["label"], it.get("sub") or "Consumo", "CONSUMER") for it in c_list[:3]]
+
+        s_boxes, c_boxes = [], []
+        for idx, (nm, sb, bdg) in enumerate(srcs):
+            sy = y + 70 + idx * 100
+            scene.add_quad_card(x + 50, sy, 220, 78, nm, sb, badge=bdg, icon="server", is_hero=False, frame_id=frame_id)
+            s_boxes.append((x + 270, sy + 39))
+
+        core_x, core_w = x + 340, min(520.0, max(380.0, w - 700.0))
+        scene.add_rect(core_x, y + 40, core_w, h - 80, bg="#FFF5F2", stroke="#B91C1C", stroke_w=2.0, roundness_type=3, frame_id=frame_id)
+        scene.add_text(core_x + 20, y + 58, str(title or p.get("core_title") or "CENTRAL INTEGRATION CORE").upper()[:40], font_size=12, font_family=3, color="#B91C1C", frame_id=frame_id)
+        cw_in = min(220.0, (core_w - 60.0) / max(1, len(cores)))
+        for idx, (nm, sb, is_db) in enumerate(cores):
+            cx_in = core_x + 24.0 + idx * (cw_in + 20.0)
+            if is_db:
+                scene.add_database_cylinder(cx_in, y + 95, cw_in, 115, nm, sb, badge="STORE", is_hero=False, frame_id=frame_id)
+            else:
+                scene.add_quad_card(cx_in, y + 95, cw_in, 115, nm, sb, badge="CORE", icon="server", is_hero=True, frame_id=frame_id)
+
+        cons_x = core_x + core_w + 70
+        for idx, (nm, sb, bdg) in enumerate(conss):
+            cy_i = y + 70 + idx * 100
+            scene.add_quad_card(cons_x, cy_i, 220, 78, nm, sb, badge=bdg, icon="laptop", is_hero=False, frame_id=frame_id)
+            c_boxes.append((cons_x, cy_i + 39))
+
+        for sx_a, sy_a in s_boxes:
+            scene.add_arrow(sx_a, sy_a, core_x + 24.0, y + 150, stroke="#475569", frame_id=frame_id)
+        for cx_a, cy_a in c_boxes:
+            scene.add_arrow(core_x + core_w - 24.0, y + 150, cx_a, cy_a, stroke="#B91C1C", stroke_w=1.8, frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 25. DP SECURITY MATRIX (Per-Role Access Permissions)
     # -----------------------------------------------------------------------------------------------
-    @staticmethod
-    def render_dp_security_matrix(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
-        headers = ["COMPONENTS", "DATA ENGINEER", "DATA SCIENTIST", "ANALYST", "ADMINISTRATOR", "EXTERNAL PARTNER"]
-        rows = [
-            ("Object Storage (S3)", ["Write", "Read", "None", "Admin", "None"]),
-            ("Query Engine (Trino)", ["Write", "Write", "Read", "Admin", "Read"]),
-            ("Notebooks (Jupyter)", ["Read", "Write", "None", "Admin", "None"]),
-            ("BI Tool (Superset)", ["Read", "Write", "Write", "Admin", "Read"]),
-            ("Orchestrator (Airflow)", ["Admin", "None", "None", "Admin", "None"])
-        ]
-        
-        col_w = (w - 80) / len(headers)
+    @classmethod
+    def render_dp_security_matrix(cls, scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                                  frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                                  title: Optional[str] = None):
+        p = payload or {}
+        headers = [str(hd)[:18].upper() for hd in (p.get("headers") or p.get("roles") or ["COMPONENTS", "DATA ENGINEER", "DATA SCIENTIST", "ANALYST", "ADMINISTRATOR", "EXTERNAL PARTNER"])][:6]
+        if headers and headers[0] not in ("COMPONENTS", "RECURSO", "ENTIDAD", "MÓDULO") and p.get("roles"):
+            headers = ["COMPONENTS"] + headers[:5]
+        raw_rows = p.get("rows")
+        items = cls._extract_items(payload, keys=("components", "entities", "items", "nodes"), limit=6)
+        if isinstance(raw_rows, list) and raw_rows:
+            rows = []
+            for rr in raw_rows[:6]:
+                if isinstance(rr, (list, tuple)) and len(rr) >= 2:
+                    rows.append((str(rr[0]), [str(x_p) for x_p in rr[1:]]))
+                elif isinstance(rr, dict):
+                    rows.append((str(rr.get("name") or rr.get("component") or "Recurso"), [str(x_p) for x_p in (rr.get("permissions") or ["Read"] * (len(headers) - 1))]))
+        elif items:
+            perm_cycles = [["Admin", "Write", "Read", "None", "Read"], ["Write", "Read", "Read", "Admin", "None"], ["Read", "Write", "None", "Admin", "None"]]
+            rows = [(it["label"], perm_cycles[i % len(perm_cycles)][:len(headers) - 1]) for i, it in enumerate(items[:6])]
+        else:
+            rows = [
+                ("Object Storage (S3)", ["Write", "Read", "None", "Admin", "None"]),
+                ("Query Engine (Trino)", ["Write", "Write", "Read", "Admin", "Read"]),
+                ("Notebooks (Jupyter)", ["Read", "Write", "None", "Admin", "None"]),
+                ("BI Tool (Superset)", ["Read", "Write", "Write", "Admin", "Read"]),
+                ("Orchestrator (Airflow)", ["Admin", "None", "None", "Admin", "None"])
+            ]
+
+        col_w = (w - 80) / max(2, len(headers))
         row_h = (h - 70) / (len(rows) + 1)
-        
-        # Header Row
+
         for c_idx, head in enumerate(headers):
             cx = x + 40 + c_idx * col_w
             scene.add_rect(cx, y + 30, col_w, row_h, bg="#F1F5F9", stroke="#CBD5E1", stroke_w=1.0, frame_id=frame_id)
             scene.add_text(cx + 10, y + 42, head, font_size=10, font_family=3, color="#0F172A", frame_id=frame_id)
-        
-        # Matrix Rows
+
         for r_idx, (comp_name, perms) in enumerate(rows):
             ry = y + 30 + (r_idx + 1) * row_h
-            # Component Name
             scene.add_rect(x + 40, ry, col_w, row_h, bg="#FFFFFF", stroke="#CBD5E1", stroke_w=1.0, frame_id=frame_id)
-            scene.add_text(x + 50, ry + 12, comp_name, font_size=11, font_family=2, color="#0F172A", frame_id=frame_id)
-            
-            # Permission Chips
-            for p_idx, perm in enumerate(perms):
+            scene.add_text(x + 50, ry + 12, comp_name[:22], font_size=11, font_family=2, color="#0F172A", frame_id=frame_id)
+            for p_idx in range(len(headers) - 1):
+                perm = perms[p_idx] if p_idx < len(perms) else "None"
                 px = x + 40 + (p_idx + 1) * col_w
-                is_admin = perm == "Admin"
-                is_write = perm == "Write"
-                is_read = perm == "Read"
-                
+                pl = perm.lower()
+                is_admin = "admin" in pl
+                is_write = "write" in pl or "edit" in pl
+                is_read = "read" in pl
                 chip_bg = "#FEE2E2" if is_admin else ("#EFF6FF" if is_write else ("#F0FDF4" if is_read else "#F8FAFC"))
-                chip_col = "#991B1B" if is_admin else ("#1D4ED8" if is_write else ("#166534" if is_read else "#94A3B8"))
-                
+                chip_col = "#991B1B" if is_admin else ("#1D4ED8" if is_write else ("#166534" if is_read else "#475569"))
                 scene.add_rect(px, ry, col_w, row_h, bg="#FFFFFF", stroke="#E2E8F0", stroke_w=1.0, frame_id=frame_id)
                 scene.add_rect(px + 14, ry + 8, col_w - 28, row_h - 16, bg=chip_bg, stroke=chip_bg, roundness_type=3, frame_id=frame_id)
-                scene.add_text(px + 28, ry + 12, perm, font_size=10, font_family=3, color=chip_col, frame_id=frame_id)
+                scene.add_text(px + 24, ry + 12, perm[:12], font_size=10, font_family=3, color=chip_col, frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 26. VALUE CHAIN (Porter Enterprise Flow)
     # -----------------------------------------------------------------------------------------------
-    @staticmethod
-    def render_value_chain(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
-        stages = [
-            ("1. INBOUND", "Sourcing & Raw Logistics", x + 50),
-            ("2. OPERATIONS", "Automated Assembly Core", x + 300),
-            ("3. OUTBOUND", "Fleet Realtime Dispatch", x + 550),
-            ("4. MARKETING", "Omnichannel Growth", x + 800),
-            ("5. SERVICE", "24/7 SLA Resolution", x + 1050)
-        ]
-        for idx, (title, sub, sx) in enumerate(stages):
-            is_hero = idx == 1
-            scene.add_quad_card(sx, y + 120, 220, 110, title, sub, badge="VALUE TIER", icon="server", is_hero=is_hero, frame_id=frame_id)
-            if idx < len(stages) - 1:
-                scene.add_arrow(sx + 220, y + 175, stages[idx+1][2], y + 175, stroke="#D93829" if is_hero else "#94A3B8", stroke_w=1.8, frame_id=frame_id)
-        
-        # Final Chevron Margin Box
-        scene.add_rect(x + 1300, y + 90, 140, 170, bg="#FFF5F2", stroke="#D93829", stroke_w=2.0, roundness_type=3, frame_id=frame_id)
-        scene.add_text(x + 1325, y + 160, "MARGIN (PROFIT)", font_size=11, font_family=3, color="#D93829", frame_id=frame_id)
+    @classmethod
+    def render_value_chain(cls, scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                           frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                           title: Optional[str] = None):
+        items = cls._extract_items(payload, keys=("stages", "steps", "entities", "items", "nodes"), limit=6)
+        if not items:
+            stages = [("1. INBOUND", "Sourcing & Raw Logistics", False), ("2. OPERATIONS", "Automated Assembly Core", True), ("3. OUTBOUND", "Fleet Realtime Dispatch", False), ("4. MARKETING", "Omnichannel Growth", False), ("5. SERVICE", "24/7 SLA Resolution", False)]
+        else:
+            stages = [(f"{idx + 1}. {it['label']}", it["sub"] or "Eslabón operativo", it["is_hero"]) for idx, it in enumerate(items[:6])]
+        n = len(stages)
+        gap = 28.0
+        cw = min(220.0, (w - 260.0 - (n - 1) * gap) / max(1, n))
+        for idx, (s_tit, sub, is_hero) in enumerate(stages):
+            sx = x + 50.0 + idx * (cw + gap)
+            scene.add_quad_card(sx, y + 120, cw, 110, s_tit, sub, badge="VALUE TIER", icon="server", is_hero=is_hero, frame_id=frame_id)
+            if idx < n - 1:
+                scene.add_arrow(sx + cw, y + 175, sx + cw + gap, y + 175, stroke="#B91C1C" if is_hero else "#475569", stroke_w=1.8, frame_id=frame_id)
+
+        mx = x + 50.0 + n * (cw + gap)
+        scene.add_rect(mx, y + 90, 145, 170, bg="#FFF5F2", stroke="#B91C1C", stroke_w=2.0, roundness_type=3, frame_id=frame_id)
+        scene.add_text(mx + 14, y + 160, str((payload or {}).get("outcome") or "MARGIN (VALUE)")[:18], font_size=11, font_family=3, color="#B91C1C", frame_id=frame_id)
+        scene.add_arrow(mx - gap, y + 175, mx, y + 175, stroke="#B91C1C", stroke_w=1.8, frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # 27. HIGH-LEVEL (End-to-End Stack on a Cluster)
     # -----------------------------------------------------------------------------------------------
-    @staticmethod
-    def render_high_level(scene: ExcalidrawScene, x: float, y: float, w: float, h: float, frame_id: Optional[str] = None):
-        # Ingress
-        scene.add_quad_card(x + 50, y + 120, 220, 110, "Global Ingress Gateway", "Edge TLS & WAF Shield", badge="INGRESS", icon="gateway", is_hero=False, frame_id=frame_id)
-        
-        # Central Kubernetes Cluster (Hero)
-        scene.add_rect(x + 330, y + 40, 680, h - 80, bg="#FFF5F2", stroke="#D93829", stroke_w=2.0, stroke_style="dashed", roundness_type=3, frame_id=frame_id)
-        scene.add_text(x + 350, y + 60, "KUBERNETES CONTAINER CLUSTER (EKS MULTI-AZ)", font_size=12, font_family=3, color="#D93829", frame_id=frame_id)
-        scene.add_quad_card(x + 360, y + 100, 280, 120, "Saga Payment Orchestrator", "Distributed State Machine", badge="HERO CORE", icon="server", is_hero=True, frame_id=frame_id)
-        scene.add_quad_card(x + 680, y + 100, 280, 120, "Risk Scoring Worker", "Machine Learning Scoring", badge="WORKER", icon="server", is_hero=False, frame_id=frame_id)
-        
-        # External Integrations
-        scene.add_database_cylinder(x + 1070, y + 100, 240, 120, "Aurora PostgreSQL", "Primary ACID Storage", badge="DATABASE", is_hero=False, frame_id=frame_id)
-        scene.add_arrow(x + 270, y + 175, x + 360, y + 160, stroke="#94A3B8", frame_id=frame_id)
-        scene.add_arrow(x + 640, y + 160, x + 680, y + 160, stroke="#D93829", stroke_w=1.8, frame_id=frame_id)
-        scene.add_arrow(x + 960, y + 160, x + 1070, y + 160, stroke="#94A3B8", frame_id=frame_id)
+    @classmethod
+    def render_high_level(cls, scene: ExcalidrawScene, x: float, y: float, w: float, h: float,
+                          frame_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None,
+                          title: Optional[str] = None):
+        items = cls._extract_items(payload, limit=6)
+        if not items:
+            ing = {"label": "Global Ingress Gateway", "sub": "Edge TLS & WAF Shield", "is_hero": False}
+            core_cards = [
+                {"label": "Saga Payment Orchestrator", "sub": "Distributed State Machine", "is_hero": True},
+                {"label": "Risk Scoring Worker", "sub": "Machine Learning Scoring", "is_hero": False},
+            ]
+            db_item = {"label": "Aurora PostgreSQL", "sub": "Primary ACID Storage", "is_hero": False}
+            cluster_title = "KUBERNETES CONTAINER CLUSTER (EKS MULTI-AZ)"
+        else:
+            ing = items[0]
+            db_item = items[-1] if len(items) >= 3 else {"label": "Almacén Principal", "sub": "Persistencia", "is_hero": False}
+            core_cards = items[1:-1][:3] if len(items) >= 3 else [items[-1]]
+            cluster_title = str(title or (payload or {}).get("cluster_title") or "NÚCLEO OPERATIVO DEL SISTEMA").upper()[:46]
+
+        scene.add_quad_card(x + 50, y + 120, 220, 110, ing["label"], ing["sub"] or "Entrada", badge="INGRESS", icon="gateway", is_hero=False, frame_id=frame_id)
+        cw_zone = min(680.0, max(380.0, w - 680.0))
+        scene.add_rect(x + 330, y + 40, cw_zone, h - 80, bg="#FFF5F2", stroke="#B91C1C", stroke_w=2.0, stroke_style="dashed", roundness_type=3, frame_id=frame_id)
+        scene.add_text(x + 350, y + 60, cluster_title, font_size=12, font_family=3, color="#B91C1C", frame_id=frame_id)
+        n_c = len(core_cards)
+        inner_cw = min(280.0, (cw_zone - 60.0 - (n_c - 1) * 24.0) / max(1, n_c))
+        for idx, it in enumerate(core_cards):
+            cx_in = x + 355 + idx * (inner_cw + 24.0)
+            scene.add_quad_card(cx_in, y + 100, inner_cw, 120, it["label"], it["sub"] or "Core", badge="HERO CORE" if it["is_hero"] else "WORKER", icon="server", is_hero=it["is_hero"] or idx == 0, frame_id=frame_id)
+            if idx < n_c - 1:
+                scene.add_arrow(cx_in + inner_cw, y + 160, cx_in + inner_cw + 24.0, y + 160, stroke="#B91C1C", stroke_w=1.8, frame_id=frame_id)
+
+        db_x = x + 330 + cw_zone + 50
+        scene.add_database_cylinder(db_x, y + 100, 240, 120, db_item["label"], db_item["sub"] or "Storage", badge="DATABASE", is_hero=False, frame_id=frame_id)
+        scene.add_arrow(x + 270, y + 175, x + 355, y + 160, stroke="#475569", frame_id=frame_id)
+        scene.add_arrow(x + 355 + n_c * inner_cw + max(0, n_c - 1) * 24.0, y + 160, db_x, y + 160, stroke="#475569", frame_id=frame_id)
 
     # -----------------------------------------------------------------------------------------------
     # DISPATCHER & CLASSIFIER UNIFICADO DE LOS 27 TIPOS
@@ -1214,13 +1645,6 @@ class VisualTypes27Engine:
         """Despacha la ejecución al renderizador geométrico correspondiente de los 27 tipos."""
         vt = visual_type if isinstance(visual_type, VisualType27) else VisualType27(visual_type.lower())
 
-        payload_aware = {
-            VisualType27.FLOWCHART,
-            VisualType27.SEQUENCE,
-            VisualType27.STATE_MACHINE,
-            VisualType27.ER_DATA_MODEL,
-            VisualType27.TIMELINE,
-        }
         dispatch_map = {
             VisualType27.ARCHITECTURE: cls.render_architecture,
             VisualType27.FLOWCHART: cls.render_flowchart,
@@ -1248,11 +1672,8 @@ class VisualTypes27Engine:
             VisualType27.DATA_FLOW: cls.render_data_flow,
             VisualType27.DP_INTEGRATION: cls.render_dp_integration,
             VisualType27.DP_SECURITY_MATRIX: cls.render_dp_security_matrix,
-            VisualType27.VALUE_CHAIN: cls.render_value_chain
+            VisualType27.VALUE_CHAIN: cls.render_value_chain,
         }
         fn = dispatch_map.get(vt, cls.render_architecture)
-        if vt in payload_aware:
-            fn(scene, x, y, w, h, frame_id=frame_id, payload=payload, title=title)
-        else:
-            fn(scene, x, y, w, h, frame_id=frame_id)
+        fn(scene, x, y, w, h, frame_id=frame_id, payload=payload, title=title)
 

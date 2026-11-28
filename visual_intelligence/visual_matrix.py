@@ -1024,7 +1024,7 @@ class VisualMatrixEngine:
                         "title": lr.get("name", f"Rama {bi+1}"),
                         "sub": f"{len(l_ents)} elementos",
                         "badge": f"NIVEL {bi+1}",
-                        "leaves": [str(e.get("label", e)) if isinstance(e, dict) else str(e) for e in l_ents[:3]],
+                        "leaves": [str(e.get("label", e)) if isinstance(e, dict) else str(e) for e in l_ents[:4]],
                     })
             else:
                 first_e = all_ents[0] if all_ents else {"label": str(payload.get("title") or "Sistema Raíz")}
@@ -1053,17 +1053,32 @@ class VisualMatrixEngine:
 
         hero_col = td["accent_hero"]
         prim_col = td["primary"]
+        r_tit = _wrap_text(str(root_data.get("title", "ROOT")), root_w - 32.0, 12)
+        r_sub = _wrap_text(str(root_data.get("sub", "")), root_w - 32.0, 9)
+        r_tit_lines = len(r_tit.split("\n"))
+        r_sub_lines = len(r_sub.split("\n")) if r_sub else 0
+        root_h = max(100.0, 32.0 + r_tit_lines * 16.0 + 6.0 + r_sub_lines * 13.0 + 12.0)
+
         scene.add_rect(root_x, root_y, root_w, root_h, bg=td["container_bg"], stroke=hero_col, stroke_w=2.0, roundness_type=3, frame_id=fid)
         scene.add_text(root_x + 16.0, root_y + 12.0, f"[ {root_data.get('badge', 'ROOT')} ]", font_size=8, font_family=3, color=hero_col, frame_id=fid)
-        r_tit = str(root_data.get("title", "ROOT"))
-        scene.add_text(root_x + 16.0, root_y + 28.0, r_tit if len(r_tit) <= 32 else (r_tit[:29] + "..."), font_size=12, font_family=2, color="#0F172A", frame_id=fid)
-        r_sub = str(root_data.get("sub", ""))
-        scene.add_text(root_x + 16.0, root_y + 52.0, r_sub if len(r_sub) <= 42 else (r_sub[:39] + "..."), font_size=9, font_family=1, color="#475569", frame_id=fid)
+        t_rt = scene.add_text(root_x + 16.0, root_y + 28.0, r_tit, font_size=12, font_family=2, color="#0F172A", frame_id=fid)
+        t_rt["width"] = root_w - 32.0
+        if r_sub:
+            t_rs = scene.add_text(root_x + 16.0, root_y + 32.0 + r_tit_lines * 16.0, r_sub, font_size=9, font_family=1, color="#475569", frame_id=fid)
+            t_rs["width"] = root_w - 32.0
 
         b_cnt = max(1, len(branches))
         b_gap = 36.0
         b_w = (usable_w - (b_cnt - 1) * b_gap) / b_cnt
-        b_h = 104.0
+        wrapped_branches = []
+        max_b_h = 104.0
+        for branch in branches:
+            bt = _wrap_text(str(branch.get("title", "")), max(90.0, b_w - 28.0), 11)
+            bs = _wrap_text(str(branch.get("sub", "")), max(90.0, b_w - 28.0), 9)
+            bh_req = 32.0 + len(bt.split("\n")) * 15.0 + 6.0 + (len(bs.split("\n")) * 13.0 if bs else 0.0) + 12.0
+            max_b_h = max(max_b_h, bh_req)
+            wrapped_branches.append((branch, bt, bs))
+        b_h = max_b_h
         b_y = root_y + root_h + 80.0
 
         # Conectores de bifurcación desde la Raíz hacia las ramas
@@ -1077,17 +1092,18 @@ class VisualMatrixEngine:
         if b_cnt > 1:
             scene.add_line(left_bx, bus_y, right_bx, bus_y, stroke="#0F172A", stroke_w=1.5, frame_id=fid)
 
-        for i, branch in enumerate(branches):
+        for i, (branch, b_tit, b_sub) in enumerate(wrapped_branches):
             bx = fx + padding_x + i * (b_w + b_gap)
             scene.add_arrow(bx + (b_w * 0.5), bus_y, bx + (b_w * 0.5), b_y, stroke="#0F172A", stroke_w=1.5, frame_id=fid)
 
             # Tarjeta de Rama
             scene.add_rect(bx, b_y, b_w, b_h, bg=td["container_bg"], stroke=prim_col, stroke_w=1.5, roundness_type=3, frame_id=fid)
             scene.add_text(bx + 14.0, b_y + 12.0, f"[ {branch.get('badge', 'BRANCH')} ]", font_size=8, font_family=3, color=prim_col, frame_id=fid)
-            b_tit = str(branch.get("title", f"Rama {i+1}"))
-            scene.add_text(bx + 14.0, b_y + 28.0, b_tit if len(b_tit) <= 28 else (b_tit[:25] + "..."), font_size=11, font_family=2, color="#0F172A", frame_id=fid)
-            b_sub = str(branch.get("sub", ""))
-            scene.add_text(bx + 14.0, b_y + 52.0, b_sub if len(b_sub) <= 34 else (b_sub[:31] + "..."), font_size=9, font_family=1, color="#475569", frame_id=fid)
+            t_bt = scene.add_text(bx + 14.0, b_y + 28.0, b_tit, font_size=11, font_family=2, color="#0F172A", frame_id=fid)
+            t_bt["width"] = max(90.0, b_w - 28.0)
+            if b_sub:
+                t_bs = scene.add_text(bx + 14.0, b_y + 32.0 + len(b_tit.split("\n")) * 15.0, b_sub, font_size=9, font_family=1, color="#475569", frame_id=fid)
+                t_bs["width"] = max(90.0, b_w - 28.0)
 
             # Nivel 2: Hojas / Equipos por Rama
             leaves = branch.get("leaves", [])

@@ -190,8 +190,33 @@ def cmd_import(args):
     print(f"[*] Visual Consistency Score (VCS): {res.vcs_score:.1f} / 100")
 
 
+def cmd_viewer(args):
+    from validation.human_eval_viewer import generate_viewer_html, serve_viewer
+
+    out_path = os.path.abspath(args.output)
+    generate_viewer_html(out_path, gallery_dir=args.gallery)
+    print(f"[OK] Visor interactivo + Evaluador A/B (F01-F12 / DAS) generado en: {out_path}")
+    if args.serve:
+        serve_viewer(os.path.dirname(out_path), port=args.port)
+
+
+def cmd_eval_report(args):
+    from validation.failure_taxonomy import FailureAuditor
+
+    with open(args.file, "r", encoding="utf-8") as f:
+        records = json.load(f)
+    summary = FailureAuditor.summarize_human_eval_report(records if isinstance(records, list) else [])
+    print(json.dumps(summary, indent=2, ensure_ascii=False))
+
+
+def cmd_mcp(_args):
+    from sketion_mcp_server import main as mcp_main
+
+    mcp_main()
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Sketion 12.1 — CLI Unificado de Generación e Importación de Diagramas")
+    parser = argparse.ArgumentParser(description="Sketion 12.3 — CLI Unificado de Generación, Importación, Visor A/B y MCP")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     # 1. Generate
@@ -236,6 +261,23 @@ def main():
     val_p = subparsers.add_parser("validate", help="Valida un archivo Excalidraw generado")
     val_p.add_argument("file", help="Ruta al archivo .excalidraw")
     val_p.set_defaults(func=cmd_validate)
+
+    # 4. Viewer (Visor HTML + Evaluador Humano A/B v12.3)
+    view_p = subparsers.add_parser("viewer", help="Genera (y opcionalmente sirve) el visor HTML interactivo y evaluador ciego A/B (F01-F12 / DAS)")
+    view_p.add_argument("--output", "-o", default="docs/viewer/index.html", help="Ruta del archivo HTML estático")
+    view_p.add_argument("--gallery", default=None, help="Directorio de SVGs del muestrario")
+    view_p.add_argument("--serve", action="store_true", help="Levanta un servidor HTTP local en 127.0.0.1")
+    view_p.add_argument("--port", type=int, default=8765, help="Puerto HTTP local (default: 8765)")
+    view_p.set_defaults(func=cmd_viewer)
+
+    # 5. Eval-Report (Resumen cuantitativo de evaluaciones humanas A/B)
+    rep_p = subparsers.add_parser("eval-report", help="Agrega un JSON de evaluaciones humanas A/B exportado desde el visor")
+    rep_p.add_argument("file", help="Ruta al archivo JSON de evaluaciones")
+    rep_p.set_defaults(func=cmd_eval_report)
+
+    # 6. MCP Server (stdio JSON-RPC 2.0)
+    mcp_p = subparsers.add_parser("mcp", help="Inicia el servidor MCP nativo de Sketion sobre stdio")
+    mcp_p.set_defaults(func=cmd_mcp)
 
     args = parser.parse_args()
     args.func(args)

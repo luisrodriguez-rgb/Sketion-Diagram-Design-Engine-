@@ -44,6 +44,8 @@ from render.excalidraw_library import ExcalidrawLibraryManager, ExcalidrawLibrar
 from render.remote_assets import RemoteAssetResolver
 from design.consistency import VisualConsistencyEngine, ConsistencyReport
 from validation.validator import validate_scene
+from validation.failure_taxonomy import FailureMode, FailureAuditor, DesignAdvantageScore
+from validation.human_eval_viewer import generate_viewer_html
 from export import export_scene, MermaidExporter, PNGExporter, VectorPDFExporter, export_dual_theme
 from .explainability import DesignDecisionTrace
 
@@ -61,7 +63,7 @@ from composition.archetype_fitness import CompositionIntelligenceEngine, Archety
 from design.theme_engine import ThemeEngine, VisualStyleType, StyleIntent, SemanticColorRole, VisualDensity, VisualPersonality, StyleDefinition
 from adapters import AdapterResult, parse_source, render_from_source as from_source
 
-__version__ = "12.2.0"
+__version__ = "12.3.0"
 __all__ = [
     "render",
     "validate",
@@ -116,6 +118,10 @@ __all__ = [
     "VectorPDFExporter",
     "PNGExporter",
     "export_dual_theme",
+    "FailureMode",
+    "FailureAuditor",
+    "DesignAdvantageScore",
+    "generate_viewer_html",
 ]
 
 

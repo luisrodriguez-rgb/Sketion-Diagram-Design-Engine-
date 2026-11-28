@@ -200,3 +200,77 @@ class ExcalidrawLibraryManager:
         # Exportar
         cls.export_library(items, output_path, name="Sketion Official Component Library v11.0")
         return output_path
+
+    @classmethod
+    def build_domain_libraries(cls, output_dir: str) -> Dict[str, str]:
+        """
+        Genera 3 librerías oficiales `.excalidrawlib` v2 por dominio usando las formas
+        polimórficas v12.0 y logos vectoriales embebidos.
+        """
+        os.makedirs(output_dir, exist_ok=True)
+        generated: Dict[str, str] = {}
+
+        def _make_item(item_id: str, name: str, domain: List[str], shape_tag: str, build_fn) -> ExcalidrawLibraryItem:
+            sc = ExcalidrawScene()
+            build_fn(sc)
+            return ExcalidrawLibraryItem(
+                id=item_id,
+                name=name,
+                elements=sc.elements,
+                metadata={"domain": domain, "shape": shape_tag},
+            )
+
+        # 1. Pack Cloud & IA
+        cloud_items = [
+            _make_item("cloud_edge", "Cloud Edge (Cloudflare)", ["cloud", "security"], "CLOUD_EXTERNAL",
+                       lambda s: s.add_cloud_node(0, 0, 240, 128, "Cloudflare Edge", "CDN & Zero-Trust", icon="brand:cloudflare")),
+            _make_item("ai_agent_hex", "AI Agent Microservice (OpenAI)", ["ai", "microservice"], "HEXAGON_SERVICE",
+                       lambda s: s.add_hexagon_node(0, 0, 240, 114, "OpenAI Agent Worker", "Tool Routing LLM", badge="AI AGENT", icon="brand:openai", is_hero=True)),
+            _make_item("api_hex", "FastAPI Microservice", ["backend", "api"], "HEXAGON_SERVICE",
+                       lambda s: s.add_hexagon_node(0, 0, 230, 110, "FastAPI Service", "Async Endpoints", badge="SERVICE", icon="brand:fastapi")),
+            _make_item("pg_db", "PostgreSQL ACID Cylinder", ["database"], "DATABASE_CYLINDER",
+                       lambda s: s.add_database_cylinder(0, 0, 230, 110, "PostgreSQL 16", "ACID + pgvector", badge="DATABASE", icon="brand:postgresql")),
+            _make_item("kafka_pipe", "Kafka Event Stream", ["streaming"], "STREAMING_PIPE",
+                       lambda s: s.add_streaming_pipe(0, 0, 260, 100, "Apache Kafka", ["events.v1", "audit.v1"], icon="brand:kafka")),
+            _make_item("sdk_folder", "Core SDK Monorepo", ["code", "package"], "FOLDER_PACKAGE",
+                       lambda s: s.add_folder_node(0, 0, 230, 110, "sketion-core", "Packages & Adapters", badge="PACKAGE", icon="brand:python")),
+        ]
+        p_cloud = os.path.join(output_dir, "sketion_cloud_ai.excalidrawlib")
+        cls.export_library(cloud_items, p_cloud, name="Sketion Cloud & AI Pack v12.0")
+        generated["cloud_ai"] = p_cloud
+
+        # 2. Pack Fintech & Seguridad
+        fintech_items = [
+            _make_item("waf_gate", "Security Barrier WAF", ["fintech", "security"], "SECURITY_BARRIER",
+                       lambda s: s.add_security_barrier(0, 0, 250, 110, "Cloudflare WAF", ["mTLS 1.3", "Rate Limit", "DDoS L7"], icon="brand:cloudflare")),
+            _make_item("stripe_hex", "Payment Processor (Stripe)", ["fintech", "payments"], "HEXAGON_SERVICE",
+                       lambda s: s.add_hexagon_node(0, 0, 240, 114, "Stripe Connect", "Split Settlement", badge="PAYMENTS", icon="brand:stripe", is_hero=True)),
+            _make_item("policy_doc", "Cumplimiento PCI / Ley 1581", ["compliance", "legal"], "DOCUMENT_ARTIFACT",
+                       lambda s: s.add_document_node(0, 0, 225, 110, "Política PCI-DSS", "Auditoría y Privacidad", badge="POLICY")),
+            _make_item("sla_kpi", "SLA Autorización Fintech", ["kpi", "metrics"], "KPI_SPARKLINE",
+                       lambda s: s.add_kpi_sparkline_card(0, 0, 240, 120, "Tasa Autorización", "99.42%", delta="+1.8%", trend=[94, 96, 95, 98, 99, 99.4])),
+            _make_item("ledger_db", "Ledger Aurora DB", ["fintech", "database"], "DATABASE_CYLINDER",
+                       lambda s: s.add_database_cylinder(0, 0, 230, 110, "Aurora Ledger DB", "Double-Entry ACID", badge="LEDGER", icon="brand:aurora")),
+        ]
+        p_fintech = os.path.join(output_dir, "sketion_fintech_latam.excalidrawlib")
+        cls.export_library(fintech_items, p_fintech, name="Sketion Fintech & Security Pack v12.0")
+        generated["fintech_latam"] = p_fintech
+
+        # 3. Pack Producto, UX & Operaciones
+        ops_items = [
+            _make_item("web_mockup", "Web App Browser Mockup", ["product", "ux"], "DEVICE_MOCKUP",
+                       lambda s: s.add_device_mockup(0, 0, 240, 145, "Portal Web Cliente", "Next.js App Router", device="browser", icon="brand:nextjs")),
+            _make_item("mobile_mockup", "App Móvil Bezel Mockup", ["product", "ux"], "DEVICE_MOCKUP",
+                       lambda s: s.add_device_mockup(0, 0, 210, 155, "App Móvil Nativa", "Biometría & Pagos", device="mobile", icon="iconoir:shield-check")),
+            _make_item("sop_doc", "Manual Operativo SOP", ["operations", "docs"], "DOCUMENT_ARTIFACT",
+                       lambda s: s.add_document_node(0, 0, 225, 110, "SOP Operaciones", "Checklist QA", badge="DOCUMENT", icon="iconoir:check-circle")),
+            _make_item("ops_kpi", "NPS & Retención", ["operations", "metrics"], "KPI_SPARKLINE",
+                       lambda s: s.add_kpi_sparkline_card(0, 0, 240, 120, "NPS Trimestral", "74 pts", delta="+6 pts", trend=[61, 64, 66, 69, 71, 74])),
+            _make_item("callout_step", "Pin Numerado de Flujo", ["annotations"], "CALLOUT_PIN",
+                       lambda s: s.add_callout_pin(0, 0, 1, "Punto crítico de verificación")),
+        ]
+        p_ops = os.path.join(output_dir, "sketion_product_ops.excalidrawlib")
+        cls.export_library(ops_items, p_ops, name="Sketion Product & Ops Pack v12.0")
+        generated["product_ops"] = p_ops
+
+        return generated

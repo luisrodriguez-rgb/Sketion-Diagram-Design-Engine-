@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0.0 -20.0 1760.0 1000.0" width="1760.0" height="1000.0">
+  <defs>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap");
+      text { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    </style>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2563EB" />
+    </marker>
+    <marker id="arrowhead-hero" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#D93829" />
+    </marker>
+    <marker id="arrowhead-danger" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#DC2626" />
+    </marker>
+  </defs>
+  <rect x="0.0" y="-20.0" width="1760.0" height="1000.0" fill="#ffffff" />
+  <rect x="40.0" y="20.0" width="1680.0" height="920.0" rx="0.0" fill="transparent" stroke="#CBD5E1" stroke-width="1.5" />
+  <text x="60.0" y="51.0" fill="#0F172A" font-size="11px" font-weight="400">SYSTEM ARCHITECTURE SPECIFICATION :: LEVEL-2 COMPONENT TOPOLOGY</text>
+  <text x="60.0" y="68.0" fill="#64748B" font-size="8px" font-weight="400">Security Zone: PCI-DSS Compliant VPC · Routing: Dedicated Private Subnets</text>
+  <rect x="60.0" y="95.0" width="360.0" height="780.0" rx="0.0" fill="transparent" stroke="#94A3B8" stroke-width="1.0" stroke-dasharray="6,6" />
+  <rect x="70.0" y="86.0" width="204.5" height="18.0" rx="0.0" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.0" />
+  <text x="76.0" y="97.0" fill="#475569" font-size="8px" font-weight="400">ZONE 01 :: DMZ &amp; EDGE INGRESS</text>
+  <rect x="460.0" y="95.0" width="520.0" height="780.0" rx="0.0" fill="transparent" stroke="#94A3B8" stroke-width="1.0" stroke-dasharray="6,6" />
+  <rect x="470.0" y="86.0" width="295.5" height="18.0" rx="0.0" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.0" />
+  <text x="476.0" y="97.0" fill="#475569" font-size="8px" font-weight="400">ZONE 02 :: PRIVATE APP SUBNET (EKS CLUSTER)</text>
+  <rect x="1020.0" y="95.0" width="600.0" height="780.0" rx="0.0" fill="transparent" stroke="#94A3B8" stroke-width="1.0" stroke-dasharray="6,6" />
+  <rect x="1030.0" y="86.0" width="263.0" height="18.0" rx="0.0" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.0" />
+  <text x="1036.0" y="97.0" fill="#475569" font-size="8px" font-weight="400">ZONE 03 :: SECURE DATA TIER (ISOLATED)</text>
+  <rect x="85.0" y="140.0" width="310.0" height="80.0" rx="0.0" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2" />
+  <text x="97.0" y="158.0" fill="#64748B" font-size="8px" font-weight="400">[ CLIENT ]</text>
+  <text x="97.0" y="177.0" fill="#0F172A" font-size="11px" font-weight="400">Mobile &amp; Web SPA</text>
+  <text x="97.0" y="192.0" fill="#475569" font-size="8px" font-weight="400">Origin: Public Internet</text>
+  <rect x="85.0" y="270.0" width="310.0" height="80.0" rx="0.0" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2" />
+  <text x="97.0" y="288.0" fill="#64748B" font-size="8px" font-weight="400">[ FIREWALL ]</text>
+  <text x="97.0" y="307.0" fill="#0F172A" font-size="11px" font-weight="400">Cloudflare Edge WAF</text>
+  <text x="97.0" y="322.0" fill="#475569" font-size="8px" font-weight="400">Port 443 -&gt; SSL Termination</text>
+  <rect x="85.0" y="400.0" width="310.0" height="80.0" rx="0.0" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2" />
+  <text x="97.0" y="418.0" fill="#64748B" font-size="8px" font-weight="400">[ GATEWAY ]</text>
+  <text x="97.0" y="437.0" fill="#0F172A" font-size="11px" font-weight="400">Kong Ingress Controller</text>
+  <text x="97.0" y="452.0" fill="#475569" font-size="8px" font-weight="400">Upstream: Cluster IP</text>
+  <rect x="490.0" y="140.0" width="460.0" height="80.0" rx="0.0" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2" />
+  <text x="502.0" y="158.0" fill="#64748B" font-size="8px" font-weight="400">[ MICROSERVICE ]</text>
+  <text x="502.0" y="177.0" fill="#0F172A" font-size="11px" font-weight="400">Auth Service (OIDC)</text>
+  <text x="502.0" y="192.0" fill="#475569" font-size="8px" font-weight="400">Token Validation &amp; Grants</text>
+  <rect x="490.0" y="270.0" width="460.0" height="95.0" rx="0.0" fill="#F8FAFC" stroke="#2563EB" stroke-width="2.0" />
+  <text x="502.0" y="288.0" fill="#2563EB" font-size="8px" font-weight="400">[ CORE SAGA ]</text>
+  <text x="502.0" y="307.0" fill="#0F172A" font-size="11px" font-weight="400">Payment Saga Orchestrator</text>
+  <text x="502.0" y="322.0" fill="#475569" font-size="8px" font-weight="400">ACID Orchestration · Latency &lt; 45ms</text>
+  <rect x="490.0" y="410.0" width="460.0" height="80.0" rx="0.0" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2" />
+  <text x="502.0" y="428.0" fill="#64748B" font-size="8px" font-weight="400">[ MICROSERVICE ]</text>
+  <text x="502.0" y="447.0" fill="#0F172A" font-size="11px" font-weight="400">Inventory Service</text>
+  <text x="502.0" y="462.0" fill="#475569" font-size="8px" font-weight="400">gRPC Internal Endpoint</text>
+  <rect x="1050.0" y="140.0" width="540.0" height="85.0" rx="0.0" fill="#F8FAFC" stroke="#2563EB" stroke-width="2.0" />
+  <text x="1062.0" y="158.0" fill="#2563EB" font-size="8px" font-weight="400">[ RELATIONAL DB ]</text>
+  <text x="1062.0" y="177.0" fill="#0F172A" font-size="11px" font-weight="400">PostgreSQL Aurora Multi-AZ</text>
+  <text x="1062.0" y="192.0" fill="#475569" font-size="8px" font-weight="400">Engine 15.3 · Multi-AZ Sync Master</text>
+  <rect x="1050.0" y="270.0" width="540.0" height="85.0" rx="0.0" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2" />
+  <text x="1062.0" y="288.0" fill="#64748B" font-size="8px" font-weight="400">[ IN-MEMORY DB ]</text>
+  <text x="1062.0" y="307.0" fill="#0F172A" font-size="11px" font-weight="400">Redis Enterprise Cluster</text>
+  <text x="1062.0" y="322.0" fill="#475569" font-size="8px" font-weight="400">Port 6379 · Cache &amp; Fast Lock</text>
+  <rect x="1050.0" y="400.0" width="540.0" height="85.0" rx="0.0" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2" />
+  <text x="1062.0" y="418.0" fill="#64748B" font-size="8px" font-weight="400">[ EVENT STREAM ]</text>
+  <text x="1062.0" y="437.0" fill="#0F172A" font-size="11px" font-weight="400">Apache Kafka Event Bus</text>
+  <text x="1062.0" y="452.0" fill="#475569" font-size="8px" font-weight="400">Replication Factor 3 · 12 Partitions</text>
+  <line x1="395.0" y1="440.0" x2="490.0" y2="317.0" stroke="#0F172A" stroke-width="1.2" marker-end="url(#arrowhead)" />
+  <text x="405.0" y="373.0" fill="#64748B" font-size="8px" font-weight="400">mTLS :443</text>
+  <line x1="950.0" y1="317.0" x2="1050.0" y2="182.0" stroke="#2563EB" stroke-width="1.5" marker-end="url(#arrowhead)" />
+  <text x="960.0" y="243.0" fill="#2563EB" font-size="8px" font-weight="400">TCP :5432</text>
+  <line x1="950.0" y1="317.0" x2="1050.0" y2="312.0" stroke="#0F172A" stroke-width="1.2" marker-end="url(#arrowhead)" />
+  <text x="960.0" y="306.0" fill="#64748B" font-size="8px" font-weight="400">TCP :6379</text>
+  <line x1="950.0" y1="317.0" x2="1050.0" y2="442.0" stroke="#0F172A" stroke-width="1.2" marker-end="url(#arrowhead)" />
+  <text x="960.0" y="383.0" fill="#64748B" font-size="8px" font-weight="400">TCP :9092</text>
+</svg>

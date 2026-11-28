@@ -1,0 +1,321 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0.0 0.0 3954.6 2180.0" width="3954.6" height="2180.0">
+  <defs>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap");
+      text { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    </style>
+    <marker id="arrowhead-10b981" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#10B981" />
+    </marker>
+    <marker id="arrowhead-2563eb" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2563EB" />
+    </marker>
+    <marker id="arrowhead-3b82f6" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#3B82F6" />
+    </marker>
+    <marker id="arrowhead-8b5cf6" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#8B5CF6" />
+    </marker>
+    <marker id="arrowhead-dc2626" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#DC2626" />
+    </marker>
+    <marker id="arrowhead-ec4899" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#EC4899" />
+    </marker>
+    <marker id="arrowhead-f59e0b" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#F59E0B" />
+    </marker>
+    <marker id="arrowhead-default" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#64748B" />
+    </marker>
+  </defs>
+  <rect x="0.0" y="0.0" width="3954.6" height="2180.0" fill="#F8FAFC" />
+  <rect x="40.0" y="40.0" width="3680.0" height="2100.0" rx="0.0" fill="transparent" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="80.0" y="80.0" width="219.0" height="32.0" rx="6.0" fill="#EFF6FF" stroke="#EFF6FF" stroke-width="1.5" />
+  <text x="92.0" y="100.0" fill="#2563EB" font-size="12.0px" font-weight="400">MOTOR DE INGENIERÍA VISUAL</text>
+  <rect x="340.0" y="80.0" width="189.0" height="32.0" rx="6.0" fill="#ECFDF5" stroke="#ECFDF5" stroke-width="1.5" />
+  <text x="352.0" y="100.0" fill="#059669" font-size="12.0px" font-weight="400">8 ETAPAS DETERMINISTAS</text>
+  <rect x="580.0" y="80.0" width="196.5" height="32.0" rx="6.0" fill="#F5F3FF" stroke="#F5F3FF" stroke-width="1.5" />
+  <text x="592.0" y="100.0" fill="#7C3AED" font-size="12.0px" font-weight="400">20 ARQUETIPOS CANÓNICOS</text>
+  <rect x="840.0" y="80.0" width="196.5" height="32.0" rx="6.0" fill="#FFFBEB" stroke="#FFFBEB" stroke-width="1.5" />
+  <text x="852.0" y="100.0" fill="#D97706" font-size="12.0px" font-weight="400">70+ MARCAS TECNOLÓGICAS</text>
+  <rect x="1120.0" y="80.0" width="181.5" height="32.0" rx="6.0" fill="#F0F9FF" stroke="#F0F9FF" stroke-width="1.5" />
+  <text x="1132.0" y="100.0" fill="#0284C7" font-size="12.0px" font-weight="400">WCAG 2.1 AA CERTIFIED</text>
+  <rect x="1380.0" y="80.0" width="181.5" height="32.0" rx="6.0" fill="#FEF2F2" stroke="#FEF2F2" stroke-width="1.5" />
+  <text x="1392.0" y="100.0" fill="#DC2626" font-size="12.0px" font-weight="400">VCS SCORE: 99.3 / 100</text>
+  <rect x="80.0" y="140.0" width="840.0" height="880.0" rx="6.0" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.0" />
+  <text x="96.0" y="163.0" fill="#64748B" font-size="11.0px" font-weight="400">CAPA 1: INGESTIÓN SEMÁNTICA &amp; BRAND INTELLIGENCE (SEMANTIC/)</text>
+  <rect x="110.0" y="210.0" width="360.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="122.0" y="220.0" width="80.8" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="126.0" y="232.0" fill="#475569" font-size="10.0px" font-weight="400">INGESTIÓN</text>
+  <text x="124.0" y="263.0" fill="#0F172A" font-size="15.0px" font-weight="600">Prompt Parser &amp; AST</text>
+  <text x="124.0" y="284.2" fill="#475569" font-size="12.0px" font-weight="400">Normalización de texto y extracción de grafos JSON</text>
+  <rect x="510.0" y="210.0" width="380.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="522.0" y="220.0" width="116.8" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="526.0" y="232.0" fill="#475569" font-size="10.0px" font-weight="400">BRAND REGISTRY</text>
+  <text x="524.0" y="263.0" fill="#0F172A" font-size="15.0px" font-weight="600">Brand Registry (70+ Marcas)</text>
+  <text x="524.0" y="284.2" fill="#475569" font-size="12.0px" font-weight="400">Catálogo estricto con límites de palabra ()</text>
+  <rect x="110.0" y="350.0" width="360.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="122.0" y="360.0" width="52.0" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="126.0" y="372.0" fill="#475569" font-size="10.0px" font-weight="400">ROLES</text>
+  <text x="124.0" y="403.0" fill="#0F172A" font-size="15.0px" font-weight="600">Semantic Role Classifier</text>
+  <text x="124.0" y="424.2" fill="#475569" font-size="12.0px" font-weight="400">Clasificación de nodos (entry, core, storage, queue)</text>
+  <rect x="510.0" y="350.0" width="380.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="522.0" y="360.0" width="52.0" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="526.0" y="372.0" fill="#475569" font-size="10.0px" font-weight="400">EDGES</text>
+  <text x="524.0" y="403.0" fill="#0F172A" font-size="15.0px" font-weight="600">Relationship Extractor</text>
+  <text x="524.0" y="424.2" fill="#475569" font-size="12.0px" font-weight="400">Extracción de aristas sincrónicas, asíncronas y eventos</text>
+  <rect x="110.0" y="490.0" width="780.0" height="120.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="122.0" y="500.0" width="73.6" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="126.0" y="512.0" fill="#475569" font-size="10.0px" font-weight="400">AST CORE</text>
+  <text x="124.0" y="543.0" fill="#0F172A" font-size="15.0px" font-weight="600">SemanticDiagram AST Model</text>
+  <text x="124.0" y="564.2" fill="#475569" font-size="12.0px" font-weight="400">Modelo inmutable dataclass (nodes, edges, detail_level, engine_recipe)</text>
+  <rect x="110.0" y="640.0" width="691.2" height="55.0" rx="6.0" fill="#FEF08A" stroke="#0C0C0C" stroke-width="1.5" />
+  <text x="110.0" y="656.0" fill="#0C0C0C" font-size="16.0px" font-weight="600">Tags: AWS, GCP, Azure, Kafka, K8s, Stripe, OpenAI, Postgres, Redis, OTel</text>
+  <rect x="110.0" y="730.0" width="624.0" height="55.0" rx="6.0" fill="#FEF9C3" stroke="#0C0C0C" stroke-width="1.5" />
+  <text x="110.0" y="746.0" fill="#0C0C0C" font-size="16.0px" font-weight="600">Salida: SemanticDiagram AST validado con 100% retención semántica</text>
+  <rect x="980.0" y="140.0" width="840.0" height="880.0" rx="6.0" fill="#ECFDF5" stroke="#10B981" stroke-width="1.0" />
+  <text x="996.0" y="163.0" fill="#64748B" font-size="11.0px" font-weight="400">CAPA 2: ARQUITECTURA DE INFORMACIÓN &amp; DISCLOSURE (ARCHITECTURE/)</text>
+  <rect x="1010.0" y="210.0" width="360.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="1022.0" y="220.0" width="95.2" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1026.0" y="232.0" fill="#475569" font-size="10.0px" font-weight="400">TIER ENGINE</text>
+  <text x="1024.0" y="263.0" fill="#0F172A" font-size="15.0px" font-weight="600">6-Tier Cognitive Classifier</text>
+  <text x="1024.0" y="284.2" fill="#475569" font-size="12.0px" font-weight="400">HERO, PRIMARY, SECONDARY, METADATA, APPENDIX, SUPP</text>
+  <rect x="1410.0" y="210.0" width="380.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="1422.0" y="220.0" width="109.6" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1426.0" y="232.0" fill="#475569" font-size="10.0px" font-weight="400">HERO MUTATION</text>
+  <text x="1424.0" y="263.0" fill="#0F172A" font-size="15.0px" font-weight="600">Hero Mutation Engine</text>
+  <text x="1424.0" y="284.2" fill="#475569" font-size="12.0px" font-weight="400">Mutación dinámica del Hero por conjunción (Audiencia x Objetivo)</text>
+  <rect x="1010.0" y="350.0" width="360.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="1022.0" y="360.0" width="109.6" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1026.0" y="372.0" fill="#475569" font-size="10.0px" font-weight="400">PFR REDUCTION</text>
+  <text x="1024.0" y="403.0" fill="#0F172A" font-size="15.0px" font-weight="600">Primary Flow Reducer (PFR)</text>
+  <text x="1024.0" y="424.2" fill="#475569" font-size="12.0px" font-weight="400">Alivio de carga cognitiva del 85-90% en flujos densos</text>
+  <rect x="1410.0" y="350.0" width="380.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="1422.0" y="360.0" width="95.2" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1426.0" y="372.0" fill="#475569" font-size="10.0px" font-weight="400">MULTI-FRAME</text>
+  <text x="1424.0" y="403.0" fill="#0F172A" font-size="15.0px" font-weight="600">Adaptive Frame Partitioner</text>
+  <text x="1424.0" y="424.2" fill="#475569" font-size="12.0px" font-weight="400">Partición de canvas en 1, 2 o 3 frames para fuentes &gt;= 14px</text>
+  <rect x="1010.0" y="490.0" width="780.0" height="120.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="1022.0" y="500.0" width="66.4" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1026.0" y="512.0" fill="#475569" font-size="10.0px" font-weight="400">IA PLAN</text>
+  <text x="1024.0" y="543.0" fill="#0F172A" font-size="15.0px" font-weight="600">InformationArchitecturePlan</text>
+  <text x="1024.0" y="564.2" fill="#475569" font-size="12.0px" font-weight="400">Plan auditable con Cognitive Load Index (CLI) y Traceability Matrix</text>
+  <rect x="1010.0" y="640.0" width="681.6" height="55.0" rx="6.0" fill="#FEF08A" stroke="#0C0C0C" stroke-width="1.5" />
+  <text x="1010.0" y="656.0" fill="#0C0C0C" font-size="16.0px" font-weight="600">Métrica: Semantic Retention Rate = 100.0% (Cero pérdida de información)</text>
+  <rect x="1010.0" y="730.0" width="710.4" height="55.0" rx="6.0" fill="#FEF9C3" stroke="#0C0C0C" stroke-width="1.5" />
+  <text x="1010.0" y="746.0" fill="#0C0C0C" font-size="16.0px" font-weight="600">Salida: Structured Entities asignadas a marcos y representaciones visuales</text>
+  <rect x="1880.0" y="140.0" width="880.0" height="880.0" rx="6.0" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="1.0" />
+  <text x="1896.0" y="163.0" fill="#64748B" font-size="11.0px" font-weight="400">CAPA 3: COMPOSITION INTELLIGENCE &amp; ORACLE JUDGE (COMPOSITION/)</text>
+  <rect x="1910.0" y="210.0" width="400.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="1922.0" y="220.0" width="109.6" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1926.0" y="232.0" fill="#475569" font-size="10.0px" font-weight="400">20 ARCHETYPES</text>
+  <text x="1924.0" y="263.0" fill="#0F172A" font-size="15.0px" font-weight="600">20 Arquetipos Espaciales (A a T)</text>
+  <text x="1924.0" y="284.2" fill="#475569" font-size="12.0px" font-weight="400">Hub Radial, Pipeline, Duelo VS, Swimlanes, Grid, Embudo</text>
+  <rect x="2340.0" y="210.0" width="390.0" height="110.0" rx="6.0" fill="#FFF5F2" stroke="#D93829" stroke-width="2.0" />
+  <rect x="2352.0" y="220.0" width="102.4" height="20.0" rx="6.0" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1.0" />
+  <text x="2356.0" y="232.0" fill="#D93829" font-size="10.0px" font-weight="400">ORACLE JUDGE</text>
+  <text x="2354.0" y="263.0" fill="#0F172A" font-size="15.0px" font-weight="600">Oracle Composition Judge</text>
+  <text x="2354.0" y="284.2" fill="#475569" font-size="12.0px" font-weight="400">Evaluación multi-candidato y cálculo de Judge Regret = 0.0</text>
+  <rect x="1910.0" y="350.0" width="400.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="1922.0" y="360.0" width="88.0" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1926.0" y="372.0" fill="#475569" font-size="10.0px" font-weight="400">VDS ENGINE</text>
+  <text x="1924.0" y="403.0" fill="#0F172A" font-size="15.0px" font-weight="600">Visual Diversity Score (VDS)</text>
+  <text x="1924.0" y="424.2" fill="#475569" font-size="12.0px" font-weight="400">Garantía de variedad geométrica entre generaciones</text>
+  <rect x="2340.0" y="350.0" width="390.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="2352.0" y="360.0" width="80.8" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="2356.0" y="372.0" fill="#475569" font-size="10.0px" font-weight="400">SCS SCORE</text>
+  <text x="2354.0" y="403.0" fill="#0F172A" font-size="15.0px" font-weight="600">Semantic Composition Score (SCS)</text>
+  <text x="2354.0" y="424.2" fill="#475569" font-size="12.0px" font-weight="400">Alineación estructural con la intención narrativa</text>
+  <rect x="1910.0" y="490.0" width="820.0" height="120.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="1922.0" y="500.0" width="95.2" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1926.0" y="512.0" fill="#475569" font-size="10.0px" font-weight="400">CALIBRATION</text>
+  <text x="1924.0" y="543.0" fill="#0F172A" font-size="15.0px" font-weight="600">Confidence Calibrator &amp; Equivalence Engine</text>
+  <text x="1924.0" y="564.2" fill="#475569" font-size="12.0px" font-weight="400">Niveles de certidumbre (High, Moderate, Deep Search) y grafos equivalentes</text>
+  <rect x="1910.0" y="640.0" width="537.6" height="55.0" rx="6.0" fill="#FEF08A" stroke="#0C0C0C" stroke-width="1.5" />
+  <text x="1910.0" y="656.0" fill="#0C0C0C" font-size="16.0px" font-weight="600">Top-1 Acceptable Accuracy: 100.0% | Top-3 Recall: 100.0%</text>
+  <rect x="1910.0" y="730.0" width="595.2" height="55.0" rx="6.0" fill="#FEF9C3" stroke="#0C0C0C" stroke-width="1.5" />
+  <text x="1910.0" y="746.0" fill="#0C0C0C" font-size="16.0px" font-weight="600">Salida: Arquetipo ganador con traza de justificación de diseño</text>
+  <rect x="2820.0" y="140.0" width="880.0" height="880.0" rx="6.0" fill="#FDF2F8" stroke="#EC4899" stroke-width="1.0" />
+  <text x="2836.0" y="163.0" fill="#64748B" font-size="11.0px" font-weight="400">CAPA 4: NARRATIVE COMPOSER &amp; STORYTELLING (NARRATIVE/)</text>
+  <rect x="2850.0" y="210.0" width="400.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="2862.0" y="220.0" width="80.8" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="2866.0" y="232.0" fill="#475569" font-size="10.0px" font-weight="400">STORYLINE</text>
+  <text x="2864.0" y="263.0" fill="#0F172A" font-size="15.0px" font-weight="600">Multi-Phase Storyline Builder</text>
+  <text x="2864.0" y="284.2" fill="#475569" font-size="12.0px" font-weight="400">Fase 1: Ingesta -&gt; Fase 2: Core -&gt; Fase 3: Storage/Audit</text>
+  <rect x="3280.0" y="210.0" width="390.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="3292.0" y="220.0" width="109.6" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="3296.0" y="232.0" fill="#475569" font-size="10.0px" font-weight="400">SLIDES ENGINE</text>
+  <text x="3294.0" y="263.0" fill="#0F172A" font-size="15.0px" font-weight="600">Slide Deck Generator</text>
+  <text x="3294.0" y="284.2" fill="#475569" font-size="12.0px" font-weight="400">Generación de presentaciones técnicas slide-by-slide 16:9</text>
+  <rect x="2850.0" y="350.0" width="400.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="2862.0" y="360.0" width="109.6" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="2866.0" y="372.0" fill="#475569" font-size="10.0px" font-weight="400">BOARD CONNECT</text>
+  <text x="2864.0" y="403.0" fill="#0F172A" font-size="15.0px" font-weight="600">Narrative Board Connector</text>
+  <text x="2864.0" y="424.2" fill="#475569" font-size="12.0px" font-weight="400">Conexión inter-marcos con transiciones de flujo guiado</text>
+  <rect x="3280.0" y="350.0" width="390.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="3292.0" y="360.0" width="80.8" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="3296.0" y="372.0" fill="#475569" font-size="10.0px" font-weight="400">EXECUTIVE</text>
+  <text x="3294.0" y="403.0" fill="#0F172A" font-size="15.0px" font-weight="600">Executive Summary Composer</text>
+  <text x="3294.0" y="424.2" fill="#475569" font-size="12.0px" font-weight="400">Badges de impacto, métricas clave (KPIs) y conclusiones</text>
+  <rect x="2850.0" y="490.0" width="820.0" height="120.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="2862.0" y="500.0" width="95.2" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="2866.0" y="512.0" fill="#475569" font-size="10.0px" font-weight="400">BOARD SCENE</text>
+  <text x="2864.0" y="543.0" fill="#0F172A" font-size="15.0px" font-weight="600">NarrativeBoard Integrated Scene</text>
+  <text x="2864.0" y="564.2" fill="#475569" font-size="12.0px" font-weight="400">Tablero completo interconectado con numeración de pasos y llamadas laterales</text>
+  <rect x="2850.0" y="640.0" width="576.0" height="55.0" rx="6.0" fill="#FEF08A" stroke="#0C0C0C" stroke-width="1.5" />
+  <text x="2850.0" y="656.0" fill="#0C0C0C" font-size="16.0px" font-weight="600">Modos: Infinite Connected Canvas o Diapositivas Secuenciales</text>
+  <rect x="2850.0" y="730.0" width="700.8" height="55.0" rx="6.0" fill="#FEF9C3" stroke="#0C0C0C" stroke-width="1.5" />
+  <text x="2850.0" y="746.0" fill="#0C0C0C" font-size="16.0px" font-weight="600">Salida: Escenario narrativo estructurado listo para resolución geométrica</text>
+  <rect x="80.0" y="1080.0" width="840.0" height="960.0" rx="6.0" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.0" />
+  <text x="96.0" y="1103.0" fill="#64748B" font-size="11.0px" font-weight="400">CAPA 5: DECLARATIVE LAYOUT SOLVER (LAYOUT/)</text>
+  <rect x="110.0" y="1150.0" width="360.0" height="110.0" rx="6.0" fill="#FFF5F2" stroke="#D93829" stroke-width="2.0" />
+  <rect x="122.0" y="1160.0" width="95.2" height="20.0" rx="6.0" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1.0" />
+  <text x="126.0" y="1172.0" fill="#D93829" font-size="10.0px" font-weight="400">TOPOLOGICAL</text>
+  <text x="124.0" y="1203.0" fill="#0F172A" font-size="15.0px" font-weight="600">Topological Layering Solver</text>
+  <text x="124.0" y="1224.2" fill="#475569" font-size="12.0px" font-weight="400">Kahn Algorithm + Longest Path para columnas automáticas</text>
+  <rect x="510.0" y="1150.0" width="380.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="522.0" y="1160.0" width="116.8" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="526.0" y="1172.0" fill="#475569" font-size="10.0px" font-weight="400">CYCLE BREAKING</text>
+  <text x="524.0" y="1203.0" fill="#0F172A" font-size="15.0px" font-weight="600">DFS Cycle Breaking Engine</text>
+  <text x="524.0" y="1224.2" fill="#475569" font-size="12.0px" font-weight="400">Detección de Back-Edges en grafos circulares sin error</text>
+  <rect x="110.0" y="1290.0" width="360.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="122.0" y="1300.0" width="102.4" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="126.0" y="1312.0" fill="#475569" font-size="10.0px" font-weight="400">8 ALGORITHMS</text>
+  <text x="124.0" y="1343.0" fill="#0F172A" font-size="15.0px" font-weight="600">8 Algoritmos de Distribución</text>
+  <text x="124.0" y="1364.2" fill="#475569" font-size="12.0px" font-weight="400">Hierarchical, Radial, Tree, Layered, Matrix, Timeline, Swimlane</text>
+  <rect x="510.0" y="1290.0" width="380.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="522.0" y="1300.0" width="95.2" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="526.0" y="1312.0" fill="#475569" font-size="10.0px" font-weight="400">ORIENTATION</text>
+  <text x="524.0" y="1343.0" fill="#0F172A" font-size="15.0px" font-weight="600">Directional Orientation (LR / TB)</text>
+  <text x="524.0" y="1364.2" fill="#475569" font-size="12.0px" font-weight="400">Flujo izquierda-a-derecha o arriba-a-abajo calibrado</text>
+  <rect x="110.0" y="1430.0" width="780.0" height="120.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="122.0" y="1440.0" width="102.4" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="126.0" y="1452.0" fill="#475569" font-size="10.0px" font-weight="400">SPACING CORE</text>
+  <text x="124.0" y="1483.0" fill="#0F172A" font-size="15.0px" font-weight="600">Dynamic Gap &amp; Margin Solver</text>
+  <text x="124.0" y="1504.2" fill="#475569" font-size="12.0px" font-weight="400">Espaciado adaptativo (horizontal 120-160px, vertical 80-100px)</text>
+  <rect x="110.0" y="1580.0" width="595.2" height="55.0" rx="6.0" fill="#FEF08A" stroke="#0C0C0C" stroke-width="1.5" />
+  <text x="110.0" y="1596.0" fill="#0C0C0C" font-size="16.0px" font-weight="600">Cero solapamiento por construcción matemática con NodeBoundary</text>
+  <rect x="110.0" y="1670.0" width="710.4" height="55.0" rx="6.0" fill="#FEF9C3" stroke="#0C0C0C" stroke-width="1.5" />
+  <text x="110.0" y="1686.0" fill="#0C0C0C" font-size="16.0px" font-weight="600">Salida: Coordenadas espaciales (x, y, w, h) resueltas y libres de colisión</text>
+  <rect x="980.0" y="1080.0" width="840.0" height="960.0" rx="6.0" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.0" />
+  <text x="996.0" y="1103.0" fill="#64748B" font-size="11.0px" font-weight="400">CAPA 6: MANHATTAN A* ROUTER &amp; PORTS (LAYOUT/PORTS.PY)</text>
+  <rect x="1010.0" y="1150.0" width="360.0" height="110.0" rx="6.0" fill="#FFF5F2" stroke="#D93829" stroke-width="2.0" />
+  <rect x="1022.0" y="1160.0" width="109.6" height="20.0" rx="6.0" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1.0" />
+  <text x="1026.0" y="1172.0" fill="#D93829" font-size="10.0px" font-weight="400">8-DIRECTIONAL</text>
+  <text x="1024.0" y="1203.0" fill="#0F172A" font-size="15.0px" font-weight="600">8-Directional Diagonal Router</text>
+  <text x="1024.0" y="1224.2" fill="#475569" font-size="12.0px" font-weight="400">Evaluación de puertos cruzados (EAST-&gt;NORTH, SOUTH-&gt;WEST)</text>
+  <rect x="1410.0" y="1150.0" width="380.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="1422.0" y="1160.0" width="80.8" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1426.0" y="1172.0" fill="#475569" font-size="10.0px" font-weight="400">OBSTACLES</text>
+  <text x="1424.0" y="1203.0" fill="#0F172A" font-size="15.0px" font-weight="600">Obstacle Avoidance Matrix</text>
+  <text x="1424.0" y="1224.2" fill="#475569" font-size="12.0px" font-weight="400">Evitación de cajas intermedias mediante A* ortogonal</text>
+  <rect x="1010.0" y="1290.0" width="360.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="1022.0" y="1300.0" width="109.6" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1026.0" y="1312.0" fill="#475569" font-size="10.0px" font-weight="400">COST FUNCTION</text>
+  <text x="1024.0" y="1343.0" fill="#0F172A" font-size="15.0px" font-weight="600">Multi-Criteria Cost Function</text>
+  <text x="1024.0" y="1364.2" fill="#475569" font-size="12.0px" font-weight="400">Costo = Colisiones(1000) + Cruces(10) + Codos(3) + Longitud</text>
+  <rect x="1410.0" y="1290.0" width="380.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="1422.0" y="1300.0" width="52.0" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1426.0" y="1312.0" fill="#475569" font-size="10.0px" font-weight="400">PORTS</text>
+  <text x="1424.0" y="1343.0" fill="#0F172A" font-size="15.0px" font-weight="600">Semantic Port Manager</text>
+  <text x="1424.0" y="1364.2" fill="#475569" font-size="12.0px" font-weight="400">NORTH, SOUTH, EAST, WEST con capacidades magnéticas</text>
+  <rect x="1010.0" y="1430.0" width="780.0" height="120.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="1022.0" y="1440.0" width="80.8" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1026.0" y="1452.0" fill="#475569" font-size="10.0px" font-weight="400">OPTIMIZER</text>
+  <text x="1024.0" y="1483.0" fill="#0F172A" font-size="15.0px" font-weight="600">L-Bend &amp; Z-Bend Path Optimizer</text>
+  <text x="1024.0" y="1504.2" fill="#475569" font-size="12.0px" font-weight="400">Minimización de codos a 90° con centrado automático de etiquetas</text>
+  <rect x="1010.0" y="1580.0" width="595.2" height="55.0" rx="6.0" fill="#FEF08A" stroke="#0C0C0C" stroke-width="1.5" />
+  <text x="1010.0" y="1596.0" fill="#0C0C0C" font-size="16.0px" font-weight="600">Rutas ortogonales completas multipunto con coordenadas exactas</text>
+  <rect x="1010.0" y="1670.0" width="624.0" height="55.0" rx="6.0" fill="#FEF9C3" stroke="#0C0C0C" stroke-width="1.5" />
+  <text x="1010.0" y="1686.0" fill="#0C0C0C" font-size="16.0px" font-weight="600">Salida: RoutedPaths con puntos de inflexión y anclajes magnéticos</text>
+  <rect x="1880.0" y="1080.0" width="880.0" height="960.0" rx="6.0" fill="#ECFDF5" stroke="#10B981" stroke-width="1.0" />
+  <text x="1896.0" y="1103.0" fill="#64748B" font-size="11.0px" font-weight="400">CAPA 7: THEME ENGINE, WCAG &amp; AUTO-REPAIR (DESIGN/ &amp; REPAIR/)</text>
+  <rect x="1910.0" y="1150.0" width="400.0" height="110.0" rx="6.0" fill="#FFF5F2" stroke="#D93829" stroke-width="2.0" />
+  <rect x="1922.0" y="1160.0" width="95.2" height="20.0" rx="6.0" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1.0" />
+  <text x="1926.0" y="1172.0" fill="#D93829" font-size="10.0px" font-weight="400">WCAG 2.1 AA</text>
+  <text x="1924.0" y="1203.0" fill="#0F172A" font-size="15.0px" font-weight="600">WCAG 2.1 AA Contrast Auditor</text>
+  <text x="1924.0" y="1224.2" fill="#475569" font-size="12.0px" font-weight="400">Cálculo de luminancia relativa y ratio &gt; 4.5:1 / &gt; 3.0:1</text>
+  <rect x="2340.0" y="1150.0" width="390.0" height="110.0" rx="6.0" fill="#FFF5F2" stroke="#D93829" stroke-width="2.0" />
+  <rect x="2352.0" y="1160.0" width="88.0" height="20.0" rx="6.0" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1.0" />
+  <text x="2356.0" y="1172.0" fill="#D93829" font-size="10.0px" font-weight="400">ARROW SYNC</text>
+  <text x="2354.0" y="1203.0" fill="#0F172A" font-size="15.0px" font-weight="600">Connected Arrow Auto-Repair</text>
+  <text x="2354.0" y="1224.2" fill="#475569" font-size="12.0px" font-weight="400">Sincronización de flechas y conectores al desplazar tarjetas</text>
+  <rect x="1910.0" y="1290.0" width="400.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="1922.0" y="1300.0" width="73.6" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1926.0" y="1312.0" fill="#475569" font-size="10.0px" font-weight="400">8 THEMES</text>
+  <text x="1924.0" y="1343.0" fill="#0F172A" font-size="15.0px" font-weight="600">8 Dialectos Visuales Formales</text>
+  <text x="1924.0" y="1364.2" fill="#475569" font-size="12.0px" font-weight="400">Editorial, Blueprint, Technical, Executive, Academic, Minimal...</text>
+  <rect x="2340.0" y="1290.0" width="390.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="2352.0" y="1300.0" width="95.2" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="2356.0" y="1312.0" fill="#475569" font-size="10.0px" font-weight="400">CLOSED LOOP</text>
+  <text x="2354.0" y="1343.0" fill="#0F172A" font-size="15.0px" font-weight="600">Closed-Loop Repair Engine</text>
+  <text x="2354.0" y="1364.2" fill="#475569" font-size="12.0px" font-weight="400">Repair Budget (3 ciclos máx.) con Repair Dependency Score (RDS=0)</text>
+  <rect x="1910.0" y="1430.0" width="820.0" height="120.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="1922.0" y="1440.0" width="88.0" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1926.0" y="1452.0" fill="#475569" font-size="10.0px" font-weight="400">VCS ENGINE</text>
+  <text x="1924.0" y="1483.0" fill="#0F172A" font-size="15.0px" font-weight="600">Master Validator &amp; Consistency Auditor (VCS)</text>
+  <text x="1924.0" y="1504.2" fill="#475569" font-size="12.0px" font-weight="400">Auditoría en 6 dimensiones (Iconos, Tipografía, Grid, Marca, Conectores, WCAG)</text>
+  <rect x="1910.0" y="1580.0" width="537.6" height="55.0" rx="6.0" fill="#FEF08A" stroke="#0C0C0C" stroke-width="1.5" />
+  <text x="1910.0" y="1596.0" fill="#0C0C0C" font-size="16.0px" font-weight="600">Visual Consistency Score (VCS): 99.3 / 100 [CERTIFICADO]</text>
+  <rect x="1910.0" y="1670.0" width="633.6" height="55.0" rx="6.0" fill="#FEF9C3" stroke="#0C0C0C" stroke-width="1.5" />
+  <text x="1910.0" y="1686.0" fill="#0C0C0C" font-size="16.0px" font-weight="600">Salida: Escena vectorial validada, certificada y libre de defectos</text>
+  <rect x="2820.0" y="1080.0" width="880.0" height="960.0" rx="6.0" fill="#EEF2FF" stroke="#6366F1" stroke-width="1.0" />
+  <text x="2836.0" y="1103.0" fill="#64748B" font-size="11.0px" font-weight="400">CAPA 8: EXPORT INTELLIGENCE &amp; BUILDERS (EXPORT/ &amp; RENDER/)</text>
+  <rect x="2850.0" y="1150.0" width="400.0" height="110.0" rx="6.0" fill="#FFF5F2" stroke="#D93829" stroke-width="2.0" />
+  <rect x="2862.0" y="1160.0" width="109.6" height="20.0" rx="6.0" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1.0" />
+  <text x="2866.0" y="1172.0" fill="#D93829" font-size="10.0px" font-weight="400">SVG POLYLINES</text>
+  <text x="2864.0" y="1203.0" fill="#0F172A" font-size="15.0px" font-weight="600">SVG Exporter (Polylines)</text>
+  <text x="2864.0" y="1224.2" fill="#475569" font-size="12.0px" font-weight="400">Renderizado de flechas Manhattan completas sin truncamiento</text>
+  <rect x="3280.0" y="1150.0" width="390.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="3292.0" y="1160.0" width="95.2" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="3296.0" y="1172.0" fill="#475569" font-size="10.0px" font-weight="400">SVG MARKERS</text>
+  <text x="3294.0" y="1203.0" fill="#0F172A" font-size="15.0px" font-weight="600">Dynamic Arrowhead Markers</text>
+  <text x="3294.0" y="1224.2" fill="#475569" font-size="12.0px" font-weight="400">Punta de flecha con color idéntico al strokeColor de la línea</text>
+  <rect x="2850.0" y="1290.0" width="400.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="2862.0" y="1300.0" width="88.0" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="2866.0" y="1312.0" fill="#475569" font-size="10.0px" font-weight="400">SVG TSPANS</text>
+  <text x="2864.0" y="1343.0" fill="#0F172A" font-size="15.0px" font-weight="600">Multiline &lt;tspan&gt; Typography</text>
+  <text x="2864.0" y="1364.2" fill="#475569" font-size="12.0px" font-weight="400">
+    <tspan x="2864.0" dy="0.0">Desglose de saltos de línea (</tspan>
+    <tspan x="2864.0" dy="15.0">) con altura de línea consistente</tspan>
+  </text>
+  <rect x="3280.0" y="1290.0" width="390.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="3292.0" y="1300.0" width="88.0" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="3296.0" y="1312.0" fill="#475569" font-size="10.0px" font-weight="400">EXCALIDRAW</text>
+  <text x="3294.0" y="1343.0" fill="#0F172A" font-size="15.0px" font-weight="600">Excalidraw Native JSON Builder</text>
+  <text x="3294.0" y="1364.2" fill="#475569" font-size="12.0px" font-weight="400">Generador 100% compatible con Excalidraw v2 Schema</text>
+  <rect x="2850.0" y="1430.0" width="820.0" height="120.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="2862.0" y="1440.0" width="88.0" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="2866.0" y="1452.0" fill="#475569" font-size="10.0px" font-weight="400">PUBLIC API</text>
+  <text x="2864.0" y="1483.0" fill="#0F172A" font-size="15.0px" font-weight="600">Unified CLI &amp; Python SDK API</text>
+  <text x="2864.0" y="1504.2" fill="#475569" font-size="12.0px" font-weight="400">sketion.render(), sketion.validate(), sketion.export() y CLI --prompt/-p</text>
+  <rect x="2850.0" y="1580.0" width="662.4" height="55.0" rx="6.0" fill="#FEF08A" stroke="#0C0C0C" stroke-width="1.5" />
+  <text x="2850.0" y="1596.0" fill="#0C0C0C" font-size="16.0px" font-weight="600">Exportación Instantánea (.excalidraw, .svg) sin dependencias externas</text>
+  <rect x="2850.0" y="1670.0" width="720.0" height="55.0" rx="6.0" fill="#FEF9C3" stroke="#0C0C0C" stroke-width="1.5" />
+  <text x="2850.0" y="1686.0" fill="#0C0C0C" font-size="16.0px" font-weight="600">Salida: Artefactos listos para producción, colaboración web y documentación</text>
+  <line x1="920.0" y1="550.0" x2="980.0" y2="550.0" stroke="#2563EB" stroke-width="2.0" marker-end="url(#arrowhead-2563eb)" />
+  <rect x="904.5" y="538.0" width="91.0" height="24.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="904.5" y="549.0" fill="#2563EB" font-size="11.0px" font-weight="400">AST Models</text>
+  <line x1="1820.0" y1="550.0" x2="1880.0" y2="550.0" stroke="#10B981" stroke-width="2.0" marker-end="url(#arrowhead-10b981)" />
+  <rect x="1815.8" y="538.0" width="68.5" height="24.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1815.8" y="549.0" fill="#10B981" font-size="11.0px" font-weight="400">IA Plan</text>
+  <line x1="2760.0" y1="550.0" x2="2820.0" y2="550.0" stroke="#8B5CF6" stroke-width="2.0" marker-end="url(#arrowhead-8b5cf6)" />
+  <rect x="2733.2" y="538.0" width="113.5" height="24.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="2733.2" y="549.0" fill="#8B5CF6" font-size="11.0px" font-weight="400">Archetype VDS</text>
+  <line x1="3260.0" y1="1020.0" x2="500.0" y2="1080.0" stroke="#EC4899" stroke-width="2.0" stroke-dasharray="6,6" marker-end="url(#arrowhead-ec4899)" />
+  <rect x="1797.0" y="1038.0" width="166.0" height="24.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1797.0" y="1049.0" fill="#EC4899" font-size="11.0px" font-weight="400">Narrative Directives</text>
+  <line x1="920.0" y1="1490.0" x2="980.0" y2="1490.0" stroke="#F59E0B" stroke-width="2.0" marker-end="url(#arrowhead-f59e0b)" />
+  <rect x="897.0" y="1478.0" width="106.0" height="24.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="897.0" y="1489.0" fill="#F59E0B" font-size="11.0px" font-weight="400">Spatial Grid</text>
+  <line x1="1820.0" y1="1490.0" x2="1880.0" y2="1490.0" stroke="#3B82F6" stroke-width="2.0" marker-end="url(#arrowhead-3b82f6)" />
+  <rect x="1797.0" y="1478.0" width="106.0" height="24.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1797.0" y="1489.0" fill="#3B82F6" font-size="11.0px" font-weight="400">Routed Paths</text>
+  <line x1="2760.0" y1="1490.0" x2="2820.0" y2="1490.0" stroke="#10B981" stroke-width="2.0" marker-end="url(#arrowhead-10b981)" />
+  <rect x="2725.8" y="1478.0" width="128.5" height="24.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="2725.8" y="1489.0" fill="#10B981" font-size="11.0px" font-weight="400">Validated Scene</text>
+  <line x1="1880.0" y1="1550.0" x2="920.0" y2="1550.0" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="6,6" marker-end="url(#arrowhead-dc2626)" />
+  <rect x="1302.0" y="1538.0" width="196.0" height="24.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1302.0" y="1549.0" fill="#DC2626" font-size="11.0px" font-weight="400">Closed-Loop RDS Feedback</text>
+</svg>

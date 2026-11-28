@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0.0 -20.0 1680.0 930.0" width="1680.0" height="930.0">
+  <defs>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap");
+      text { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    </style>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2563EB" />
+    </marker>
+    <marker id="arrowhead-hero" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#D93829" />
+    </marker>
+    <marker id="arrowhead-danger" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#DC2626" />
+    </marker>
+  </defs>
+  <rect x="0.0" y="-20.0" width="1680.0" height="930.0" fill="#ffffff" />
+  <rect x="40.0" y="20.0" width="1600.0" height="850.0" rx="0.0" fill="transparent" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="60.0" y="35.0" width="1560.0" height="50.0" rx="6.0" fill="#0F172A" stroke="#0F172A" stroke-width="1.5" />
+  <text x="80.0" y="62.0" fill="#38BDF8" font-size="12px" font-weight="400">VERSIÓN A — FORMATO CARDS &amp; BADGES (ESTILO DASHBOARD SAAS)</text>
+  <rect x="60.0" y="100.0" width="480.0" height="720.0" rx="6.0" fill="#F8FAFC" stroke="#0284C7" stroke-width="1.5" />
+  <text x="80.0" y="131.0" fill="#0284C7" font-size="11px" font-weight="400">1. INGRESS &amp; EDGE</text>
+  <rect x="80.0" y="160.0" width="440.0" height="100.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="92.0" y="170.0" width="66.4" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="96.0" y="182.0" fill="#475569" font-size="10px" font-weight="400">CLIENTS</text>
+  <text x="94.0" y="213.0" fill="#0F172A" font-size="15px" font-weight="600">Mobile &amp; Web Clients</text>
+  <text x="94.0" y="234.2" fill="#475569" font-size="12px" font-weight="400">Tráfico HTTPS / REST</text>
+  <rect x="80.0" y="290.0" width="440.0" height="110.0" rx="6.0" fill="#F8FAFC" stroke="#64748B" stroke-width="1.5" stroke-dasharray="6,6" />
+  <rect x="80.0" y="290.0" width="440.0" height="32.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="118.0" y="310.0" fill="#0F172A" font-size="12px" font-weight="400">CLOUDFLARE EDGE WAF (SECURITY)</text>
+  <text x="96.0" y="343.0" fill="#334155" font-size="11px" font-weight="400">• DDoS Layer 7</text>
+  <text x="96.0" y="365.0" fill="#334155" font-size="11px" font-weight="400">• TLS 1.3 Strict</text>
+  <rect x="80.0" y="430.0" width="440.0" height="100.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="92.0" y="440.0" width="66.4" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="96.0" y="452.0" fill="#475569" font-size="10px" font-weight="400">GATEWAY</text>
+  <text x="94.0" y="483.0" fill="#0F172A" font-size="15px" font-weight="600">Kong API Gateway</text>
+  <text x="94.0" y="504.2" fill="#475569" font-size="12px" font-weight="400">JWT Auth &amp; Rate Limiting</text>
+  <rect x="570.0" y="100.0" width="480.0" height="720.0" rx="6.0" fill="#F8FAFC" stroke="#D93829" stroke-width="1.5" />
+  <text x="590.0" y="131.0" fill="#D93829" font-size="11px" font-weight="400">2. CORE SERVICES</text>
+  <rect x="590.0" y="160.0" width="440.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="602.0" y="170.0" width="45.0" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="606.0" y="182.0" fill="#475569" font-size="10px" font-weight="400">AUTH</text>
+  <text x="604.0" y="213.0" fill="#0F172A" font-size="15px" font-weight="600">Auth &amp; Identity Service</text>
+  <text x="604.0" y="234.2" fill="#475569" font-size="12px" font-weight="400">Token Verification &amp; RBAC</text>
+  <rect x="590.0" y="300.0" width="440.0" height="130.0" rx="6.0" fill="#FFF5F2" stroke="#D93829" stroke-width="2.0" />
+  <rect x="602.0" y="310.0" width="80.8" height="20.0" rx="6.0" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1.0" />
+  <text x="606.0" y="322.0" fill="#D93829" font-size="10px" font-weight="400">HERO CORE</text>
+  <text x="604.0" y="353.0" fill="#0F172A" font-size="15px" font-weight="600">Payment Saga Orchestrator</text>
+  <text x="604.0" y="374.2" fill="#475569" font-size="12px" font-weight="400">ACID Workflow &amp; Rollback</text>
+  <rect x="590.0" y="460.0" width="440.0" height="100.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="602.0" y="470.0" width="66.4" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="606.0" y="482.0" fill="#475569" font-size="10px" font-weight="400">CATALOG</text>
+  <text x="604.0" y="513.0" fill="#0F172A" font-size="15px" font-weight="600">Catalog &amp; Inventory</text>
+  <text x="604.0" y="534.2" fill="#475569" font-size="12px" font-weight="400">Stock Reservation Engine</text>
+  <rect x="1080.0" y="100.0" width="540.0" height="720.0" rx="6.0" fill="#F8FAFC" stroke="#16A34A" stroke-width="1.5" />
+  <text x="1100.0" y="131.0" fill="#16A34A" font-size="11px" font-weight="400">3. PERSISTENCE &amp; STREAM</text>
+  <rect x="1100.0" y="167.7" width="500.0" height="102.3" rx="6.0" fill="#FFF5F2" stroke="#D93829" stroke-width="2.0" />
+  <ellipse cx="1350.0" cy="167.7" rx="250.0" ry="7.7" fill="#FFF5F2" stroke="#D93829" stroke-width="2.0" />
+  <rect x="1114.0" y="183.4" width="84.0" height="18.0" rx="6.0" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1.0" />
+  <text x="1118.0" y="194.4" fill="#D93829" font-size="9px" font-weight="400">PRIMARY DB</text>
+  <text x="1114.0" y="220.4" fill="#0F172A" font-size="13px" font-weight="400">PostgreSQL Aurora Multi-AZ</text>
+  <text x="1114.0" y="237.4" fill="#475569" font-size="10px" font-weight="400">Sync Primary &amp; Read Replica</text>
+  <rect x="1100.0" y="307.4" width="500.0" height="97.7" rx="6.0" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
+  <ellipse cx="1350.0" cy="307.4" rx="250.0" ry="7.4" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
+  <rect x="1114.0" y="322.7" width="55.0" height="18.0" rx="6.0" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.0" />
+  <text x="1118.0" y="333.7" fill="#1D4ED8" font-size="9px" font-weight="400">CACHE</text>
+  <text x="1114.0" y="359.7" fill="#0F172A" font-size="13px" font-weight="400">Redis Cluster (Cache)</text>
+  <text x="1114.0" y="376.7" fill="#475569" font-size="10px" font-weight="400">Sub-millisecond Session Store</text>
+  <rect x="1100.0" y="435.0" width="500.0" height="95.0" rx="6.0" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.8" />
+  <rect x="1112.0" y="445.0" width="80.8" height="20.0" rx="6.0" fill="#E0E7FF" stroke="#C7D2FE" stroke-width="1.0" />
+  <text x="1116.0" y="457.0" fill="#3730A3" font-size="10px" font-weight="400">STREAMING</text>
+  <text x="1206.8" y="459.0" fill="#0F172A" font-size="12px" font-weight="400">KAFKA DISTRIBUTED EVENT MESH</text>
+  <rect x="1115.0" y="473.0" width="231.0" height="47.0" rx="6.0" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.0" />
+  <text x="1123.0" y="500.5" fill="#1E293B" font-size="11px" font-weight="400">▸ orders.settled</text>
+  <rect x="1354.0" y="473.0" width="231.0" height="47.0" rx="6.0" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.0" />
+  <text x="1362.0" y="500.5" fill="#1E293B" font-size="11px" font-weight="400">▸ inventory.reserved</text>
+  <line x1="520.0" y1="480.0" x2="590.0" y2="365.0" stroke="#D93829" stroke-width="1.5" marker-end="url(#arrowhead-hero)" />
+  <line x1="1030.0" y1="365.0" x2="1100.0" y2="215.0" stroke="#D93829" stroke-width="1.5" marker-end="url(#arrowhead-hero)" />
+  <line x1="1030.0" y1="365.0" x2="1100.0" y2="350.0" stroke="#2563EB" stroke-width="1.5" marker-end="url(#arrowhead)" />
+  <line x1="1030.0" y1="365.0" x2="1100.0" y2="480.0" stroke="#4F46E5" stroke-width="1.5" marker-end="url(#arrowhead)" />
+</svg>

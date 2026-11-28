@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0.0 -20.0 2000.0 1260.0" width="2000.0" height="1260.0">
+  <defs>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap");
+      text { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    </style>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2563EB" />
+    </marker>
+    <marker id="arrowhead-hero" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#D93829" />
+    </marker>
+    <marker id="arrowhead-danger" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#DC2626" />
+    </marker>
+  </defs>
+  <rect x="0.0" y="-20.0" width="2000.0" height="1260.0" fill="#ffffff" />
+  <rect x="40.0" y="20.0" width="1920.0" height="1180.0" rx="0.0" fill="transparent" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="60.0" y="35.0" width="1800.0" height="60.0" rx="6.0" fill="#0F172A" stroke="#0F172A" stroke-width="1.5" />
+  <text x="85.0" y="60.0" fill="#38BDF8" font-size="14px" font-weight="600">BUSINESS MODEL CANVAS — SKETION (PLATAFORMA &amp; MOTOR DE COMPOSICIÓN)</text>
+  <text x="85.0" y="80.0" fill="#CBD5E1" font-size="10px" font-weight="400">Modelo de negocio estratégico: Think. Structure. Build. — De la información a la composición visual editable</text>
+  <rect x="60.0" y="110.0" width="340.0" height="660.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="75.0" y="125.0" width="160.0" height="24.0" rx="6.0" fill="#0284C7" stroke="#0284C7" stroke-width="1.5" />
+  <text x="85.0" y="140.0" fill="#FFFFFF" font-size="9px" font-weight="400">1. SOCIOS CLAVE</text>
+  <text x="75.0" y="179.0" fill="#1E293B" font-size="9px" font-weight="400">• Excalidraw:
+  Base tecnológica del canvas y
+  ecosistema visual abierto.
+
+• Supabase:
+  Infraestructura cloud para Auth,
+  Storage y sincronización de boards.
+
+• Proveedores de IA:
+  Gemini (integración nativa),
+  OpenAI, Anthropic y modelos open.
+
+• Ecosistema Cloud &amp; Hosting:
+  Vercel, AWS / Cloudflare Edge.
+
+• Sector Educativo &amp; Tech:
+  Universidades, comunidades dev,
+  organizaciones de innovación.</text>
+  <rect x="415.0" y="110.0" width="340.0" height="320.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="430.0" y="125.0" width="190.0" height="24.0" rx="6.0" fill="#D97706" stroke="#D97706" stroke-width="1.5" />
+  <text x="440.0" y="140.0" fill="#FFFFFF" font-size="9px" font-weight="400">2. ACTIVIDADES CLAVE</text>
+  <text x="430.0" y="174.0" fill="#1E293B" font-size="9px" font-weight="400">• Desarrollo de Producto:
+  Canvas, Workspace, Study Mode y sync.
+
+• Evolución del Sketion Engine:
+  LayoutSolver, Manhattan A*, 20 patrones.
+
+• Curación de Plantillas &amp; Know-How:
+  Mapeo estructural y benchmarks.
+
+• Integración Engine ➔ Platform:
+  Prompt ➔ Semántica ➔ Board editable.</text>
+  <rect x="415.0" y="445.0" width="340.0" height="325.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="430.0" y="460.0" width="180.0" height="24.0" rx="6.0" fill="#059669" stroke="#059669" stroke-width="1.5" />
+  <text x="440.0" y="475.0" fill="#FFFFFF" font-size="9px" font-weight="400">6. RECURSOS CLAVE</text>
+  <text x="430.0" y="509.0" fill="#1E293B" font-size="9px" font-weight="400">• Sketion Engine v11.0 GA:
+  ContentModel, Router, DiversityJudge.
+
+• Ecosistema de 212+ Plantillas:
+  Conocimiento estructural por dominio.
+
+• Arquitectura Local-First:
+  IndexedDB + Supabase Cloud Sync.
+
+• Marca &amp; Posicionamiento:
+  &#x27;Think. Structure. Build.&#x27;</text>
+  <rect x="770.0" y="110.0" width="380.0" height="660.0" rx="6.0" fill="#FFF5F2" stroke="#D93829" stroke-width="2.0" />
+  <rect x="785.0" y="125.0" width="230.0" height="26.0" rx="6.0" fill="#D93829" stroke="#D93829" stroke-width="1.5" />
+  <text x="795.0" y="141.0" fill="#FFFFFF" font-size="10px" font-weight="400">4. PROPUESTA DE VALOR</text>
+  <text x="785.0" y="176.0" fill="#991B1B" font-size="11px" font-weight="400">De la Información al Diagrama Conectado</text>
+  <line x1="785.0" y1="185.0" x2="1130.0" y2="185.0" stroke="#D93829" stroke-width="1.0" />
+  <text x="785.0" y="204.0" fill="#450A0A" font-size="9px" font-weight="400">✦ Pensar Visualmente:
+  Idea ➔ Estructura ➔ Diagrama ➔ Tablero.
+
+✦ Más que Dibujo: Comprensión:
+  El motor entiende la semántica y elige
+  la composición ideal (20 patrones).
+
+✦ Información Conectada:
+  Visualiza historias completas
+  (Problema ➔ Causas ➔ Solución).
+
+✦ 100% Vectorial &amp; Editable:
+  Total compatibilidad con Excalidraw.
+
+✦ Multidominio &amp; Local-First:
+  Estudio, Ingeniería, Software, Negocios,
+  UX y Gestión con privacidad total.
+
+✦ Herramientas Integradas:
+  PDF, LaTeX, Mermaid, Study Mode.</text>
+  <rect x="1165.0" y="110.0" width="340.0" height="320.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="1180.0" y="125.0" width="220.0" height="24.0" rx="6.0" fill="#7C3AED" stroke="#7C3AED" stroke-width="1.5" />
+  <text x="1190.0" y="140.0" fill="#FFFFFF" font-size="9px" font-weight="400">5. RELACIÓN CON CLIENTES</text>
+  <text x="1180.0" y="174.0" fill="#1E293B" font-size="9px" font-weight="400">• Experiencia Self-Service:
+  Entrar, elegir plantilla, generar y editar
+  sin curva de aprendizaje.
+
+• Asistencia Contextual:
+  Recomendación inteligente de plantillas.
+
+• IA como Copiloto Estructural:
+  Prompt ➔ Estructura ➔ Canvas editable.
+
+• Comunidad &amp; Marketplace:
+  Plantillas compartidas por industria.</text>
+  <rect x="1165.0" y="445.0" width="340.0" height="325.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="1180.0" y="460.0" width="150.0" height="24.0" rx="6.0" fill="#2563EB" stroke="#2563EB" stroke-width="1.5" />
+  <text x="1190.0" y="475.0" fill="#FFFFFF" font-size="9px" font-weight="400">3. CANALES</text>
+  <text x="1180.0" y="509.0" fill="#1E293B" font-size="9px" font-weight="400">• Aplicación Web Sketion:
+  Punto central de interacción y Workspace.
+
+• Web Pública &amp; Demostraciones:
+  Landing de conversión y presentación.
+
+• Biblioteca de Plantillas (SEO / Inbound):
+  Adquisición orgánica por búsquedas.
+
+• Sketion Docs &amp; SDK:
+  Documentación y distribución a devs.
+
+• Sketion Engine API:
+  Canal B2B para aplicaciones terceras.</text>
+  <rect x="1520.0" y="110.0" width="340.0" height="660.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="1535.0" y="125.0" width="230.0" height="24.0" rx="6.0" fill="#0284C7" stroke="#0284C7" stroke-width="1.5" />
+  <text x="1545.0" y="140.0" fill="#FFFFFF" font-size="9px" font-weight="400">7. SEGMENTOS DE CLIENTES</text>
+  <text x="1535.0" y="179.0" fill="#1E293B" font-size="9px" font-weight="400">• Estudiantes Universitarios (Principal):
+  Ingeniería, diseño, negocios y ciencias.
+  Necesitan mapas, resúmenes y apuntes.
+
+• Ingenieros &amp; Equipos Técnicos:
+  Software Engineers, Arquitectos Cloud,
+  DevOps, RAG &amp; Agentes IA.
+
+• Equipos de Producto &amp; Negocios:
+  Product Managers, Operaciones,
+  Estrategia, OKRs y Roadmaps.
+
+• Empresas &amp; Universidades (B2B):
+  Consultoras, departamentos de I+D,
+  capacitación y licencias educativas.</text>
+  <rect x="60.0" y="785.0" width="895.0" height="360.0" rx="6.0" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5" />
+  <rect x="75.0" y="800.0" width="230.0" height="24.0" rx="6.0" fill="#DC2626" stroke="#DC2626" stroke-width="1.5" />
+  <text x="85.0" y="815.0" fill="#FFFFFF" font-size="9px" font-weight="400">8. ESTRUCTURA DE COSTES</text>
+  <text x="75.0" y="854.0" fill="#7F1D1D" font-size="9px" font-weight="400">• Consumo de IA &amp; Tokens: LLM inference (mitigado por arquitectura de Retrieval y prompts estructurados).
+• Infraestructura Cloud: Hosting web, Supabase DB, almacenamiento de boards y ancho de banda.
+• Desarrollo de Software: Mantenimiento del frontend React, Canvas Excalidraw, backend y algoritmos.
+• Curación &amp; Benchmarking: Diseño continuo de plantillas, eliminación de duplicados y métricas VCS.</text>
+  <rect x="965.0" y="785.0" width="895.0" height="360.0" rx="6.0" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.5" />
+  <rect x="980.0" y="800.0" width="230.0" height="24.0" rx="6.0" fill="#16A34A" stroke="#16A34A" stroke-width="1.5" />
+  <text x="990.0" y="815.0" fill="#FFFFFF" font-size="9px" font-weight="400">9. FUENTES DE INGRESOS</text>
+  <text x="980.0" y="849.0" fill="#14532D" font-size="9px" font-weight="400">• Modelo Freemium B2C:
+  - Free: Workspace básico, canvas, 62 plantillas oficiales y guardado local.
+  - Pro ($): Generación ilimitada con IA, plantillas premium, mayor almacenamiento y exportaciones avanzadas.
+
+• Planes B2B (Team &amp; Enterprise):
+  - Team: Colaboración en tiempo real, workspaces compartidos, plantillas internas y control de roles.
+  - Enterprise: SSO, seguridad avanzada, soporte dedicado y despliegue privado.
+
+• Sketion Engine API (B2B SaaS / PaaS):
+  - Monetización del motor de composición visual como API para terceros (generación de SVG/Excalidraw).</text>
+</svg>

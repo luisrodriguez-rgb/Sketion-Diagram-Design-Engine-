@@ -32,7 +32,7 @@ from visual_intelligence.iconography import SemanticIconRegistry
 
 SERVER_INFO = {
     "name": "sketion-mcp",
-    "version": "12.3.0",
+    "version": "12.4.0",
 }
 
 STYLE_LOOKUP: Dict[str, VisualStyleType] = {
@@ -83,12 +83,12 @@ TOOLS_SPEC: List[Dict[str, Any]] = [
     },
     {
         "name": "sketion_import",
-        "description": "Compile real engineering or business artifacts (SQL DDL, Prisma, docker-compose.yml, Kubernetes YAML, OpenAPI, Markdown, CSV, or local Python repo directory) directly into a certified Sketion diagram.",
+        "description": "Compile real engineering or business artifacts (SQL DDL, Prisma, docker-compose.yml, Kubernetes YAML, Terraform HCL, OpenAPI, Markdown, CSV, or local Python/TS/JS repo directory) directly into a certified Sketion diagram (.svg, .excalidraw, .pdf, .pptx, .png, .mmd).",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "source": {"type": "string", "description": "File path, repository directory path, or raw source content."},
-                "source_type": {"type": "string", "default": "auto", "description": "auto, sql, prisma, docker_compose, kubernetes, openapi, markdown, csv, or repo."},
+                "source_type": {"type": "string", "default": "auto", "description": "auto, sql, prisma, docker_compose, kubernetes, terraform, openapi, markdown, csv, or repo."},
                 "style": {"type": "string", "default": "tech"},
                 "title": {"type": "string"},
                 "output_path": {"type": "string"},

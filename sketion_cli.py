@@ -195,9 +195,9 @@ def cmd_viewer(args):
 
     out_path = os.path.abspath(args.output)
     generate_viewer_html(out_path, gallery_dir=args.gallery)
-    print(f"[OK] Visor interactivo + Evaluador A/B (F01-F12 / DAS) generado en: {out_path}")
+    print(f"[OK] Sketion Studio + Evaluador A/B (F01-F12 / DAS) generado en: {out_path}")
     if args.serve:
-        serve_viewer(os.path.dirname(out_path), port=args.port)
+        serve_viewer(os.path.dirname(out_path), port=args.port, host=args.host)
 
 
 def cmd_eval_report(args):
@@ -223,7 +223,7 @@ def main():
     gen_p = subparsers.add_parser("generate", help="Genera un diagrama de arquitectura")
     gen_p.add_argument("prompt", nargs="?", default=None, help="Texto del prompt o archivo JSON de arquitectura")
     gen_p.add_argument("--prompt", "-p", dest="prompt_flag", default=None, help="Texto del prompt alternativo")
-    gen_p.add_argument("--output", "-o", default="architecture.excalidraw", help="Ruta del archivo de salida (.excalidraw, .svg, .png, .pdf o .mmd)")
+    gen_p.add_argument("--output", "-o", default="architecture.excalidraw", help="Ruta del archivo de salida (.excalidraw, .svg, .png, .pdf, .pptx o .mmd)")
     gen_p.add_argument("--mode", default="render", choices=["render", "compose"], help="Pipeline render() o compose()")
     gen_p.add_argument("--style", default="neutral", choices=list(STYLE_MAP.keys()), help="Tema visual (blueprint, mono, tech, institutional, etc.)")
     gen_p.add_argument("--dual-theme", action="store_true", help="Exporta _light.svg + _dark.svg + snippet HTML <picture> para GitHub")
@@ -235,11 +235,11 @@ def main():
     gen_p.add_argument("--explain", action="store_true", help="Imprime la traza de explicabilidad de decisiones de diseño")
     gen_p.set_defaults(func=cmd_generate)
 
-    # 2. Import (Real Input Adapters v12.1)
-    imp_p = subparsers.add_parser("import", help="Convierte SQL, Prisma, Docker Compose, K8s, OpenAPI, Markdown, CSV o un repo en diagrama")
+    # 2. Import (Real Input Adapters v12.1 + Terraform/TS-JS v12.4)
+    imp_p = subparsers.add_parser("import", help="Convierte SQL, Prisma, Docker Compose, K8s, Terraform, OpenAPI, Markdown, CSV o un repo Python/TS/JS en diagrama")
     imp_p.add_argument("source", help="Ruta al archivo, directorio de repositorio o texto crudo")
-    imp_p.add_argument("--output", "-o", default="imported_diagram.svg", help="Ruta de salida (.svg, .excalidraw, .png, .pdf o .mmd)")
-    imp_p.add_argument("--type", default="auto", choices=["auto", "sql", "prisma", "docker_compose", "kubernetes", "openapi", "markdown", "csv", "repo"], help="Tipo de adaptador de entrada")
+    imp_p.add_argument("--output", "-o", default="imported_diagram.svg", help="Ruta de salida (.svg, .excalidraw, .png, .pdf, .pptx o .mmd)")
+    imp_p.add_argument("--type", default="auto", choices=["auto", "sql", "prisma", "docker_compose", "kubernetes", "openapi", "terraform", "markdown", "csv", "repo"], help="Tipo de adaptador de entrada")
     imp_p.add_argument("--style", default="tech", choices=list(STYLE_MAP.keys()), help="Tema visual para topologías de grafo")
     imp_p.add_argument("--dual-theme", action="store_true", help="Exporta _light.svg + _dark.svg + snippet HTML <picture>")
     imp_p.add_argument("--title", default=None, help="Título personalizado del diagrama")
@@ -266,7 +266,8 @@ def main():
     view_p = subparsers.add_parser("viewer", help="Genera (y opcionalmente sirve) el visor HTML interactivo y evaluador ciego A/B (F01-F12 / DAS)")
     view_p.add_argument("--output", "-o", default="docs/viewer/index.html", help="Ruta del archivo HTML estático")
     view_p.add_argument("--gallery", default=None, help="Directorio de SVGs del muestrario")
-    view_p.add_argument("--serve", action="store_true", help="Levanta un servidor HTTP local en 127.0.0.1")
+    view_p.add_argument("--serve", action="store_true", help="Levanta un servidor HTTP local (Sketion Studio Live)")
+    view_p.add_argument("--host", default="127.0.0.1", help="Host de enlace HTTP (default: 127.0.0.1; usar 0.0.0.0 en Docker/Cloud)")
     view_p.add_argument("--port", type=int, default=8765, help="Puerto HTTP local (default: 8765)")
     view_p.set_defaults(func=cmd_viewer)
 

@@ -46,7 +46,7 @@ from design.consistency import VisualConsistencyEngine, ConsistencyReport
 from validation.validator import validate_scene
 from validation.failure_taxonomy import FailureMode, FailureAuditor, DesignAdvantageScore
 from validation.human_eval_viewer import generate_viewer_html
-from export import export_scene, MermaidExporter, PNGExporter, VectorPDFExporter, export_dual_theme
+from export import export_scene, MermaidExporter, PNGExporter, PPTXExporter, VectorPDFExporter, export_dual_theme
 from .explainability import DesignDecisionTrace
 
 from layout.ports import PortManager, PortPosition, PortDirection, NodeBoundary, PortSpec
@@ -63,7 +63,7 @@ from composition.archetype_fitness import CompositionIntelligenceEngine, Archety
 from design.theme_engine import ThemeEngine, VisualStyleType, StyleIntent, SemanticColorRole, VisualDensity, VisualPersonality, StyleDefinition
 from adapters import AdapterResult, parse_source, render_from_source as from_source
 
-__version__ = "12.3.0"
+__version__ = "12.4.0"
 __all__ = [
     "render",
     "validate",
@@ -117,6 +117,7 @@ __all__ = [
     "MermaidExporter",
     "VectorPDFExporter",
     "PNGExporter",
+    "PPTXExporter",
     "export_dual_theme",
     "FailureMode",
     "FailureAuditor",
@@ -161,7 +162,7 @@ class SketionResult:
             ext = os.path.splitext(path)[1].lower()
             if "miro" in path.lower() or ext == ".miro":
                 fmt = "miro"
-            elif ext in (".svg", ".png", ".pdf", ".mmd", ".mermaid"):
+            elif ext in (".svg", ".png", ".pdf", ".pptx", ".mmd", ".mermaid"):
                 fmt = ext.lstrip(".")
             else:
                 fmt = "excalidraw"

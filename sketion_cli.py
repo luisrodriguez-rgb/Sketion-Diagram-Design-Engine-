@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Sketion 10.0 GA — CLI Unificado de Generación, Explicabilidad y Exportación de Arquitectura
+Sketion 12.0 — CLI Unificado de Generación, Composición Autónoma, Assets Remotos y Certificación
 
 Uso:
-  python3 sketion_cli.py generate "Plataforma de pagos..." --output arch.excalidraw --audience tech --archetype layered
+  python3 sketion_cli.py generate "Plataforma de pagos..." --mode compose --style blueprint --remote-assets --output arch.svg
   python3 sketion_cli.py generate payload.json --output diagram.svg --format svg --explain
-  python3 sketion_cli.py benchmark [--holdout | --comparative | --ci]
+  python3 sketion_cli.py benchmark [--holdout | --comparative | --ci | --adversarial]
   python3 sketion_cli.py validate <canvas.excalidraw>
 """
 
@@ -18,9 +18,11 @@ workspace_dir = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, workspace_dir)
 
 import sketion
+from design.theme_engine import VisualStyleType
 from validation.validator import validate_scene
 from tests.holdout.holdout_runner import run_grand_blind_holdout
 from tests.holdout.comparative_benchmark import run_comparative_benchmark
+from tests.holdout.adversarial_holdout import run_adversarial_holdout
 from tests.test_regression_ci import run_full_ci_suite
 
 
@@ -39,12 +41,31 @@ AUDIENCE_MAP = {
     "security": "auditor"
 }
 
+STYLE_MAP = {
+    "neutral": VisualStyleType.NEUTRAL,
+    "editorial": VisualStyleType.EDITORIAL,
+    "institutional": VisualStyleType.INSTITUTIONAL,
+    "executive": VisualStyleType.EXECUTIVE,
+    "tech": VisualStyleType.TECH,
+    "technical": VisualStyleType.TECHNICAL,
+    "engineering": VisualStyleType.ENGINEERING,
+    "education": VisualStyleType.EDUCATION,
+    "academic": VisualStyleType.ACADEMIC,
+    "mono": VisualStyleType.MONO,
+    "minimal": VisualStyleType.MINIMAL,
+    "blueprint": VisualStyleType.BLUEPRINT,
+    "dark": VisualStyleType.DARK,
+}
+
 
 def cmd_generate(args):
     raw_input = args.prompt_flag or args.prompt
     if not raw_input:
         print("[!] Error: Debes especificar el prompt como argumento o con --prompt / -p.")
         sys.exit(1)
+
+    if getattr(args, "remote_assets", False):
+        os.environ["SKETION_REMOTE_ASSETS"] = "1"
 
     payload = {}
 
@@ -59,8 +80,21 @@ def cmd_generate(args):
         payload = {"title": raw_input, "prompt": raw_input}
 
     normalized_audience = AUDIENCE_MAP.get(args.audience.lower(), args.audience.lower())
+    style_enum = STYLE_MAP.get((args.style or "neutral").lower(), VisualStyleType.NEUTRAL)
 
-    print(f"[*] Sketion 11.0 GA — Renderizando '{payload.get('title')}'...")
+    if args.mode == "compose":
+        prompt_text = str(payload.get("prompt") or payload.get("title") or raw_input)
+        print(f"[*] Sketion 12.0 — Componiendo en modo '{style_enum.value}'...")
+        res = sketion.compose(prompt=prompt_text, style=style_enum)
+        if args.output:
+            res.export(args.output)
+            print(f"[OK] Diagrama compuesto guardado exitosamente en: {args.output}")
+        if args.explain:
+            print("\n" + res.explain())
+        print(f"[*] Visual Consistency Score (VCS): {res.vcs_score:.1f} / 100 | Certified={res.loop_report.is_certified}")
+        return
+
+    print(f"[*] Sketion 12.0 — Renderizando '{payload.get('title')}'...")
     print(f"[*] Audiencia: {normalized_audience.upper()} | Arquetipo: {args.archetype.upper()} | Aspect Ratio: {args.aspect_ratio}")
 
     res = sketion.render(
@@ -72,7 +106,7 @@ def cmd_generate(args):
     )
 
     if args.output:
-        print(f"[✅] Diagrama guardado exitosamente en: {args.output}")
+        print(f"[OK] Diagrama guardado exitosamente en: {args.output}")
 
     if args.explain:
         print("\n" + res.explain())
@@ -83,6 +117,8 @@ def cmd_generate(args):
 def cmd_benchmark(args):
     if args.ci:
         run_full_ci_suite()
+    elif args.adversarial:
+        run_adversarial_holdout()
     elif args.comparative:
         run_comparative_benchmark(sample_size=args.size or 50)
     else:
@@ -92,13 +128,13 @@ def cmd_benchmark(args):
 def cmd_validate(args):
     print(f"[*] Validando calidad y consistencia de: {args.file}...")
     scene, rep = validate_scene(args.file)
-    print(f"[✅] Sketion Overall Quality Score : {rep.sketion_overall_score} / 100")
+    print(f"[OK] Sketion Overall Quality Score : {rep.sketion_overall_score} / 100")
     print(f"[*] Repair Dependency Score (RDS)  : {rep.repair_dependency_score} [{rep.repair_dependency_status}]")
     print(f"[*] Estado de Validación          : {'PASS' if rep.is_valid else 'FAIL'}")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Sketion 11.0 GA — CLI Unificado de Generación de Diagramas")
+    parser = argparse.ArgumentParser(description="Sketion 12.0 — CLI Unificado de Generación de Diagramas")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     # 1. Generate
@@ -106,6 +142,9 @@ def main():
     gen_p.add_argument("prompt", nargs="?", default=None, help="Texto del prompt o archivo JSON de arquitectura")
     gen_p.add_argument("--prompt", "-p", dest="prompt_flag", default=None, help="Texto del prompt alternativo")
     gen_p.add_argument("--output", "-o", default="architecture.excalidraw", help="Ruta del archivo de salida (.excalidraw o .svg)")
+    gen_p.add_argument("--mode", default="render", choices=["render", "compose"], help="Pipeline render() o compose()")
+    gen_p.add_argument("--style", default="neutral", choices=list(STYLE_MAP.keys()), help="Tema visual para compose()")
+    gen_p.add_argument("--remote-assets", action="store_true", help="Habilita descarga bajo demanda desde SVGL e Iconify/Iconoir")
     gen_p.add_argument("--audience", "-a", default="engineer", help="Perfil de audiencia (engineer/tech, executive/biz, operations/ops, auditor/audit)")
     gen_p.add_argument("--archetype", default="auto", help="Arquetipo espacial o tipo canónico (auto, layered, pipeline, radial_hub, split_duel, etc.)")
     gen_p.add_argument("--aspect-ratio", default="16:9", choices=["16:9", "4:3", "1:1", "3:4", "auto"], help="Proporción geométrica")
@@ -117,6 +156,7 @@ def main():
     bench_p.add_argument("--holdout", action="store_true", help="Ejecuta el Grand Blind Holdout de 160 prompts")
     bench_p.add_argument("--comparative", action="store_true", help="Ejecuta el benchmark comparativo vs Excalidraw")
     bench_p.add_argument("--ci", action="store_true", help="Ejecuta la suite completa de integración continua E2E")
+    bench_p.add_argument("--adversarial", action="store_true", help="Ejecuta el Adversarial Holdout (10 gates negativos y positivos)")
     bench_p.add_argument("--size", type=int, help="Cantidad de casos a evaluar")
     bench_p.set_defaults(func=cmd_benchmark)
 

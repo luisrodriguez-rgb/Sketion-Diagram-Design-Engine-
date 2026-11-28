@@ -13,7 +13,7 @@ import sys
 import time
 from typing import List, Dict, Any
 
-workspace_dir = "/Users/leonfeliperodriguez/Desktop/Trabajos/Sketion SKILL"
+workspace_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 if workspace_dir not in sys.path:
     sys.path.insert(0, workspace_dir)
 

@@ -18,7 +18,7 @@ import sys
 import json
 import time
 
-workspace_dir = "/Users/leonfeliperodriguez/Desktop/Trabajos/Sketion SKILL"
+workspace_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, workspace_dir)
 
 import sketion
@@ -531,15 +531,19 @@ def run_full_ci_suite():
         )
 
         # Exportadores multicanal: Mermaid (.mmd), Vector PDF (.pdf), PNG (.png) y Dual Theme (<picture>)
+        import shutil as _sh22
         mmd_path = os.path.join(_td22, "c4.mmd")
         pdf_path = os.path.join(_td22, "c4.pdf")
         png_path = os.path.join(_td22, "c4.png")
         res_c4.export(mmd_path)
         res_c4.export(pdf_path)
-        res_c4.export(png_path)
+        has_png_tool = any(_sh22.which(cmd) for cmd in ("rsvg-convert", "inkscape", "qlmanage"))
+        png_ok = True
+        if has_png_tool:
+            res_c4.export(png_path)
+            png_ok = open(png_path, "rb").read().startswith(b"\x89PNG\r\n\x1a\n")
         mmd_txt = open(mmd_path, "r", encoding="utf-8").read()
         pdf_bytes = open(pdf_path, "rb").read()
-        png_bytes = open(png_path, "rb").read()
         dual = sketion.export_dual_theme(
             lambda st: sketion.render(payload={"system_name": "DualSys"}, archetype="c4_model", style=st),
             output_stem=os.path.join(_td22, "dual_c4"),
@@ -549,7 +553,7 @@ def run_full_ci_suite():
             "Mermaid, pure-stdlib Vector PDF, PNG and Dual-Theme exporters succeed",
             mmd_txt.startswith("flowchart LR") and "-->" in mmd_txt
             and pdf_bytes.startswith(b"%PDF-1.4") and b"%%EOF" in pdf_bytes
-            and png_bytes.startswith(b"\x89PNG\r\n\x1a\n")
+            and png_ok
             and os.path.isfile(dual["light_svg"]) and os.path.isfile(dual["dark_svg"]) and "<picture>" in dual["picture_html"],
         )
 
@@ -605,7 +609,7 @@ def run_full_ci_suite():
     pyproj_txt = open(os.path.join(workspace_dir, "pyproject.toml"), "r", encoding="utf-8").read()
     assert_test(
         "pyproject.toml defines sketion & sketion-mcp and excludes legacy dirs",
-        'version = "12.4.0"' in pyproj_txt and 'sketion-mcp = "sketion_mcp_server:main"' in pyproj_txt and '"engines*"' in pyproj_txt,
+        'version = "13.0.0"' in pyproj_txt and 'sketion-mcp = "sketion_mcp_server:main"' in pyproj_txt and '"engines*"' in pyproj_txt,
     )
 
     # ── TEST 24: Market Launch Pack v12.4 (Terraform, TS/JS AST, Pure-Stdlib PPTX, CI/Docker/Action) ──
@@ -664,11 +668,74 @@ def run_full_ci_suite():
         "Dockerfile",
         ".dockerignore",
         "ASSETS_LICENSE.md",
+        "DEPLOY.md",
     ]
     assert_test(
-        "Market launch packaging files present (CI, PyPI, Action, Docker, Assets License)",
+        "Market launch packaging files present (CI, PyPI, Action, Docker, Assets License, DEPLOY.md)",
         all(os.path.isfile(os.path.join(workspace_dir, lf)) for lf in launch_files),
     )
+
+    # ── TEST 25: v13.0 — Logos Reales en PPTX/PDF, Adaptador Minutas y Drag & Drop Studio ──
+    print("\n • [25/25] Verificando v13.0 (Logos reales en PPTX/PDF, Adaptador de Minutas y Drag & Drop Studio)...")
+    with _tf22.TemporaryDirectory() as _td25:
+        logo_png_path = os.path.join(workspace_dir, "assets", "logo.png")
+        sc_img = sketion.ExcalidrawScene(roughness=0, bg_color="#FFFFFF")
+        f_img = sc_img.add_frame("LOGO EMBED TEST", 20.0, 20.0, 620.0, 260.0)
+        sc_img.add_device_mockup(60.0, 70.0, 240.0, 130.0, "Company App", "Embedded PNG Logo", device="browser", icon=logo_png_path, frame_id=f_img)
+        sc_img.add_database_cylinder(360.0, 75.0, 220.0, 120.0, "PostgreSQL", "ACID DB", icon="brand:postgresql", frame_id=f_img)
+        sc_img.add_arrow(300.0, 135.0, 360.0, 135.0, frame_id=f_img)
+
+        pptx_img = os.path.join(_td25, "with_logo.pptx")
+        pdf_img = os.path.join(_td25, "with_logo.pdf")
+        sketion.export(sc_img, pptx_img)
+        sketion.export(sc_img, pdf_img)
+        with _zf24.ZipFile(pptx_img, "r") as zf_i:
+            ppt_names = set(zf_i.namelist())
+            ppt_slide = zf_i.read("ppt/slides/slide1.xml").decode("utf-8")
+        pdf_raw = open(pdf_img, "rb").read()
+        assert_test(
+            "PPTX & PDF embed real PNG/SVG logos as native media/XObjects",
+            any(n.startswith("ppt/media/image") for n in ppt_names) and "<p:pic>" in ppt_slide
+            and b"/Subtype /Image" in pdf_raw and b"/Im1 Do" in pdf_raw,
+        )
+
+        # Adaptador de Minutas / Notas de Reunión (roles + gantt + journey)
+        notes_roles = """
+        Reunión: Proceso de Aprobación Comercial B2B
+        Ventas: Califica oportunidad y carga propuesta en CRM
+        Legal: Revisa cláusulas SLA y cumplimiento de datos
+        Finanzas: Aprueba crédito y genera orden de facturación
+        Operaciones: Activa cuenta y agenda onboarding en 48h
+        """
+        notes_gantt = """
+        Acta: Lanzamiento Q3
+        Semana 1-2: Descubrimiento y entrevistas con clientes
+        Semana 3-5: Construcción del MVP y pruebas piloto
+        Semana 6-7: Salida a producción y capacitación
+        """
+        r_notes_r = sketion.from_source(notes_roles, source_type="notes")
+        p_notes_g = sketion.parse_source(notes_gantt, source_type="notes")
+        assert_test(
+            "Meeting Notes adapter compiles role handoffs & weekly schedules",
+            r_notes_r.vcs_score >= 95.0 and r_notes_r.trace.entity_count == 4
+            and p_notes_g.archetype == "gantt" and len(p_notes_g.payload["tasks"]) == 3,
+        )
+
+        # Custom logo upload + Drag & Drop en Sketion Studio
+        import base64 as _b6425
+        from validation.human_eval_viewer import _execute_live_studio_request
+        logo_b64 = _b6425.b64encode(open(logo_png_path, "rb").read()).decode("ascii")
+        st_logo_res = _execute_live_studio_request({
+            "mode": "import",
+            "style": "obsidian",
+            "input": notes_roles,
+            "custom_logo_name": "acme.png",
+            "custom_logo_b64": logo_b64,
+        })
+        assert_test(
+            "Studio /api/generate supports meeting notes & custom uploaded company logo",
+            st_logo_res["svg"].lstrip().startswith("<svg") and st_logo_res["vcs"] >= 95.0 and len(st_logo_res["pptx_b64"]) > 500,
+        )
 
     elapsed = time.time() - start_time
     print("\n" + "=" * 115)

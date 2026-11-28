@@ -14,7 +14,7 @@ import sys
 import random
 from typing import Dict, Any, List, Tuple
 
-workspace_dir = "/Users/leonfeliperodriguez/Desktop/Trabajos/Sketion SKILL"
+workspace_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if workspace_dir not in sys.path:
     sys.path.insert(0, workspace_dir)
 

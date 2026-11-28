@@ -14,12 +14,16 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        python-version: ["3.9", "3.12"]
+        python-version: ["3.11", "3.12"]
         exclude:
           - os: macos-latest
-            python-version: "3.9"
+            python-version: "3.11"
           - os: windows-latest
-            python-version: "3.9"
+            python-version: "3.11"
+
+    env:
+      PYTHONUTF8: "1"
+      SKETION_OFFLINE: "1"
 
     steps:
       - name: Checkout repository

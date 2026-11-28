@@ -29,6 +29,7 @@ from .infra_adapter import parse_docker_compose, parse_kubernetes_yaml, parse_op
 from .repo_scanner_adapter import scan_repository
 from .sql_prisma_adapter import parse_prisma_schema, parse_sql_ddl
 from .tabular_markdown_adapter import parse_csv, parse_markdown
+from .terraform_adapter import parse_terraform_hcl
 
 
 _STYLE_LOOKUP: Dict[str, VisualStyleType] = {
@@ -81,6 +82,8 @@ def detect_source_type(content: str, is_dir: bool = False, filename: str = "") -
     ext = os.path.splitext(fname_low)[1]
     txt = (content or "").strip()
 
+    if ext == ".tf" or re.search(r'(?m)^\s*(?:resource|data)\s+"[^"]+"\s+"[^"]+"\s*\{', txt) or re.search(r'(?m)^\s*module\s+"[^"]+"\s*\{', txt):
+        return "terraform"
     if ext == ".sql" or re.search(r"\bCREATE\s+(?:TEMP(?:ORARY)?\s+)?TABLE\b", txt, flags=re.IGNORECASE):
         return "sql"
     if ext == ".prisma" or re.search(r"(?m)^\s*model\s+[A-Za-z_]\w*\s*\{", txt):
@@ -173,6 +176,17 @@ def parse_source(source: str, source_type: str = "auto", title: Optional[str] = 
             source_type="kubernetes",
             title=data["title"],
             archetype="kubernetes_topology",
+            nodes=data["nodes"],
+            edges=data["edges"],
+            summary=data["summary"],
+        )
+
+    if resolved_type == "terraform":
+        data = parse_terraform_hcl(content, title=title)
+        return AdapterResult(
+            source_type="terraform",
+            title=data["title"],
+            archetype="terraform_topology",
             nodes=data["nodes"],
             edges=data["edges"],
             summary=data["summary"],
@@ -313,7 +327,7 @@ def render_from_source(source: str,
         ext = os.path.splitext(output)[1].lower()
         if "miro" in output.lower() or ext == ".miro":
             fmt = "miro"
-        elif ext in (".svg", ".png", ".pdf", ".mmd", ".mermaid"):
+        elif ext in (".svg", ".png", ".pdf", ".pptx", ".mmd", ".mermaid"):
             fmt = ext.lstrip(".")
         else:
             fmt = "excalidraw"
@@ -356,5 +370,6 @@ __all__ = [
     "parse_openapi",
     "parse_markdown",
     "parse_csv",
+    "parse_terraform_hcl",
     "scan_repository",
 ]

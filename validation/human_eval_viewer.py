@@ -354,13 +354,15 @@ def generate_viewer_html(output_path: str,
   table.eval-tbl {{ width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 12px; }}
   table.eval-tbl th, table.eval-tbl td {{ border: 1px solid var(--border); padding: 7px 10px; text-align: left; }}
   table.eval-tbl th {{ background: var(--elevated); }}
+  .drop-zone {{ border: 1.5px dashed var(--border); border-radius: 10px; padding: 12px; text-align: center; font-size: 12px; color: var(--muted); background: var(--elevated); margin-bottom: 10px; cursor: pointer; transition: border-color 0.15s ease; }}
+  .drop-zone.over {{ border-color: var(--text); color: var(--text); }}
 </style>
 </head>
 <body>
 <header>
   <div class="brand-wrap">
     {logo_img_html}
-    <h1>SKETION STUDIO <span class="badge-ver">v12.5</span></h1>
+    <h1>SKETION STUDIO <span class="badge-ver">v13.0</span></h1>
   </div>
   <div class="tabs">
     <button class="tab-btn active" data-tab="gallery" data-i18n="tab_gallery">1. Catálogo Completo</button>
@@ -433,6 +435,7 @@ def generate_viewer_html(output_path: str,
         </div>
         <div class="meta-row" style="margin-bottom:6px;"><strong data-i18n="presets_biz">Ejemplos Empresa:</strong></div>
         <div class="toolbar-group" style="margin-bottom:10px;">
+          <button class="preset-btn" data-preset="biz_notes">Acta de Reunión</button>
           <button class="preset-btn" data-preset="biz_journey">Onboarding B2B</button>
           <button class="preset-btn" data-preset="biz_kpi">KPI Ejecutivo</button>
           <button class="preset-btn" data-preset="biz_table">Comparativa ERP</button>
@@ -444,6 +447,13 @@ def generate_viewer_html(output_path: str,
           <button class="preset-btn" data-preset="sql">SQL -> ER</button>
           <button class="preset-btn" data-preset="docker">Docker</button>
           <button class="preset-btn" data-preset="terraform">Terraform AWS</button>
+        </div>
+        <div class="drop-zone" id="fileDropZone" data-i18n="drop_hint">Arrastra aquí un .sql, .prisma, .tf, .yml, .csv, .md o .txt (o haz clic para elegir)</div>
+        <input type="file" id="fileInputHidden" accept=".sql,.prisma,.tf,.yml,.yaml,.json,.md,.csv,.txt" style="display:none;"/>
+        <div class="toolbar-group" style="margin-bottom:10px;">
+          <button id="logoUploadBtn" type="button" data-i18n="btn_upload_logo">Subir Logo Empresa (PNG/SVG)</button>
+          <input type="file" id="logoInputHidden" accept=".png,.svg" style="display:none;"/>
+          <span class="pill" id="customLogoPill" style="display:none;"></span>
         </div>
         <textarea id="studioInput"></textarea>
         <div class="toolbar-group" style="margin-top:12px;">
@@ -604,6 +614,8 @@ const I18N = {{
     btn_save_eval: "Guardar Evaluación y Siguiente",
     api_live: "Motor en Vivo Conectado",
     api_static: "Modo Estático (reinicia: python3 sketion_cli.py viewer --serve)",
+    drop_hint: "Arrastra aquí un .sql, .prisma, .tf, .yml, .csv, .md o .txt (o haz clic para elegir)",
+    btn_upload_logo: "Subir Logo Empresa (PNG/SVG)",
   }},
   en: {{
     tab_gallery: "1. Full Catalog",
@@ -646,6 +658,8 @@ const I18N = {{
     btn_save_eval: "Save Rating & Next",
     api_live: "Live Engine Connected",
     api_static: "Static Mode (restart: python3 sketion_cli.py viewer --serve)",
+    drop_hint: "Drop a .sql, .prisma, .tf, .yml, .csv, .md or .txt file here (or click to browse)",
+    btn_upload_logo: "Upload Company Logo (PNG/SVG)",
   }}
 }};
 
@@ -839,8 +853,12 @@ document.getElementById("galCopySvg").addEventListener("click", async () => {{
 }});
 renderGalleryButtons();
 
-// TAB 2: LIVE PLAYGROUND (PRESETS EMPRESARIALES + TECH)
+// TAB 2: LIVE PLAYGROUND (PRESETS EMPRESARIALES + TECH + DRAG & DROP + LOGO)
 const PRESETS = {{
+  biz_notes: {{
+    mode: "import", style: "institutional",
+    text: "Reunión: Flujo de Aprobación Comercial B2B\\nVentas: Califica oportunidad y carga propuesta en CRM\\nLegal: Revisa cláusulas SLA y privacidad de datos\\nFinanzas: Aprueba crédito y genera factura electrónica\\nOperaciones: Activa cuenta y coordina onboarding en 48h"
+  }},
   biz_journey: {{
     mode: "render", style: "institutional", archetype: "customer_journey",
     text: JSON.stringify({{
@@ -924,6 +942,50 @@ document.querySelectorAll(".preset-btn").forEach(btn => {{
 }});
 
 let lastStudioResult = null;
+let uploadedLogoName = "";
+let uploadedLogoB64 = "";
+
+const dropZone = document.getElementById("fileDropZone");
+const fileInputHidden = document.getElementById("fileInputHidden");
+function handleDroppedSourceFile(file) {{
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {{
+    document.getElementById("studioMode").value = "import";
+    document.getElementById("studioInput").value = String(reader.result || "");
+    document.getElementById("studioFeedback").textContent = (lang === "es" ? "Archivo cargado: " : "File loaded: ") + file.name;
+    if (apiLive) document.getElementById("studioRunBtn").click();
+  }};
+  reader.readAsText(file);
+}}
+dropZone.addEventListener("click", () => fileInputHidden.click());
+fileInputHidden.addEventListener("change", e => handleDroppedSourceFile(e.target.files[0]));
+dropZone.addEventListener("dragover", e => {{ e.preventDefault(); dropZone.classList.add("over"); }});
+dropZone.addEventListener("dragleave", () => dropZone.classList.remove("over"));
+dropZone.addEventListener("drop", e => {{
+  e.preventDefault();
+  dropZone.classList.remove("over");
+  handleDroppedSourceFile(e.dataTransfer.files[0]);
+}});
+
+const logoBtn = document.getElementById("logoUploadBtn");
+const logoInput = document.getElementById("logoInputHidden");
+logoBtn.addEventListener("click", () => logoInput.click());
+logoInput.addEventListener("change", e => {{
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {{
+    const dataUrl = String(r.result || "");
+    uploadedLogoName = f.name;
+    uploadedLogoB64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : "";
+    const pill = document.getElementById("customLogoPill");
+    pill.style.display = "inline-block";
+    pill.textContent = "Logo: " + f.name;
+  }};
+  r.readAsDataURL(f);
+}});
+
 async function checkApi() {{
   try {{
     const r = await fetch("/api/health");
@@ -952,7 +1014,9 @@ document.getElementById("studioRunBtn").addEventListener("click", async () => {{
         mode: document.getElementById("studioMode").value,
         style: document.getElementById("studioStyle").value,
         archetype: document.getElementById("studioArchetype").value,
-        input: document.getElementById("studioInput").value
+        input: document.getElementById("studioInput").value,
+        custom_logo_name: uploadedLogoName,
+        custom_logo_b64: uploadedLogoB64
       }})
     }});
     const ct = resp.headers.get("content-type") || "";
@@ -1178,7 +1242,7 @@ applyI18n();
 
 
 def _execute_live_studio_request(body: Dict[str, Any]) -> Dict[str, Any]:
-    """Ejecuta una generación en vivo desde el Playground del Visor (compose / import / render)."""
+    """Ejecuta una generación en vivo desde el Playground del Visor (compose / import / render + custom logo)."""
     import time
     import sketion
 
@@ -1191,48 +1255,76 @@ def _execute_live_studio_request(body: Dict[str, Any]) -> Dict[str, Any]:
     if not raw_input:
         raise ValueError("Input text cannot be empty.")
 
-    if mode == "import":
-        res = sketion.from_source(raw_input, source_type="auto", style=style_enum)
-        selected_arch = res.trace.selected_archetype
-        explain_txt = res.explain()
-    elif mode == "render":
-        try:
-            payload = json.loads(raw_input)
-            if not isinstance(payload, dict):
-                payload = {"title": str(payload), "prompt": raw_input}
-        except json.JSONDecodeError:
-            payload = {"title": raw_input[:54], "prompt": raw_input}
-        res = sketion.render(payload=payload, archetype=arch, style=style_enum)
-        selected_arch = res.trace.selected_archetype
-        explain_txt = res.explain()
-    else:
-        res = sketion.compose(prompt=raw_input, style=style_enum)
-        selected_arch = getattr(res, "selected_pattern", "compose")
-        explain_txt = res.explain()
+    custom_logo_name = os.path.basename(str(body.get("custom_logo_name") or "").strip())
+    custom_logo_b64 = str(body.get("custom_logo_b64") or "").strip()
+    prev_assets_env = os.environ.get("SKETION_USER_ASSETS_DIR")
 
     with tempfile.TemporaryDirectory() as td:
-        svg_p = os.path.join(td, "out.svg")
-        exc_p = os.path.join(td, "out.excalidraw")
-        pdf_p = os.path.join(td, "out.pdf")
-        pptx_p = os.path.join(td, "out.pptx")
-        mmd_p = os.path.join(td, "out.mmd")
-        export_scene(res.scene, svg_p, format="svg")
-        export_scene(res.scene, exc_p, format="excalidraw")
-        export_scene(res.scene, pdf_p, format="pdf")
-        export_scene(res.scene, pptx_p, format="pptx")
-        export_scene(res.scene, mmd_p, format="mermaid")
-        return {
-            "svg": Path(svg_p).read_text(encoding="utf-8"),
-            "excalidraw": Path(exc_p).read_text(encoding="utf-8"),
-            "pdf_b64": base64.b64encode(Path(pdf_p).read_bytes()).decode("ascii"),
-            "pptx_b64": base64.b64encode(Path(pptx_p).read_bytes()).decode("ascii"),
-            "mermaid": Path(mmd_p).read_text(encoding="utf-8"),
-            "vcs": res.vcs_score,
-            "archetype": str(selected_arch),
-            "elements": len(res.scene.elements),
-            "explain": explain_txt,
-            "elapsed_ms": int((time.time() - t0) * 1000),
-        }
+        custom_logo_path = None
+        if custom_logo_name and custom_logo_b64:
+            ext = os.path.splitext(custom_logo_name)[1].lower()
+            if ext in (".png", ".svg"):
+                custom_logo_path = os.path.join(td, custom_logo_name)
+                with open(custom_logo_path, "wb") as lf:
+                    lf.write(base64.b64decode(custom_logo_b64))
+                os.environ["SKETION_USER_ASSETS_DIR"] = td
+
+        try:
+            if mode == "import":
+                res = sketion.from_source(raw_input, source_type="auto", style=style_enum)
+                selected_arch = res.trace.selected_archetype
+                explain_txt = res.explain()
+            elif mode == "render":
+                try:
+                    payload = json.loads(raw_input)
+                    if not isinstance(payload, dict):
+                        payload = {"title": str(payload), "prompt": raw_input}
+                except json.JSONDecodeError:
+                    payload = {"title": raw_input[:54], "prompt": raw_input}
+                res = sketion.render(payload=payload, archetype=arch, style=style_enum)
+                selected_arch = res.trace.selected_archetype
+                explain_txt = res.explain()
+            else:
+                res = sketion.compose(prompt=raw_input, style=style_enum)
+                selected_arch = getattr(res, "selected_pattern", "compose")
+                explain_txt = res.explain()
+
+            # Si el usuario subió su logo corporativo, incrustarlo discretamente en la esquina superior derecha del frame
+            if custom_logo_path and os.path.isfile(custom_logo_path):
+                frames = [e for e in res.scene.elements if e.get("type") == "frame"]
+                if frames:
+                    fr = frames[0]
+                    lx = float(fr.get("x", 0.0)) + float(fr.get("width", 1200.0)) - 56.0
+                    ly = float(fr.get("y", 0.0)) + 16.0
+                    res.scene.add_icon(custom_logo_path, lx, ly, size=34.0, frame_id=fr.get("id"))
+
+            svg_p = os.path.join(td, "out.svg")
+            exc_p = os.path.join(td, "out.excalidraw")
+            pdf_p = os.path.join(td, "out.pdf")
+            pptx_p = os.path.join(td, "out.pptx")
+            mmd_p = os.path.join(td, "out.mmd")
+            export_scene(res.scene, svg_p, format="svg")
+            export_scene(res.scene, exc_p, format="excalidraw")
+            export_scene(res.scene, pdf_p, format="pdf")
+            export_scene(res.scene, pptx_p, format="pptx")
+            export_scene(res.scene, mmd_p, format="mermaid")
+            return {
+                "svg": Path(svg_p).read_text(encoding="utf-8"),
+                "excalidraw": Path(exc_p).read_text(encoding="utf-8"),
+                "pdf_b64": base64.b64encode(Path(pdf_p).read_bytes()).decode("ascii"),
+                "pptx_b64": base64.b64encode(Path(pptx_p).read_bytes()).decode("ascii"),
+                "mermaid": Path(mmd_p).read_text(encoding="utf-8"),
+                "vcs": res.vcs_score,
+                "archetype": str(selected_arch),
+                "elements": len(res.scene.elements),
+                "explain": explain_txt,
+                "elapsed_ms": int((time.time() - t0) * 1000),
+            }
+        finally:
+            if prev_assets_env is None:
+                os.environ.pop("SKETION_USER_ASSETS_DIR", None)
+            else:
+                os.environ["SKETION_USER_ASSETS_DIR"] = prev_assets_env
 
 
 MAX_STUDIO_BODY_BYTES = 262_144

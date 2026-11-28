@@ -32,10 +32,14 @@ def extract_prompt_entities(prompt: str, max_entities: int = 12) -> List[Dict[st
         return []
 
     clean = prompt.strip()
+    # Si hay un encabezado descriptivo previo a ": " (sin comas antes), extraer directamente la enumeración posterior
+    head_body = clean.split(": ", 1)
+    if len(head_body) == 2 and "," not in head_body[0] and "://" not in head_body[0] and len(head_body[1].strip()) >= 4:
+        clean = head_body[1].strip()
     # Normalizar conectores de flujo y viñetas en separadores claros
     normalized = re.sub(r"\s*(?:->|➔|=>|—|\||;|\n)+\s*", " | ", clean)
-    # Separar comas y conjunciones cuando actúan como enumeración
-    parts = re.split(r"\s*\|\s*|,\s*|\s+\by\b\s+|\s+\be\b\s+|\s+\band\b\s+|\s+\bcon\b\s+", normalized, flags=re.IGNORECASE)
+    # Separar comas y conjunciones cuando actúan como enumeración (incl. "vs")
+    parts = re.split(r"\s*\|\s*|,\s*|\s+\bvs\.?\b\s+|\s+\by\b\s+|\s+\be\b\s+|\s+\band\b\s+|\s+\bcon\b\s+", normalized, flags=re.IGNORECASE)
     # Si es un prompt lineal corto ("desde X hasta Y" / "de X a Y" / "hacia Y"), dividir también sus etapas
     if len(parts) <= 2:
         expanded: List[str] = []
@@ -59,9 +63,11 @@ def extract_prompt_entities(prompt: str, max_entities: int = 12) -> List[Dict[st
     for idx, raw_part in enumerate(parts):
         part = raw_part.strip(" .:-•▸▪[]()")
         if idx == 0:
+            if ":" in raw_part:
+                after_colon = raw_part.split(":", 1)[1].strip(" .:-")
+                if len(after_colon) >= 2:
+                    part = after_colon
             part = lead_strip.sub("", part).strip(" .:-")
-            if len(part) > 55 and ":" in raw_part:
-                part = raw_part.split(":", 1)[1].strip()
 
         if not part or len(part) < 3:
             continue

@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-20.0 -20.0 1482.0 984.0" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <style>
+      text:not([font-family]) { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    </style>
+    <marker id="arrowhead-0f172a" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#0F172A" />
+    </marker>
+    <marker id="arrowhead-b91c1c" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#B91C1C" />
+    </marker>
+    <marker id="arrowhead-default" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#555555" />
+    </marker>
+  </defs>
+  <rect x="-20.0" y="-20.0" width="1482.0" height="984.0" fill="#FFFFFF" />
+  <rect x="20.0" y="20.0" width="1402.0" height="904.0" rx="0.0" fill="transparent" stroke="#CCCCCC" stroke-width="1.5" />
+  <text x="26.0" y="12.0" fill="#555555" font-size="11.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif">LAYOUT SOLVER: SWIMLANE CLINICO CON RUTEO MANHATTAN</text>
+  <rect x="60.0" y="90.0" width="1320.0" height="160.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="6,6" />
+  <rect x="60.0" y="90.0" width="180.0" height="160.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="150.0" y="172.0" fill="#334155" font-size="11.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="middle">ADMISION</text>
+  <rect x="60.0" y="290.0" width="1320.0" height="182.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="6,6" />
+  <rect x="60.0" y="290.0" width="180.0" height="182.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="150.0" y="383.0" fill="#334155" font-size="11.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="middle">EVALUACION</text>
+  <rect x="60.0" y="512.0" width="1320.0" height="162.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="6,6" />
+  <rect x="60.0" y="512.0" width="180.0" height="162.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="150.0" y="595.0" fill="#334155" font-size="11.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="middle">MENSAJERIA</text>
+  <rect x="60.0" y="714.0" width="1320.0" height="168.0" rx="6.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="6,6" />
+  <rect x="60.0" y="714.0" width="180.0" height="168.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2" />
+  <text x="150.0" y="800.0" fill="#334155" font-size="11.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="middle">ARCHIVO</text>
+  <rect x="272.0" y="122.0" width="210.0" height="96.0" rx="6.0" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
+  <ellipse cx="302.0" cy="150.0" rx="18.0" ry="18.0" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.2" />
+  <svg x="292.0" y="140.0" width="20.0" height="20.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+  <text x="330.0" y="147.0" fill="#0F172A" font-size="13.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Paciente</text>
+  <text x="330.0" y="162.0" fill="#475569" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">PORTAL O URGENCIAS</text>
+  <rect x="632.0" y="122.0" width="225.0" height="96.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="644.0" y="132.0" width="66.4" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="648.0" y="144.0" fill="#334155" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">SERVICE</text>
+  <text x="646.0" y="174.0" fill="#0F172A" font-size="14.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Mesa Registro</text>
+  <text x="646.0" y="194.9" fill="#475569" font-size="12.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Verificación EPS</text>
+  <polygon points="359.5,322.0 447.0,381.0 359.5,440.0 272.0,381.0" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8" />
+  <text x="359.5" y="385.0" fill="#92400E" font-size="12.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="middle">¿Prioridad Alta?</text>
+  <rect x="597.0" y="329.0" width="235.0" height="104.0" rx="6.0" fill="#FFF5F2" stroke="#D93829" stroke-width="2.0" />
+  <rect x="609.0" y="339.0" width="95.2" height="20.0" rx="6.0" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1.0" />
+  <text x="613.0" y="351.0" fill="#B91C1C" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">HERO TRIAGE</text>
+  <text x="611.0" y="381.0" fill="#0F172A" font-size="14.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Comité Triaje IA</text>
+  <text x="611.0" y="401.9" fill="#475569" font-size="12.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Clasificación clínica</text>
+  <rect x="272.0" y="544.0" width="230.0" height="98.0" rx="6.0" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.8" />
+  <rect x="284.0" y="554.0" width="80.8" height="20.0" rx="6.0" fill="#E0E7FF" stroke="#C7D2FE" stroke-width="1.0" />
+  <text x="288.0" y="566.0" fill="#3730A3" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">STREAMING</text>
+  <text x="376.8" y="567.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">BUS HL7 MIRTH</text>
+  <svg x="468.0" y="554.0" width="18.0" height="18.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#4F46E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="4" height="14" rx="1"/><rect x="10" y="5" width="4" height="14" rx="1"/><rect x="17" y="5" width="4" height="14" rx="1"/><line x1="7" y1="12" x2="10" y2="12"/><line x1="14" y1="12" x2="17" y2="12"/></svg>
+  <rect x="287.0" y="582.0" width="200.0" height="50.0" rx="6.0" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.0" />
+  <text x="295.0" y="610.5" fill="#1E293B" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">▸ fhir.orders.v1</text>
+  <rect x="652.0" y="545.0" width="220.0" height="96.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="664.0" y="555.0" width="66.4" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="668.0" y="567.0" fill="#334155" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">SERVICE</text>
+  <text x="666.0" y="597.0" fill="#0F172A" font-size="14.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Alertas Guardia</text>
+  <text x="666.0" y="617.9" fill="#475569" font-size="12.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Notificación equipo</text>
+  <rect x="272.0" y="753.4" width="235.0" height="97.7" rx="6.0" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
+  <ellipse cx="389.5" cy="753.4" rx="117.5" ry="7.4" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
+  <rect x="286.0" y="768.7" width="70.0" height="18.0" rx="6.0" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.0" />
+  <text x="290.0" y="779.7" fill="#1E40AF" font-size="9.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">DATABASE</text>
+  <svg x="477.0" y="768.7" width="18.0" height="18.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+  <text x="286.0" y="805.7" fill="#0F172A" font-size="13.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Historia PostgreSQL</text>
+  <text x="286.0" y="823.2" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Registro clínico ACID</text>
+  <rect x="657.0" y="753.4" width="230.0" height="97.7" rx="6.0" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
+  <ellipse cx="772.0" cy="753.4" rx="115.0" ry="7.4" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
+  <rect x="671.0" y="768.7" width="70.0" height="18.0" rx="6.0" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.0" />
+  <text x="675.0" y="779.7" fill="#1E40AF" font-size="9.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">DATABASE</text>
+  <svg x="857.0" y="768.7" width="18.0" height="18.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+  <text x="671.0" y="805.7" fill="#0F172A" font-size="13.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">PACS MinIO WORM</text>
+  <text x="671.0" y="823.2" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Estudios DICOM</text>
+  <line x1="482.0" y1="170.0" x2="632.0" y2="170.0" stroke="#0F172A" stroke-width="1.5" marker-end="url(#arrowhead-0f172a)" />
+  <rect x="519.0" y="158.0" width="76.0" height="24.0" rx="6.0" fill="#FFFFFF" stroke="#CCCCCC" stroke-width="1.0" />
+  <text x="527.0" y="172.0" fill="#475569" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">radicar</text>
+  <polyline points="632.0,192.0 632.0,322.0 359.5,322.0" fill="none" stroke="#0F172A" stroke-width="1.5" marker-end="url(#arrowhead-0f172a)" />
+  <rect x="457.8" y="310.0" width="76.0" height="24.0" rx="6.0" fill="#FFFFFF" stroke="#CCCCCC" stroke-width="1.0" />
+  <text x="465.8" y="324.0" fill="#475569" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">evaluar</text>
+  <line x1="447.0" y1="381.0" x2="597.0" y2="381.0" stroke="#B91C1C" stroke-width="2.0" marker-end="url(#arrowhead-b91c1c)" />
+  <rect x="472.0" y="369.0" width="100.0" height="24.0" rx="6.0" fill="#FFFFFF" stroke="#CCCCCC" stroke-width="1.0" />
+  <text x="480.0" y="383.0" fill="#475569" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">dictaminar</text>
+  <polyline points="597.0,403.0 502.0,403.0 502.0,593.0" fill="none" stroke="#B91C1C" stroke-width="1.5" marker-end="url(#arrowhead-b91c1c)" />
+  <rect x="452.0" y="486.0" width="100.0" height="24.0" rx="6.0" fill="#FFFFFF" stroke="#CCCCCC" stroke-width="1.0" />
+  <text x="460.0" y="500.0" fill="#475569" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">emitir_hl7</text>
+  <polyline points="502.0,571.0 652.0,571.0 652.0,593.0" fill="none" stroke="#0F172A" stroke-width="1.5" marker-end="url(#arrowhead-0f172a)" />
+  <rect x="531.0" y="559.0" width="92.0" height="24.0" rx="6.0" fill="#FFFFFF" stroke="#CCCCCC" stroke-width="1.0" />
+  <text x="539.0" y="573.0" fill="#475569" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">despachar</text>
+  <polyline points="387.0,642.0 389.5,642.0 389.5,746.0" fill="none" stroke="#0F172A" stroke-width="1.5" marker-end="url(#arrowhead-0f172a)" />
+  <rect x="343.5" y="682.0" width="92.0" height="24.0" rx="6.0" fill="#FFFFFF" stroke="#CCCCCC" stroke-width="1.0" />
+  <text x="351.5" y="696.0" fill="#475569" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">persistir</text>
+  <line x1="507.0" y1="798.0" x2="657.0" y2="798.0" stroke="#0F172A" stroke-width="1.5" marker-end="url(#arrowhead-0f172a)" />
+  <rect x="520.0" y="786.0" width="124.0" height="24.0" rx="6.0" fill="#FFFFFF" stroke="#CCCCCC" stroke-width="1.0" />
+  <text x="528.0" y="800.0" fill="#475569" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">vincular_pacs</text>
+  <polyline points="272.0,170.0 247.0,170.0 247.0,798.0 272.0,798.0" fill="none" stroke="#0F172A" stroke-width="1.5" marker-end="url(#arrowhead-0f172a)" />
+  <rect x="185.0" y="472.0" width="124.0" height="24.0" rx="6.0" fill="#FFFFFF" stroke="#CCCCCC" stroke-width="1.0" />
+  <text x="193.0" y="486.0" fill="#475569" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">consulta_hist</text>
+</svg>

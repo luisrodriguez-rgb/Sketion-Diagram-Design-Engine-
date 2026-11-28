@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-40.0 -40.0 1834.0 375.0" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <style>
+      text:not([font-family]) { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    </style>
+    <marker id="arrowhead-475569" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#475569" />
+    </marker>
+    <marker id="arrowhead-b91c1c" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#B91C1C" />
+    </marker>
+    <marker id="arrowhead-default" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#555555" />
+    </marker>
+  </defs>
+  <rect x="-40.0" y="-40.0" width="1834.0" height="375.0" fill="#F8FAFC" />
+  <rect x="0.0" y="0.0" width="1754.0" height="295.0" rx="0.0" fill="transparent" stroke="#CCCCCC" stroke-width="1.5" />
+  <text x="6.0" y="-8.0" fill="#555555" font-size="11.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif">CADENA DE VALOR — CAFÉ DE ESPECIALIDAD ORIGEN HUILA</text>
+  <rect x="50.0" y="120.0" width="220.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="62.0" y="130.0" width="88.0" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="66.0" y="142.0" fill="#334155" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">VALUE TIER</text>
+  <svg x="234.0" y="130.0" width="22.0" height="22.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#0C0C0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg>
+  <text x="64.0" y="172.0" fill="#0F172A" font-size="14.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">1. Finca Huila</text>
+  <text x="64.0" y="192.9" fill="#475569" font-size="12.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Cosecha selectiva 1850msnm</text>
+  <line x1="270.0" y1="175.0" x2="298.0" y2="175.0" stroke="#475569" stroke-width="1.8" marker-end="url(#arrowhead-475569)" />
+  <rect x="298.0" y="120.0" width="220.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="310.0" y="130.0" width="88.0" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="314.0" y="142.0" fill="#334155" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">VALUE TIER</text>
+  <svg x="482.0" y="130.0" width="22.0" height="22.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#0C0C0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg>
+  <text x="312.0" y="172.0" fill="#0F172A" font-size="14.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">2. Beneficio Lavado</text>
+  <text x="312.0" y="192.9" fill="#475569" font-size="12.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Fermentación controlada 36h</text>
+  <line x1="518.0" y1="175.0" x2="546.0" y2="175.0" stroke="#475569" stroke-width="1.8" marker-end="url(#arrowhead-475569)" />
+  <rect x="546.0" y="120.0" width="220.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="558.0" y="130.0" width="88.0" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="562.0" y="142.0" fill="#334155" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">VALUE TIER</text>
+  <svg x="730.0" y="130.0" width="22.0" height="22.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#0C0C0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg>
+  <text x="560.0" y="172.0" fill="#0F172A" font-size="14.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">3. Trilladora Central</text>
+  <text x="560.0" y="192.9" fill="#475569" font-size="12.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Selección óptica pergamino</text>
+  <line x1="766.0" y1="175.0" x2="794.0" y2="175.0" stroke="#475569" stroke-width="1.8" marker-end="url(#arrowhead-475569)" />
+  <rect x="794.0" y="120.0" width="220.0" height="110.0" rx="6.0" fill="#FFF5F2" stroke="#D93829" stroke-width="2.0" />
+  <rect x="806.0" y="130.0" width="88.0" height="20.0" rx="6.0" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1.0" />
+  <text x="810.0" y="142.0" fill="#B91C1C" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">VALUE TIER</text>
+  <svg x="978.0" y="130.0" width="22.0" height="22.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg>
+  <text x="808.0" y="172.0" fill="#0F172A" font-size="14.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">4. Tostador Artesanal</text>
+  <text x="808.0" y="192.9" fill="#475569" font-size="12.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Curva de tueste medio lote</text>
+  <line x1="1014.0" y1="175.0" x2="1042.0" y2="175.0" stroke="#B91C1C" stroke-width="1.8" marker-end="url(#arrowhead-b91c1c)" />
+  <rect x="1042.0" y="120.0" width="220.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="1054.0" y="130.0" width="88.0" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1058.0" y="142.0" fill="#334155" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">VALUE TIER</text>
+  <svg x="1226.0" y="130.0" width="22.0" height="22.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#0C0C0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg>
+  <text x="1056.0" y="172.0" fill="#0F172A" font-size="14.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">5. Laboratorio Catación</text>
+  <text x="1056.0" y="192.9" fill="#475569" font-size="12.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Control sensorial Q-Grader</text>
+  <line x1="1262.0" y1="175.0" x2="1290.0" y2="175.0" stroke="#475569" stroke-width="1.8" marker-end="url(#arrowhead-475569)" />
+  <rect x="1290.0" y="120.0" width="220.0" height="110.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
+  <rect x="1302.0" y="130.0" width="88.0" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1306.0" y="142.0" fill="#334155" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">VALUE TIER</text>
+  <svg x="1474.0" y="130.0" width="22.0" height="22.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#0C0C0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg>
+  <text x="1304.0" y="172.0" fill="#0F172A" font-size="14.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">6. Tienda Directa</text>
+  <text x="1304.0" y="192.9" fill="#475569" font-size="12.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">
+    <tspan x="1304.0" dy="0.0">Barra espresso y</tspan>
+    <tspan x="1304.0" dy="15.0">trazabilidad</tspan>
+  </text>
+  <rect x="1538.0" y="90.0" width="145.0" height="170.0" rx="6.0" fill="#FFF5F2" stroke="#B91C1C" stroke-width="2.0" />
+  <text x="1552.0" y="171.0" fill="#B91C1C" font-size="11.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">CALIDAD SCA 87+</text>
+  <line x1="1510.0" y1="175.0" x2="1538.0" y2="175.0" stroke="#B91C1C" stroke-width="1.8" marker-end="url(#arrowhead-b91c1c)" />
+</svg>

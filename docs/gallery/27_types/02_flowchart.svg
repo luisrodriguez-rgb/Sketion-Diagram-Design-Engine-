@@ -1,53 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30.0 -30.0 1505.0 470.0" width="1505.0" height="470.0">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-30.0 -30.0 1505.0 470.0" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
   <defs>
     <style>
-      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap");
-      text { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+      text:not([font-family]) { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
     </style>
-    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-      <polygon points="0 0, 10 3.5, 0 7" fill="#2563EB" />
+    <marker id="arrowhead-16a34a" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#16A34A" />
     </marker>
-    <marker id="arrowhead-hero" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-      <polygon points="0 0, 10 3.5, 0 7" fill="#D93829" />
+    <marker id="arrowhead-94a3b8" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#94A3B8" />
     </marker>
-    <marker id="arrowhead-danger" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+    <marker id="arrowhead-dc2626" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
       <polygon points="0 0, 10 3.5, 0 7" fill="#DC2626" />
+    </marker>
+    <marker id="arrowhead-default" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#555555" />
     </marker>
   </defs>
   <rect x="-30.0" y="-30.0" width="1505.0" height="470.0" fill="#F8FAFC" />
-  <rect x="10.0" y="10.0" width="1425.0" height="390.0" rx="0.0" fill="transparent" stroke="#CBD5E1" stroke-width="1.5" />
-  <text x="30.0" y="46.0" fill="#64748B" font-size="11px" font-weight="400">DIAGRAM DESIGN ARCHETYPE · FLOWCHART</text>
-  <rect x="70.0" y="180.0" width="200.0" height="55.0" rx="6.0" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
+  <rect x="10.0" y="10.0" width="1425.0" height="390.0" rx="0.0" fill="transparent" stroke="#CCCCCC" stroke-width="1.5" />
+  <text x="16.0" y="2.0" fill="#555555" font-size="11.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif">FLOWCHART — DECISION LOGIC &amp; BRANCHING FLOW</text>
+  <text x="30.0" y="46.0" fill="#475569" font-size="11.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">DIAGRAM DESIGN ARCHETYPE · FLOWCHART</text>
+  <rect x="70.0" y="180.0" width="200.0" height="73.0" rx="6.0" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
   <ellipse cx="100.0" cy="208.0" rx="18.0" ry="18.0" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.2" />
-  <text x="128.0" y="206.0" fill="#0F172A" font-size="14px" font-weight="600">User Submits Order</text>
-  <text x="128.0" y="220.0" fill="#64748B" font-size="10px" font-weight="400">START TRIGGER</text>
+  <svg x="90.0" y="198.0" width="20.0" height="20.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+  <text x="128.0" y="205.0" fill="#0F172A" font-size="13.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">
+    <tspan x="128.0" dy="0.0">User Submits</tspan>
+    <tspan x="128.0" dy="16.2">Order</tspan>
+  </text>
+  <text x="128.0" y="237.0" fill="#475569" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">START TRIGGER</text>
   <rect x="330.0" y="155.0" width="220.0" height="105.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
   <rect x="342.0" y="165.0" width="59.2" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
-  <text x="346.0" y="177.0" fill="#475569" font-size="10px" font-weight="400">STEP 1</text>
-  <text x="344.0" y="207.0" fill="#0F172A" font-size="14px" font-weight="600">Validate Stock</text>
-  <text x="344.0" y="227.9" fill="#475569" font-size="12px" font-weight="400">Inventory Check</text>
+  <text x="346.0" y="177.0" fill="#334155" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">STEP 1</text>
+  <svg x="514.0" y="165.0" width="22.0" height="22.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#0C0C0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg>
+  <text x="344.0" y="207.0" fill="#0F172A" font-size="14.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Validate Stock</text>
+  <text x="344.0" y="227.9" fill="#475569" font-size="12.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Inventory Check</text>
   <polygon points="690.0,140.0 770.0,207.5 690.0,275.0 610.0,207.5" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8" />
-  <text x="635.0" y="208.0" fill="#92400E" font-size="13px" font-weight="400">Stock &gt; 0?</text>
+  <text x="635.0" y="208.0" fill="#92400E" font-size="13.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Stock &gt; 0?</text>
   <rect x="850.0" y="80.0" width="260.0" height="115.0" rx="6.0" fill="#FFF5F2" stroke="#D93829" stroke-width="2.0" />
   <rect x="862.0" y="90.0" width="80.8" height="20.0" rx="6.0" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1.0" />
-  <text x="866.0" y="102.0" fill="#D93829" font-size="10px" font-weight="400">HERO CORE</text>
-  <text x="864.0" y="132.0" fill="#0F172A" font-size="14px" font-weight="600">Authorize Payment</text>
-  <text x="864.0" y="152.9" fill="#475569" font-size="12px" font-weight="400">Capture Credit Card</text>
+  <text x="866.0" y="102.0" fill="#B91C1C" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">HERO CORE</text>
+  <svg x="1074.0" y="90.0" width="22.0" height="22.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg>
+  <text x="864.0" y="132.0" fill="#0F172A" font-size="14.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Authorize Payment</text>
+  <text x="864.0" y="152.9" fill="#475569" font-size="12.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Capture Credit Card</text>
   <rect x="1180.0" y="80.0" width="220.0" height="115.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
   <rect x="1192.0" y="90.0" width="66.4" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
-  <text x="1196.0" y="102.0" fill="#475569" font-size="10px" font-weight="400">SUCCESS</text>
-  <text x="1194.0" y="132.0" fill="#0F172A" font-size="14px" font-weight="600">Dispatch Order</text>
-  <text x="1194.0" y="152.9" fill="#475569" font-size="12px" font-weight="400">Generate Tracking</text>
+  <text x="1196.0" y="102.0" fill="#334155" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">SUCCESS</text>
+  <svg x="1364.0" y="90.0" width="22.0" height="22.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#0C0C0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg>
+  <text x="1194.0" y="132.0" fill="#0F172A" font-size="14.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Dispatch Order</text>
+  <text x="1194.0" y="152.9" fill="#475569" font-size="12.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Generate Tracking</text>
   <rect x="850.0" y="260.0" width="260.0" height="105.0" rx="6.0" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.5" />
   <rect x="862.0" y="270.0" width="73.6" height="20.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
-  <text x="866.0" y="282.0" fill="#475569" font-size="10px" font-weight="400">FALLBACK</text>
-  <text x="864.0" y="312.0" fill="#0F172A" font-size="14px" font-weight="600">Reject &amp; Notify</text>
-  <text x="864.0" y="332.9" fill="#475569" font-size="12px" font-weight="400">Send Out-Of-Stock Email</text>
-  <line x1="270.0" y1="207.0" x2="330.0" y2="207.0" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrowhead)" />
-  <line x1="550.0" y1="207.0" x2="610.0" y2="207.0" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrowhead)" />
-  <line x1="770.0" y1="175.0" x2="850.0" y2="135.0" stroke="#16A34A" stroke-width="2.0" marker-end="url(#arrowhead)" />
-  <text x="790.0" y="156.0" fill="#16A34A" font-size="11px" font-weight="400">YES</text>
-  <line x1="1110.0" y1="135.0" x2="1180.0" y2="135.0" stroke="#16A34A" stroke-width="1.5" marker-end="url(#arrowhead)" />
-  <line x1="770.0" y1="240.0" x2="850.0" y2="310.0" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="6,6" marker-end="url(#arrowhead-danger)" />
-  <text x="790.0" y="286.0" fill="#DC2626" font-size="11px" font-weight="400">NO</text>
+  <text x="866.0" y="282.0" fill="#334155" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">FALLBACK</text>
+  <svg x="1074.0" y="270.0" width="22.0" height="22.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#0C0C0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg>
+  <text x="864.0" y="312.0" fill="#0F172A" font-size="14.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Reject &amp; Notify</text>
+  <text x="864.0" y="332.9" fill="#475569" font-size="12.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Send Out-Of-Stock Email</text>
+  <line x1="270.0" y1="207.0" x2="330.0" y2="207.0" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrowhead-94a3b8)" />
+  <line x1="550.0" y1="207.0" x2="610.0" y2="207.0" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrowhead-94a3b8)" />
+  <line x1="770.0" y1="175.0" x2="850.0" y2="135.0" stroke="#16A34A" stroke-width="2.0" marker-end="url(#arrowhead-16a34a)" />
+  <text x="790.0" y="156.0" fill="#16A34A" font-size="11.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">YES</text>
+  <line x1="1110.0" y1="135.0" x2="1180.0" y2="135.0" stroke="#16A34A" stroke-width="1.5" marker-end="url(#arrowhead-16a34a)" />
+  <line x1="770.0" y1="240.0" x2="850.0" y2="310.0" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="6,6" marker-end="url(#arrowhead-dc2626)" />
+  <text x="790.0" y="286.0" fill="#DC2626" font-size="11.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">NO</text>
 </svg>

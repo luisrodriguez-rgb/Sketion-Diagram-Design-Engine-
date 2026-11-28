@@ -1,58 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30.0 -30.0 1377.4 400.0" width="1377.4" height="400.0">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-30.0 -30.0 1377.4 400.0" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
   <defs>
     <style>
-      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap");
-      text { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+      text:not([font-family]) { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
     </style>
-    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-      <polygon points="0 0, 10 3.5, 0 7" fill="#2563EB" />
+    <marker id="arrowhead-64748b" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#64748B" />
     </marker>
-    <marker id="arrowhead-hero" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-      <polygon points="0 0, 10 3.5, 0 7" fill="#D93829" />
-    </marker>
-    <marker id="arrowhead-danger" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-      <polygon points="0 0, 10 3.5, 0 7" fill="#DC2626" />
+    <marker id="arrowhead-default" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#555555" />
     </marker>
   </defs>
   <rect x="-30.0" y="-30.0" width="1377.4" height="400.0" fill="#F8FAFC" />
-  <rect x="10.0" y="10.0" width="1297.4" height="320.0" rx="0.0" fill="transparent" stroke="#CBD5E1" stroke-width="1.5" />
-  <text x="30.0" y="46.0" fill="#64748B" font-size="11px" font-weight="400">DIAGRAM DESIGN ARCHETYPE · TREE</text>
-  <rect x="635.0" y="40.0" width="300.0" height="65.0" rx="6.0" fill="#FFF5F2" stroke="#D93829" stroke-width="2.0" />
+  <rect x="10.0" y="10.0" width="1297.4" height="320.0" rx="0.0" fill="transparent" stroke="#CCCCCC" stroke-width="1.5" />
+  <text x="16.0" y="2.0" fill="#555555" font-size="11.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif">TREE — PARENT -&gt; CHILDREN HIERARCHICAL BRANCHING</text>
+  <text x="30.0" y="46.0" fill="#475569" font-size="11.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">DIAGRAM DESIGN ARCHETYPE · TREE</text>
+  <rect x="635.0" y="40.0" width="300.0" height="88.5" rx="6.0" fill="#FFF5F2" stroke="#D93829" stroke-width="2.0" />
   <rect x="647.0" y="50.0" width="45.0" height="20.0" rx="6.0" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1.0" />
-  <text x="651.0" y="62.0" fill="#D93829" font-size="10px" font-weight="400">ROOT</text>
-  <text x="649.0" y="92.0" fill="#0F172A" font-size="14px" font-weight="600">Sketion Skill Taxonomy</text>
-  <text x="649.0" y="112.9" fill="#475569" font-size="12px" font-weight="400">Root Customization</text>
+  <text x="651.0" y="62.0" fill="#B91C1C" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">ROOT</text>
+  <svg x="899.0" y="50.0" width="22.0" height="22.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg>
+  <text x="649.0" y="92.0" fill="#0F172A" font-size="14.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Sketion Skill Taxonomy</text>
+  <text x="649.0" y="112.9" fill="#475569" font-size="12.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Root Customization</text>
   <rect x="215.0" y="160.0" width="220.0" height="50.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5" />
-  <text x="235.0" y="188.0" fill="#0F172A" font-size="12px" font-weight="400">Visual Intelligence</text>
-  <line x1="785.0" y1="105.0" x2="785.0" y2="130.0" stroke="#94A3B8" stroke-width="1.5" />
-  <line x1="785.0" y1="130.0" x2="325.0" y2="130.0" stroke="#94A3B8" stroke-width="1.5" />
-  <line x1="325.0" y1="130.0" x2="325.0" y2="160.0" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrowhead)" />
-  <rect x="210.0" y="260.0" width="70.0" height="35.0" rx="6.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.0" />
-  <text x="217.0" y="280.0" fill="#64748B" font-size="10px" font-weight="400">Module A</text>
-  <line x1="325.0" y1="210.0" x2="245.0" y2="260.0" stroke="#CBD5E1" stroke-width="1.5" marker-end="url(#arrowhead)" />
-  <rect x="300.0" y="260.0" width="70.0" height="35.0" rx="6.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.0" />
-  <text x="307.0" y="280.0" fill="#64748B" font-size="10px" font-weight="400">Module B</text>
-  <line x1="325.0" y1="210.0" x2="335.0" y2="260.0" stroke="#CBD5E1" stroke-width="1.5" marker-end="url(#arrowhead)" />
+  <text x="235.0" y="188.0" fill="#0F172A" font-size="12.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Visual Intelligence</text>
+  <line x1="785.0" y1="105.0" x2="785.0" y2="130.0" stroke="#64748B" stroke-width="1.5" />
+  <line x1="785.0" y1="130.0" x2="325.0" y2="130.0" stroke="#64748B" stroke-width="1.5" />
+  <line x1="325.0" y1="130.0" x2="325.0" y2="160.0" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrowhead-64748b)" />
+  <rect x="210.0" y="260.0" width="70.0" height="35.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="217.0" y="280.0" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">Module A</text>
+  <line x1="325.0" y1="210.0" x2="245.0" y2="260.0" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrowhead-64748b)" />
+  <rect x="300.0" y="260.0" width="70.0" height="35.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="307.0" y="280.0" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">Module B</text>
+  <line x1="325.0" y1="210.0" x2="335.0" y2="260.0" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrowhead-64748b)" />
   <rect x="625.0" y="160.0" width="220.0" height="50.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5" />
-  <text x="645.0" y="188.0" fill="#0F172A" font-size="12px" font-weight="400">Layout &amp; Matrix</text>
-  <line x1="785.0" y1="105.0" x2="785.0" y2="130.0" stroke="#94A3B8" stroke-width="1.5" />
-  <line x1="785.0" y1="130.0" x2="735.0" y2="130.0" stroke="#94A3B8" stroke-width="1.5" />
-  <line x1="735.0" y1="130.0" x2="735.0" y2="160.0" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrowhead)" />
-  <rect x="620.0" y="260.0" width="70.0" height="35.0" rx="6.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.0" />
-  <text x="627.0" y="280.0" fill="#64748B" font-size="10px" font-weight="400">Module A</text>
-  <line x1="735.0" y1="210.0" x2="655.0" y2="260.0" stroke="#CBD5E1" stroke-width="1.5" marker-end="url(#arrowhead)" />
-  <rect x="710.0" y="260.0" width="70.0" height="35.0" rx="6.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.0" />
-  <text x="717.0" y="280.0" fill="#64748B" font-size="10px" font-weight="400">Module B</text>
-  <line x1="735.0" y1="210.0" x2="745.0" y2="260.0" stroke="#CBD5E1" stroke-width="1.5" marker-end="url(#arrowhead)" />
+  <text x="645.0" y="188.0" fill="#0F172A" font-size="12.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Layout &amp; Matrix</text>
+  <line x1="785.0" y1="105.0" x2="785.0" y2="130.0" stroke="#64748B" stroke-width="1.5" />
+  <line x1="785.0" y1="130.0" x2="735.0" y2="130.0" stroke="#64748B" stroke-width="1.5" />
+  <line x1="735.0" y1="130.0" x2="735.0" y2="160.0" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrowhead-64748b)" />
+  <rect x="620.0" y="260.0" width="70.0" height="35.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="627.0" y="280.0" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">Module A</text>
+  <line x1="735.0" y1="210.0" x2="655.0" y2="260.0" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrowhead-64748b)" />
+  <rect x="710.0" y="260.0" width="70.0" height="35.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="717.0" y="280.0" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">Module B</text>
+  <line x1="735.0" y1="210.0" x2="745.0" y2="260.0" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrowhead-64748b)" />
   <rect x="1035.0" y="160.0" width="220.0" height="50.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5" />
-  <text x="1055.0" y="188.0" fill="#0F172A" font-size="12px" font-weight="400">Quality &amp; Exporters</text>
-  <line x1="785.0" y1="105.0" x2="785.0" y2="130.0" stroke="#94A3B8" stroke-width="1.5" />
-  <line x1="785.0" y1="130.0" x2="1145.0" y2="130.0" stroke="#94A3B8" stroke-width="1.5" />
-  <line x1="1145.0" y1="130.0" x2="1145.0" y2="160.0" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrowhead)" />
-  <rect x="1030.0" y="260.0" width="70.0" height="35.0" rx="6.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.0" />
-  <text x="1037.0" y="280.0" fill="#64748B" font-size="10px" font-weight="400">Module A</text>
-  <line x1="1145.0" y1="210.0" x2="1065.0" y2="260.0" stroke="#CBD5E1" stroke-width="1.5" marker-end="url(#arrowhead)" />
-  <rect x="1120.0" y="260.0" width="70.0" height="35.0" rx="6.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.0" />
-  <text x="1127.0" y="280.0" fill="#64748B" font-size="10px" font-weight="400">Module B</text>
-  <line x1="1145.0" y1="210.0" x2="1155.0" y2="260.0" stroke="#CBD5E1" stroke-width="1.5" marker-end="url(#arrowhead)" />
+  <text x="1055.0" y="188.0" fill="#0F172A" font-size="12.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Quality &amp; Exporters</text>
+  <line x1="785.0" y1="105.0" x2="785.0" y2="130.0" stroke="#64748B" stroke-width="1.5" />
+  <line x1="785.0" y1="130.0" x2="1145.0" y2="130.0" stroke="#64748B" stroke-width="1.5" />
+  <line x1="1145.0" y1="130.0" x2="1145.0" y2="160.0" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrowhead-64748b)" />
+  <rect x="1030.0" y="260.0" width="70.0" height="35.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1037.0" y="280.0" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">Module A</text>
+  <line x1="1145.0" y1="210.0" x2="1065.0" y2="260.0" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrowhead-64748b)" />
+  <rect x="1120.0" y="260.0" width="70.0" height="35.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1127.0" y="280.0" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">Module B</text>
+  <line x1="1145.0" y1="210.0" x2="1155.0" y2="260.0" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrowhead-64748b)" />
 </svg>

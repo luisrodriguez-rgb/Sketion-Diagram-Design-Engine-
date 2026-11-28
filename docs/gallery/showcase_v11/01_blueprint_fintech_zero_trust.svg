@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-40.0 -40.0 1557.8 980.0" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <style>
+      text:not([font-family]) { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    </style>
+    <marker id="arrowhead-38bdf8" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#38BDF8" />
+    </marker>
+    <marker id="arrowhead-default" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#555555" />
+    </marker>
+  </defs>
+  <rect x="-40.0" y="-40.0" width="1557.8" height="980.0" fill="#0B1120" />
+  <rect x="0.0" y="0.0" width="1477.8" height="900.0" rx="0.0" fill="transparent" stroke="#555555" stroke-width="1.5" />
+  <text x="6.0" y="-8.0" fill="#D4D4D4" font-size="11.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif">Blueprint Zero-Trust Pagos Cloud: Portal Web Cliente, Cloudflare WAF Zer</text>
+  <rect x="60.0" y="360.0" width="200.0" height="180.0" rx="6.0" fill="#111827" stroke="#334155" stroke-width="1.5" />
+  <ellipse cx="90.0" cy="388.0" rx="18.0" ry="18.0" fill="#1E293B" stroke="#334155" stroke-width="1.2" />
+  <svg x="80.0" y="378.0" width="20.0" height="20.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#E2E8F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+  <text x="118.0" y="385.0" fill="#F8FAFC" font-size="13.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">
+    <tspan x="118.0" dy="0.0">Portal Web</tspan>
+    <tspan x="118.0" dy="16.2">Cliente</tspan>
+  </text>
+  <text x="118.0" y="417.0" fill="#CBD5E1" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">CANAL / ACTOR EXTERNO</text>
+  <rect x="300.0" y="180.0" width="240.0" height="540.0" rx="6.0" fill="#111827" stroke="#334155" stroke-width="1.5" stroke-dasharray="6,6" />
+  <rect x="300.0" y="180.0" width="240.0" height="32.0" rx="6.0" fill="#1E293B" stroke="#334155" stroke-width="1.0" />
+  <svg x="312.0" y="186.0" width="20.0" height="20.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#F8FAFC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+  <text x="338.0" y="199.0" fill="#F8FAFC" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">CLOUDFLARE WAF ZERO-TRUST</text>
+  <text x="316.0" y="233.0" fill="#CBD5E1" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">• Perímetro y control normativo</text>
+  <rect x="580.0" y="330.0" width="280.0" height="240.0" rx="6.0" fill="#1E293B" stroke="#38BDF8" stroke-width="2.0" />
+  <rect x="592.0" y="340.0" width="102.4" height="20.0" rx="6.0" fill="#1E293B" stroke="#38BDF8" stroke-width="1.0" />
+  <text x="596.0" y="352.0" fill="#38BDF8" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">CORE SERVICE</text>
+  <text x="594.0" y="382.0" fill="#F8FAFC" font-size="14.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Envoy API Gateway</text>
+  <text x="594.0" y="402.9" fill="#CBD5E1" font-size="12.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Módulo de lógica y operación</text>
+  <rect x="900.0" y="360.0" width="220.0" height="180.0" rx="6.0" fill="#111827" stroke="#94A3B8" stroke-width="1.8" />
+  <rect x="912.0" y="370.0" width="80.8" height="20.0" rx="6.0" fill="#1E293B" stroke="#94A3B8" stroke-width="1.0" />
+  <text x="916.0" y="382.0" fill="#94A3B8" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">STREAMING</text>
+  <text x="1004.8" y="383.0" fill="#F8FAFC" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">
+    <tspan x="1004.8" dy="0.0">KAFKA EVENT</tspan>
+    <tspan x="1004.8" dy="13.8">BUS</tspan>
+  </text>
+  <svg x="1086.0" y="370.0" width="18.0" height="18.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="4" height="14" rx="1"/><rect x="10" y="5" width="4" height="14" rx="1"/><rect x="17" y="5" width="4" height="14" rx="1"/><line x1="7" y1="12" x2="10" y2="12"/><line x1="14" y1="12" x2="17" y2="12"/></svg>
+  <rect x="915.0" y="412.0" width="190.0" height="118.0" rx="6.0" fill="#0F172A" stroke="#94A3B8" stroke-width="1.0" />
+  <text x="923.0" y="474.5" fill="#E2E8F0" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">▸ Bus de mensajería y eventos</text>
+  <rect x="1160.0" y="340.0" width="220.0" height="230.0" rx="6.0" fill="#1E293B" stroke="#38BDF8" stroke-width="1.5" />
+  <ellipse cx="1270.0" cy="340.0" rx="110.0" ry="10.0" fill="#1E293B" stroke="#38BDF8" stroke-width="1.5" />
+  <rect x="1174.0" y="358.0" width="70.0" height="18.0" rx="6.0" fill="#1E293B" stroke="#38BDF8" stroke-width="1.0" />
+  <text x="1178.0" y="369.0" fill="#38BDF8" font-size="9.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">DATABASE</text>
+  <svg x="1350.0" y="358.0" width="18.0" height="18.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+  <text x="1174.0" y="395.0" fill="#F8FAFC" font-size="13.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Aurora PostgreSQL ACID</text>
+  <text x="1174.0" y="412.5" fill="#CBD5E1" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Persistencia y almacenamiento</text>
+  <line x1="260.0" y1="450.0" x2="300.0" y2="450.0" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arrowhead-38bdf8)" />
+  <line x1="540.0" y1="450.0" x2="580.0" y2="450.0" stroke="#38BDF8" stroke-width="2.0" marker-end="url(#arrowhead-38bdf8)" />
+  <line x1="860.0" y1="450.0" x2="900.0" y2="450.0" stroke="#38BDF8" stroke-width="1.5" marker-end="url(#arrowhead-38bdf8)" />
+  <polyline points="720.0,570.0 720.0,606.0 1270.0,606.0 1270.0,570.0" fill="none" stroke="#38BDF8" stroke-width="2.0" marker-end="url(#arrowhead-38bdf8)" />
+  <rect x="60.0" y="760.0" width="310.0" height="112.0" rx="6.0" fill="#111827" stroke="#334155" stroke-width="1.5" />
+  <rect x="72.0" y="770.0" width="66.4" height="20.0" rx="6.0" fill="#1E293B" stroke="#334155" stroke-width="1.0" />
+  <text x="76.0" y="782.0" fill="#E2E8F0" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">SERVICE</text>
+  <text x="74.0" y="812.0" fill="#F8FAFC" font-size="14.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Orquestador de Pagos Core</text>
+  <text x="74.0" y="832.9" fill="#CBD5E1" font-size="12.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Módulo de lógica y operación</text>
+  <line x1="720.0" y1="606.0" x2="215.0" y2="760.0" stroke="#38BDF8" stroke-width="1.4" stroke-dasharray="6,6" marker-end="url(#arrowhead-38bdf8)" />
+  <rect x="402.0" y="760.0" width="310.0" height="112.0" rx="6.0" fill="#111827" stroke="#334155" stroke-width="1.5" />
+  <rect x="414.0" y="770.0" width="66.4" height="20.0" rx="6.0" fill="#1E293B" stroke="#334155" stroke-width="1.0" />
+  <text x="418.0" y="782.0" fill="#E2E8F0" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">SERVICE</text>
+  <text x="416.0" y="812.0" fill="#F8FAFC" font-size="14.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Motor Antifraude ML</text>
+  <text x="416.0" y="832.9" fill="#CBD5E1" font-size="12.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Módulo de lógica y operación</text>
+  <line x1="720.0" y1="606.0" x2="557.0" y2="760.0" stroke="#38BDF8" stroke-width="1.4" stroke-dasharray="6,6" marker-end="url(#arrowhead-38bdf8)" />
+  <rect x="744.0" y="767.8" width="310.0" height="104.2" rx="6.0" fill="#111827" stroke="#334155" stroke-width="1.5" />
+  <ellipse cx="899.0" cy="767.8" rx="155.0" ry="7.8" fill="#111827" stroke="#334155" stroke-width="1.5" />
+  <rect x="758.0" y="783.7" width="70.0" height="18.0" rx="6.0" fill="#1E293B" stroke="#334155" stroke-width="1.0" />
+  <text x="762.0" y="794.7" fill="#F8FAFC" font-size="9.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">DATABASE</text>
+  <svg x="1024.0" y="783.7" width="18.0" height="18.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#E2E8F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+  <text x="758.0" y="820.7" fill="#F8FAFC" font-size="13.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Redis Session Cache</text>
+  <text x="758.0" y="838.2" fill="#CBD5E1" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Persistencia y almacenamiento</text>
+  <line x1="720.0" y1="606.0" x2="899.0" y2="760.0" stroke="#38BDF8" stroke-width="1.4" stroke-dasharray="6,6" marker-end="url(#arrowhead-38bdf8)" />
+</svg>

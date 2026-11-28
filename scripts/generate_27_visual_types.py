@@ -1,5 +1,5 @@
 """
-Sketion 27 Visual Types Generator (v10.0 GA)
+Sketion 27 Visual Types Generator (v11.0 GA)
 Genera la galería de los 27 tipos visuales canónicos de Diagram Design:
 Exporta cada uno en formato .excalidraw y .svg vectorial web estándar.
 """
@@ -50,7 +50,7 @@ VISUAL_TYPES = [
 
 def generate_27_gallery():
     print("=" * 115)
-    print("🎨 GENERANDO GALERÍA CANÓNICA DE LOS 27 TIPOS VISUALES (DIAGRAM DESIGN)")
+    print("GENERANDO GALERÍA CANÓNICA DE LOS 27 TIPOS VISUALES (v11.0 GA)")
     print("=" * 115)
 
     tw, th = 1550.0, 480.0
@@ -58,22 +58,22 @@ def generate_27_gallery():
     for file_id, name, desc, render_fn in VISUAL_TYPES:
         scene = ExcalidrawScene(roughness=0, bg_color="#F8FAFC")
         fid = scene.add_frame(f"{name.upper()} — {desc.upper()}", 10, 10, tw, th)
-        
-        # Subtítulo editorial
-        scene.add_text(30, 35, f"DIAGRAM DESIGN ARCHETYPE · {name.upper()}", font_size=11, font_family=3, color="#64748B", frame_id=fid)
-        
+
+        # Subtítulo editorial (WCAG AA sobre #F8FAFC)
+        scene.add_text(30, 35, f"DIAGRAM DESIGN ARCHETYPE · {name.upper()}", font_size=11, font_family=3, color="#475569", frame_id=fid)
+
         render_fn(scene, 10, 10, tw, th, frame_id=fid)
         scene.auto_fit_frame(fid, padding=35.0)
-        
+
         excal_path = os.path.join(OUT_DIR, f"{file_id}.excalidraw")
         svg_path = os.path.join(OUT_DIR, f"{file_id}.svg")
-        
+
         scene.save(excal_path)
         SVGExporter.export(scene.to_dict(), svg_path)
-        print(f"   ✅ Generado: {file_id}.svg & .excalidraw ({name})")
+        print(f"   [OK] Generado: {file_id}.svg & .excalidraw ({name})")
 
     print("\n" + "=" * 115)
-    print(f"🏆 27 TIPOS VISUALES GENERADOS EXITOSAMENTE EN: {OUT_DIR}")
+    print(f"27 TIPOS VISUALES REGENERADOS EN: {OUT_DIR}")
     print("=" * 115)
 
 

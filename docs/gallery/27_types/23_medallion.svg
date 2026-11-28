@@ -1,59 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30.0 -30.0 1576.4 370.0" width="1576.4" height="370.0">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-30.0 -30.0 1501.0 378.0" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
   <defs>
     <style>
-      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap");
-      text { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+      text:not([font-family]) { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
     </style>
-    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-      <polygon points="0 0, 10 3.5, 0 7" fill="#2563EB" />
+    <marker id="arrowhead-475569" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#475569" />
     </marker>
-    <marker id="arrowhead-hero" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-      <polygon points="0 0, 10 3.5, 0 7" fill="#D93829" />
+    <marker id="arrowhead-b91c1c" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#B91C1C" />
     </marker>
-    <marker id="arrowhead-danger" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-      <polygon points="0 0, 10 3.5, 0 7" fill="#DC2626" />
+    <marker id="arrowhead-default" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#555555" />
     </marker>
   </defs>
-  <rect x="-30.0" y="-30.0" width="1576.4" height="370.0" fill="#F8FAFC" />
-  <rect x="10.0" y="10.0" width="1496.4" height="290.0" rx="0.0" fill="transparent" stroke="#CBD5E1" stroke-width="1.5" />
-  <text x="30.0" y="46.0" fill="#64748B" font-size="11px" font-weight="400">DIAGRAM DESIGN ARCHETYPE · MEDALLION</text>
-  <rect x="60.0" y="160.0" width="240.0" height="105.0" rx="6.0" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
-  <ellipse cx="180.0" cy="160.0" rx="120.0" ry="10.0" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
-  <line x1="70.0" y1="259.0" x2="290.0" y2="259.0" stroke="#2563EB" stroke-width="1.0" stroke-dasharray="6,6" />
-  <rect x="74.0" y="170.0" width="95.2" height="20.0" rx="6.0" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.0" />
-  <text x="78.0" y="182.0" fill="#1D4ED8" font-size="10px" font-weight="400">MEDALLION 1</text>
-  <text x="74.0" y="210.0" fill="#0F172A" font-size="14px" font-weight="600">Bronze S3 Bucket</text>
-  <text x="74.0" y="229.0" fill="#475569" font-size="11px" font-weight="400">Raw Unstructured Logs</text>
-  <line x1="300.0" y1="190.0" x2="350.0" y2="190.0" stroke="#94A3B8" stroke-width="1.8" marker-end="url(#arrowhead)" />
-  <rect x="350.0" y="160.0" width="240.0" height="105.0" rx="6.0" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
-  <ellipse cx="470.0" cy="160.0" rx="120.0" ry="10.0" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
-  <line x1="360.0" y1="259.0" x2="580.0" y2="259.0" stroke="#2563EB" stroke-width="1.0" stroke-dasharray="6,6" />
-  <rect x="364.0" y="170.0" width="95.2" height="20.0" rx="6.0" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.0" />
-  <text x="368.0" y="182.0" fill="#1D4ED8" font-size="10px" font-weight="400">MEDALLION 2</text>
-  <text x="364.0" y="210.0" fill="#0F172A" font-size="14px" font-weight="600">Silver Delta Table</text>
-  <text x="364.0" y="229.0" fill="#475569" font-size="11px" font-weight="400">De-Identified Records</text>
-  <line x1="590.0" y1="190.0" x2="640.0" y2="190.0" stroke="#94A3B8" stroke-width="1.8" marker-end="url(#arrowhead)" />
-  <rect x="640.0" y="160.0" width="240.0" height="105.0" rx="6.0" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
-  <ellipse cx="760.0" cy="160.0" rx="120.0" ry="10.0" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
-  <line x1="650.0" y1="259.0" x2="870.0" y2="259.0" stroke="#2563EB" stroke-width="1.0" stroke-dasharray="6,6" />
-  <rect x="654.0" y="170.0" width="95.2" height="20.0" rx="6.0" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.0" />
-  <text x="658.0" y="182.0" fill="#1D4ED8" font-size="10px" font-weight="400">MEDALLION 3</text>
-  <text x="654.0" y="210.0" fill="#0F172A" font-size="14px" font-weight="600">Silver Parquet</text>
-  <text x="654.0" y="229.0" fill="#475569" font-size="11px" font-weight="400">Aggregated Dimensions</text>
-  <line x1="880.0" y1="190.0" x2="930.0" y2="190.0" stroke="#94A3B8" stroke-width="1.8" marker-end="url(#arrowhead)" />
-  <rect x="930.0" y="160.0" width="240.0" height="105.0" rx="6.0" fill="#FFF5F2" stroke="#D93829" stroke-width="2.0" />
-  <ellipse cx="1050.0" cy="160.0" rx="120.0" ry="10.0" fill="#FFF5F2" stroke="#D93829" stroke-width="2.0" />
-  <line x1="940.0" y1="259.0" x2="1160.0" y2="259.0" stroke="#D93829" stroke-width="1.0" stroke-dasharray="6,6" />
-  <rect x="944.0" y="170.0" width="95.2" height="20.0" rx="6.0" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1.0" />
-  <text x="948.0" y="182.0" fill="#D93829" font-size="10px" font-weight="400">MEDALLION 4</text>
-  <text x="944.0" y="210.0" fill="#0F172A" font-size="14px" font-weight="600">Gold ClickHouse OLAP</text>
-  <text x="944.0" y="229.0" fill="#475569" font-size="11px" font-weight="400">Business Marts &amp; KPIs</text>
-  <line x1="1170.0" y1="190.0" x2="1220.0" y2="190.0" stroke="#D93829" stroke-width="1.8" marker-end="url(#arrowhead-hero)" />
-  <rect x="1220.0" y="160.0" width="240.0" height="105.0" rx="6.0" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
-  <ellipse cx="1340.0" cy="160.0" rx="120.0" ry="10.0" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
-  <line x1="1230.0" y1="259.0" x2="1450.0" y2="259.0" stroke="#2563EB" stroke-width="1.0" stroke-dasharray="6,6" />
-  <rect x="1234.0" y="170.0" width="95.2" height="20.0" rx="6.0" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.0" />
-  <text x="1238.0" y="182.0" fill="#1D4ED8" font-size="10px" font-weight="400">MEDALLION 5</text>
-  <text x="1234.0" y="210.0" fill="#0F172A" font-size="14px" font-weight="600">Cold WORM Store</text>
-  <text x="1234.0" y="229.0" fill="#475569" font-size="11px" font-weight="400">7-Year Retention Policy</text>
+  <rect x="-30.0" y="-30.0" width="1501.0" height="378.0" fill="#F8FAFC" />
+  <rect x="10.0" y="10.0" width="1421.0" height="298.0" rx="0.0" fill="transparent" stroke="#CCCCCC" stroke-width="1.5" />
+  <text x="16.0" y="2.0" fill="#555555" font-size="11.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif">MEDALLION — MULTI-TIER DATA STORAGE WITH ARCHED LINKS</text>
+  <text x="30.0" y="46.0" fill="#475569" font-size="11.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">DIAGRAM DESIGN ARCHETYPE · MEDALLION</text>
+  <rect x="60.0" y="154.0" width="240.0" height="119.0" rx="6.0" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
+  <ellipse cx="180.0" cy="154.0" rx="120.0" ry="9.0" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
+  <rect x="74.0" y="170.9" width="56.0" height="18.0" rx="6.0" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.0" />
+  <text x="78.0" y="181.9" fill="#1E40AF" font-size="9.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">TIER 1</text>
+  <svg x="270.0" y="170.9" width="18.0" height="18.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+  <text x="74.0" y="207.9" fill="#0F172A" font-size="13.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Bronze S3 Bucket</text>
+  <text x="74.0" y="225.4" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Raw Unstructured Logs</text>
+  <line x1="300.0" y1="192.0" x2="334.0" y2="192.0" stroke="#475569" stroke-width="1.8" marker-end="url(#arrowhead-475569)" />
+  <rect x="334.0" y="154.0" width="240.0" height="119.0" rx="6.0" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
+  <ellipse cx="454.0" cy="154.0" rx="120.0" ry="9.0" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
+  <rect x="348.0" y="170.9" width="56.0" height="18.0" rx="6.0" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.0" />
+  <text x="352.0" y="181.9" fill="#1E40AF" font-size="9.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">TIER 2</text>
+  <svg x="544.0" y="170.9" width="18.0" height="18.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+  <text x="348.0" y="207.9" fill="#0F172A" font-size="13.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Silver Delta Table</text>
+  <text x="348.0" y="225.4" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">De-Identified Records</text>
+  <line x1="574.0" y1="192.0" x2="608.0" y2="192.0" stroke="#475569" stroke-width="1.8" marker-end="url(#arrowhead-475569)" />
+  <rect x="608.0" y="154.0" width="240.0" height="119.0" rx="6.0" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
+  <ellipse cx="728.0" cy="154.0" rx="120.0" ry="9.0" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
+  <rect x="622.0" y="170.9" width="56.0" height="18.0" rx="6.0" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.0" />
+  <text x="626.0" y="181.9" fill="#1E40AF" font-size="9.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">TIER 3</text>
+  <svg x="818.0" y="170.9" width="18.0" height="18.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+  <text x="622.0" y="207.9" fill="#0F172A" font-size="13.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Silver Parquet</text>
+  <text x="622.0" y="225.4" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Aggregated Dimensions</text>
+  <line x1="848.0" y1="192.0" x2="882.0" y2="192.0" stroke="#475569" stroke-width="1.8" marker-end="url(#arrowhead-475569)" />
+  <rect x="882.0" y="154.0" width="240.0" height="119.0" rx="6.0" fill="#FFF5F2" stroke="#D93829" stroke-width="2.0" />
+  <ellipse cx="1002.0" cy="154.0" rx="120.0" ry="9.0" fill="#FFF5F2" stroke="#D93829" stroke-width="2.0" />
+  <rect x="896.0" y="170.9" width="56.0" height="18.0" rx="6.0" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1.0" />
+  <text x="900.0" y="181.9" fill="#B91C1C" font-size="9.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">TIER 4</text>
+  <svg x="1092.0" y="170.9" width="18.0" height="18.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+  <text x="896.0" y="207.9" fill="#0F172A" font-size="13.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Gold ClickHouse OLAP</text>
+  <text x="896.0" y="225.4" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Business Marts &amp; KPIs</text>
+  <line x1="1122.0" y1="192.0" x2="1156.0" y2="192.0" stroke="#B91C1C" stroke-width="1.8" marker-end="url(#arrowhead-b91c1c)" />
+  <rect x="1156.0" y="154.0" width="240.0" height="119.0" rx="6.0" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
+  <ellipse cx="1276.0" cy="154.0" rx="120.0" ry="9.0" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
+  <rect x="1170.0" y="170.9" width="56.0" height="18.0" rx="6.0" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.0" />
+  <text x="1174.0" y="181.9" fill="#1E40AF" font-size="9.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">TIER 5</text>
+  <svg x="1366.0" y="170.9" width="18.0" height="18.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+  <text x="1170.0" y="207.9" fill="#0F172A" font-size="13.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Cold WORM Store</text>
+  <text x="1170.0" y="225.4" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">7-Year Retention Policy</text>
 </svg>

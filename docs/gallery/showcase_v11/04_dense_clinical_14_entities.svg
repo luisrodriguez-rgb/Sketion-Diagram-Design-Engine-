@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-40.0 -40.0 1890.5 820.0" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <style>
+      text:not([font-family]) { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    </style>
+    <marker id="arrowhead-2563eb" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2563EB" />
+    </marker>
+    <marker id="arrowhead-b91c1c" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#B91C1C" />
+    </marker>
+    <marker id="arrowhead-default" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#555555" />
+    </marker>
+  </defs>
+  <rect x="-40.0" y="-40.0" width="1890.5" height="820.0" fill="#F8FAFC" />
+  <rect x="0.0" y="0.0" width="1810.5" height="740.0" rx="0.0" fill="transparent" stroke="#CCCCCC" stroke-width="1.5" />
+  <text x="6.0" y="-8.0" fill="#555555" font-size="11.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif">ARQUITECTURA CLÍNICA INTEGRAL (14 ENTIDADES)</text>
+  <text x="50.0" y="41.0" fill="#2563EB" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">SKETION 11.0 · RED · SYSTEM ARCHITECTURE SPECIFICATION</text>
+  <text x="50.0" y="70.0" fill="#0F172A" font-size="20.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">ARQUITECTURA CLÍNICA INTEGRAL (14 ENTIDADES)</text>
+  <line x1="50.0" y1="80.0" x2="1710.0" y2="80.0" stroke="#475569" stroke-width="1.2" />
+  <rect x="50.0" y="105.0" width="1660.0" height="170.0" rx="6.0" fill="#F1F5F9" stroke="#2563EB" stroke-width="1.2" />
+  <text x="66.0" y="126.0" fill="#2563EB" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">1. CANALES, ACTORES &amp; PERÍMETRO</text>
+  <rect x="80.0" y="141.0" width="382.0" height="90.0" rx="6.0" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5" />
+  <ellipse cx="110.0" cy="169.0" rx="18.0" ry="18.0" fill="#F1F5F9" stroke="#0F172A" stroke-width="1.2" />
+  <svg x="100.0" y="159.0" width="20.0" height="20.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg>
+  <text x="138.0" y="166.0" fill="#0F172A" font-size="13.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Portal Paciente</text>
+  <text x="138.0" y="181.0" fill="#475569" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">CANAL / ACTOR EXTERNO</text>
+  <rect x="486.0" y="141.0" width="382.0" height="118.0" rx="6.0" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.5" stroke-dasharray="6,6" />
+  <rect x="486.0" y="141.0" width="382.0" height="32.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <svg x="498.0" y="147.0" width="20.0" height="20.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+  <text x="524.0" y="160.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">AUTH OIDC (SECURITY ZERO-TRUST)</text>
+  <text x="502.0" y="194.0" fill="#334155" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">• Perímetro y control normativo</text>
+  <rect x="892.0" y="141.0" width="382.0" height="118.0" rx="6.0" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.5" stroke-dasharray="6,6" />
+  <rect x="892.0" y="141.0" width="382.0" height="32.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <svg x="904.0" y="147.0" width="20.0" height="20.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+  <text x="930.0" y="160.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">WAF ZERO-TRUST (SECURITY ZERO-TRUST)</text>
+  <text x="908.0" y="194.0" fill="#334155" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">• Perímetro y control normativo</text>
+  <rect x="1298.0" y="141.0" width="382.0" height="118.0" rx="6.0" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.5" stroke-dasharray="6,6" />
+  <rect x="1298.0" y="141.0" width="382.0" height="32.0" rx="6.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0" />
+  <svg x="1310.0" y="147.0" width="20.0" height="20.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+  <text x="1336.0" y="160.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">LEY 1581 AUDITORÍA (SECURITY ZERO-TRUST)</text>
+  <text x="1314.0" y="194.0" fill="#334155" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">• Perímetro y control normativo</text>
+  <line x1="880.0" y1="275.0" x2="880.0" y2="297.0" stroke="#2563EB" stroke-width="2.0" marker-end="url(#arrowhead-2563eb)" />
+  <rect x="50.0" y="297.0" width="1660.0" height="157.0" rx="6.0" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.8" />
+  <text x="66.0" y="318.0" fill="#B91C1C" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">2. NÚCLEO DE SERVICIOS &amp; ORQUESTACIÓN</text>
+  <rect x="80.0" y="333.0" width="246.7" height="105.0" rx="0.0" fill="#FFFFFF" stroke="#B91C1C" stroke-width="2.0" />
+  <text x="92.0" y="351.0" fill="#B91C1C" font-size="8.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">[ HERO CORE ]</text>
+  <text x="92.0" y="370.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Gateway FHIR</text>
+  <text x="92.0" y="385.9" fill="#475569" font-size="8.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Módulo de lógica y operación</text>
+  <rect x="350.7" y="333.0" width="246.7" height="105.0" rx="0.0" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2" />
+  <text x="362.7" y="351.0" fill="#64748B" font-size="8.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">[ SERVICE ]</text>
+  <text x="362.7" y="370.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Motor IA Triaje</text>
+  <text x="362.7" y="385.9" fill="#475569" font-size="8.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Módulo de lógica y operación</text>
+  <rect x="621.3" y="333.0" width="246.7" height="105.0" rx="0.0" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2" />
+  <text x="633.3" y="351.0" fill="#64748B" font-size="8.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">[ SERVICE ]</text>
+  <text x="633.3" y="370.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Farmacia Central</text>
+  <text x="633.3" y="385.9" fill="#475569" font-size="8.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Módulo de lógica y operación</text>
+  <rect x="892.0" y="333.0" width="246.7" height="105.0" rx="0.0" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2" />
+  <text x="904.0" y="351.0" fill="#64748B" font-size="8.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">[ SERVICE ]</text>
+  <text x="904.0" y="370.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Laboratorio</text>
+  <text x="904.0" y="385.9" fill="#475569" font-size="8.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Módulo de lógica y operación</text>
+  <rect x="1162.7" y="333.0" width="246.7" height="105.0" rx="0.0" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2" />
+  <text x="1174.7" y="351.0" fill="#64748B" font-size="8.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">[ SERVICE ]</text>
+  <text x="1174.7" y="370.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Facturación ADRES/EPS</text>
+  <text x="1174.7" y="385.9" fill="#475569" font-size="8.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Módulo de lógica y operación</text>
+  <rect x="1433.3" y="333.0" width="246.7" height="90.0" rx="6.0" fill="#FFFFFF" stroke="#25D366" stroke-width="1.5" />
+  <ellipse cx="1463.3" cy="361.0" rx="18.0" ry="18.0" fill="#F1F5F9" stroke="#25D366" stroke-width="1.2" />
+  <svg x="1453.3" y="351.0" width="20.0" height="20.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#25D366" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.85"/></svg>
+  <text x="1491.3" y="358.0" fill="#0F172A" font-size="13.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Notificaciones WhatsApp</text>
+  <text x="1491.3" y="373.0" fill="#475569" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">MÓDULO DE LÓGICA Y OPERACIÓN</text>
+  <line x1="880.0" y1="454.0" x2="880.0" y2="476.0" stroke="#B91C1C" stroke-width="2.0" marker-end="url(#arrowhead-b91c1c)" />
+  <rect x="50.0" y="476.0" width="1660.0" height="167.0" rx="6.0" fill="#F1F5F9" stroke="#2563EB" stroke-width="1.2" />
+  <text x="66.0" y="497.0" fill="#2563EB" font-size="9.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">3. PERSISTENCIA, EVENTOS &amp; ANALÍTICA</text>
+  <rect x="80.0" y="512.0" width="382.0" height="115.0" rx="6.0" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.8" />
+  <rect x="92.0" y="522.0" width="102.4" height="20.0" rx="6.0" fill="#E0E7FF" stroke="#C7D2FE" stroke-width="1.0" />
+  <text x="96.0" y="534.0" fill="#3730A3" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">EVENT STREAM</text>
+  <text x="206.4" y="535.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">BUS HL7 MIRTH</text>
+  <svg x="428.0" y="522.0" width="18.0" height="18.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="4" height="14" rx="1"/><rect x="10" y="5" width="4" height="14" rx="1"/><rect x="17" y="5" width="4" height="14" rx="1"/><line x1="7" y1="12" x2="10" y2="12"/><line x1="14" y1="12" x2="17" y2="12"/></svg>
+  <rect x="95.0" y="550.0" width="352.0" height="67.0" rx="6.0" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.0" />
+  <text x="103.0" y="587.0" fill="#1E293B" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">▸ Bus de mensajería y eventos</text>
+  <rect x="486.0" y="520.0" width="382.0" height="107.0" rx="6.0" fill="#F8FAFC" stroke="#336791" stroke-width="1.5" />
+  <ellipse cx="677.0" cy="520.0" rx="191.0" ry="8.1" fill="#F8FAFC" stroke="#336791" stroke-width="1.5" />
+  <rect x="500.0" y="536.1" width="105.0" height="18.0" rx="6.0" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.0" />
+  <text x="504.0" y="547.1" fill="#1E40AF" font-size="9.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">DATABASE ACID</text>
+  <svg x="838.0" y="536.1" width="18.0" height="18.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#336791" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+  <text x="500.0" y="573.1" fill="#0F172A" font-size="13.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Historia Clínica PostgreSQL</text>
+  <text x="500.0" y="590.6" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Persistencia y almacenamiento</text>
+  <rect x="892.0" y="520.0" width="382.0" height="107.0" rx="6.0" fill="#F8FAFC" stroke="#C72C48" stroke-width="1.5" />
+  <ellipse cx="1083.0" cy="520.0" rx="191.0" ry="8.1" fill="#F8FAFC" stroke="#C72C48" stroke-width="1.5" />
+  <rect x="906.0" y="536.1" width="84.0" height="18.0" rx="6.0" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.0" />
+  <text x="910.0" y="547.1" fill="#1E40AF" font-size="9.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">STORAGE S3</text>
+  <svg x="1244.0" y="536.1" width="18.0" height="18.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#C72C48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+  <text x="906.0" y="573.1" fill="#0F172A" font-size="13.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Imágenes PACS MinIO</text>
+  <text x="906.0" y="590.6" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Persistencia y almacenamiento</text>
+  <rect x="1298.0" y="520.0" width="382.0" height="107.0" rx="6.0" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.5" />
+  <ellipse cx="1489.0" cy="520.0" rx="191.0" ry="8.1" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.5" />
+  <rect x="1312.0" y="536.1" width="84.0" height="18.0" rx="6.0" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.0" />
+  <text x="1316.0" y="547.1" fill="#1E40AF" font-size="9.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">DATA STORE</text>
+  <svg x="1650.0" y="536.1" width="18.0" height="18.0" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+  <text x="1312.0" y="573.1" fill="#0F172A" font-size="13.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Backups WORM</text>
+  <text x="1312.0" y="590.6" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Persistencia y almacenamiento</text>
+  <text x="50.0" y="680.0" fill="#475569" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">LEGEND</text>
+  <rect x="120.0" y="669.0" width="24.0" height="14.0" rx="4.9" fill="#FFF5F2" stroke="#B91C1C" stroke-width="1.5" />
+  <text x="150.0" y="681.0" fill="#334155" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Núcleo / Flujo Crítico Hero</text>
+  <rect x="377.5" y="669.0" width="24.0" height="14.0" rx="4.9" fill="#F1F5F9" stroke="#2563EB" stroke-width="1.5" />
+  <text x="407.5" y="681.0" fill="#334155" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Componentes &amp; Persistencia</text>
+  <text x="891.8" y="681.0" fill="#475569" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">Arquitectura en Red: Topología polimórfica desacoplada por capas y dialecto de audiencia.</text>
+</svg>

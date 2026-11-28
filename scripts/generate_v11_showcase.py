@@ -1,0 +1,176 @@
+"""
+Sketion v11.0 Showcase Generator
+Genera 6 ejemplos representativos de las capacidades verificadas de Sketion v11.0:
+1. Dark BLUEPRINT Zero-Trust Cloud Architecture via sketion.compose()
+2. Strict Achromatic MONO via LayoutSolver + ThemeEngine
+3. Cross-Lane Clinical Swimlane via LayoutSolver + ManhattanRouter
+4. Dense 14-Entity Natural Language Clinical Prompt via sketion.render()
+5. Non-Software Coffee Value Chain via VisualType27 VALUE_CHAIN
+6. Payload-Driven Clinical ER Data Model with explicit relationships
+"""
+
+import os
+import sys
+
+workspace_dir = "/Users/leonfeliperodriguez/Desktop/Trabajos/Sketion SKILL"
+sys.path.insert(0, workspace_dir)
+
+import sketion
+from render.excalidraw_builder import ExcalidrawScene
+from design.theme_engine import ThemeEngine, VisualStyleType
+from design.consistency import VisualConsistencyEngine
+from validation.validator import validate_scene
+from layout.layout_solver import LayoutSolver, LayoutAlgorithm
+from visual_intelligence.visual_types_27 import VisualType27
+
+OUT_DIR = os.path.join(workspace_dir, "docs", "gallery", "showcase_v11")
+os.makedirs(OUT_DIR, exist_ok=True)
+
+
+def _export_and_verify(slug: str, scene: ExcalidrawScene) -> None:
+    d = scene.to_dict()
+    vcs = VisualConsistencyEngine.evaluate_scene(d)
+    val_res = validate_scene(d, auto_repair=False)
+    val = val_res[1] if isinstance(val_res, tuple) else val_res
+    wcag_warns = [f for f in vcs.findings if "WCAG" in f]
+    print(f"[{slug}] VCS={vcs.vcs_score:.1f} passed={vcs.passed} val={val.sketion_overall_score} valid={val.is_valid} wcag={len(wcag_warns)}")
+    if vcs.vcs_score < 90.0 or wcag_warns:
+        raise AssertionError(f"Showcase gate failed on {slug}: VCS={vcs.vcs_score}, wcag={wcag_warns}")
+
+    exc_path = os.path.join(OUT_DIR, f"{slug}.excalidraw")
+    svg_path = os.path.join(OUT_DIR, f"{slug}.svg")
+    scene.save(exc_path)
+    scene.export_svg(svg_path)
+
+
+def generate_showcase():
+    print("=" * 95)
+    print("GENERANDO MUESTRARIO SKETION v11.0 EN docs/gallery/showcase_v11/")
+    print("=" * 95)
+
+    # 1. Dark BLUEPRINT Zero-Trust Architecture via compose()
+    res_bp = sketion.compose(
+        "Blueprint Zero-Trust Pagos Cloud: Portal Web Cliente, Cloudflare WAF Zero-Trust, "
+        "Envoy API Gateway, Orquestador de Pagos Core, Motor Antifraude ML, "
+        "Kafka Event Bus, Aurora PostgreSQL ACID, Redis Session Cache",
+        style=VisualStyleType.BLUEPRINT,
+    )
+    _export_and_verify("01_blueprint_fintech_zero_trust", res_bp.scene)
+
+    # 2. Strict Achromatic MONO (chroma == 0) via LayoutSolver + ThemeEngine
+    mono_palette = ThemeEngine.get_palette(VisualStyleType.MONO)
+    sc_mono = ExcalidrawScene(roughness=0, bg_color=mono_palette.background)
+    fid_mono = sc_mono.add_frame("STRICT ACHROMATIC MONO — POLYMORPHIC LAYOUT SOLVER", 20.0, 20.0, 1480.0, 680.0)
+    solver_m = LayoutSolver(algorithm=LayoutAlgorithm.HIERARCHICAL, direction="LR", origin_x=60.0, origin_y=90.0, spacing_x=110.0, spacing_y=95.0)
+    solver_m.add_node("cli", "Portal Cliente", role="actor", shape="actor", description="HTTPS / OAuth2", width=215.0, height=102.0)
+    solver_m.add_node("waf", "Zero-Trust WAF", role="security", shape="security", description="mTLS 1.3 + Rate Limit", width=230.0, height=102.0)
+    solver_m.add_node("tok", "Validar Token?", role="decision", shape="diamond", width=165.0, height=120.0)
+    solver_m.add_node("risk", "Riesgo Alto?", role="decision", shape="diamond", width=165.0, height=120.0)
+    solver_m.add_node("auth", "Auth Verifier", role="service", badge="AUTH", description="RBAC & Policy Eval", width=225.0, height=108.0)
+    solver_m.add_node("core", "Payment Core", role="service", badge="CORE HERO", description="Saga Orchestrator ACID", is_hero=True, width=235.0, height=112.0)
+    solver_m.add_node("bus", "Kafka Event Bus", role="stream", shape="queue", description="tx.events.v1", width=235.0, height=108.0)
+    solver_m.add_node("db", "Aurora Ledger DB", role="database", shape="database", description="PostgreSQL Multi-AZ", width=235.0, height=112.0)
+    solver_m.connect("cli", "waf", label="TLS 1.3")
+    solver_m.connect("waf", "tok", label="Inspect")
+    solver_m.connect("tok", "auth", label="Allow")
+    solver_m.connect("tok", "risk", label="Score")
+    solver_m.connect("risk", "core", label="Approve", relation_type="critical")
+    solver_m.connect("auth", "bus", label="Audit")
+    solver_m.connect("core", "bus", label="Emit")
+    solver_m.connect("bus", "db", label="Persist")
+    solver_m.render_to_scene(sc_mono, frame_id=fid_mono, theme=mono_palette)
+    max_node_bot_m = max((n.y + n.height for n in solver_m.nodes.values()), default=460.0)
+    legend_y_m = max_node_bot_m + 52.0
+    sc_mono.add_legend_footer(
+        60.0, legend_y_m, 1360.0,
+        swatches=[
+            {"label": "Flujo Crítico", "bg": mono_palette.surface, "stroke": mono_palette.connector, "is_arrow": True},
+            {"label": "Componente Estándar", "bg": mono_palette.surface, "stroke": mono_palette.border},
+            {"label": "Núcleo Hero", "bg": mono_palette.surface_elevated, "stroke": mono_palette.accent},
+        ],
+        note="Paleta MONO acromática (chroma = 0 en SVG y Excalidraw).",
+        mono=True,
+        frame_id=fid_mono,
+    )
+    sc_mono.auto_fit_frame(fid_mono, padding=40.0)
+    _export_and_verify("02_mono_polymorphic_solver", sc_mono)
+
+    # 3. Cross-Lane Clinical Swimlane via LayoutSolver + ManhattanRouter
+    sc_sw = ExcalidrawScene(roughness=0, bg_color="#FFFFFF")
+    fid_sw = sc_sw.add_frame("LAYOUT SOLVER: SWIMLANE CLINICO CON RUTEO MANHATTAN", 20.0, 20.0, 1480.0, 820.0)
+    sw = LayoutSolver(algorithm=LayoutAlgorithm.SWIMLANE, origin_x=60.0, origin_y=90.0)
+    sw.add_node("pac", "Paciente", role="actor", shape="actor", layer_index=0, group="ADMISION", description="Portal o Urgencias", width=210.0, height=96.0)
+    sw.add_node("reg", "Mesa Registro", role="service", layer_index=1, group="ADMISION", description="Verificación EPS", width=225.0, height=96.0)
+    sw.add_node("tri", "¿Prioridad Alta?", role="decision", shape="diamond", layer_index=1, group="EVALUACION", width=175.0, height=118.0)
+    sw.add_node("med", "Comité Triaje IA", role="service", is_hero=True, badge="HERO TRIAGE", layer_index=2, group="EVALUACION", description="Clasificación clínica", width=235.0, height=104.0)
+    sw.add_node("bus", "Bus HL7 Mirth", role="stream", shape="queue", layer_index=2, group="MENSAJERIA", description="fhir.orders.v1", width=230.0, height=98.0)
+    sw.add_node("alr", "Alertas Guardia", role="service", layer_index=3, group="MENSAJERIA", description="Notificación equipo", width=220.0, height=96.0)
+    sw.add_node("his", "Historia PostgreSQL", role="database", shape="database", layer_index=2, group="ARCHIVO", description="Registro clínico ACID", width=235.0, height=104.0)
+    sw.add_node("img", "PACS MinIO WORM", role="database", shape="database", layer_index=3, group="ARCHIVO", description="Estudios DICOM", width=230.0, height=104.0)
+    sw.connect("pac", "reg", label="radicar")
+    sw.connect("reg", "tri", label="evaluar")
+    sw.connect("tri", "med", label="dictaminar", relation_type="critical")
+    sw.connect("med", "bus", label="emitir_hl7")
+    sw.connect("bus", "alr", label="despachar")
+    sw.connect("bus", "his", label="persistir")
+    sw.connect("his", "img", label="vincular_pacs")
+    sw.connect("pac", "his", label="consulta_hist")
+    sw.render_to_scene(sc_sw, frame_id=fid_sw)
+    sc_sw.auto_fit_frame(fid_sw, padding=42.0)
+    _export_and_verify("03_swimlane_clinical_manhattan", sc_sw)
+
+    # 4. Dense 14-Entity Natural Language Clinical Prompt via render()
+    dense_prompt = (
+        "Arquitectura clínica hospitalaria integral: Portal Paciente, Auth OIDC, "
+        "WAF Zero-Trust, Gateway FHIR, Bus HL7 Mirth, Motor IA Triaje, "
+        "Historia Clínica PostgreSQL, Farmacia Central, Laboratorio, "
+        "Imágenes PACS MinIO, Facturación ADRES/EPS, Ley 1581 Auditoría, "
+        "Notificaciones WhatsApp, Backups WORM"
+    )
+    res_dense = sketion.render({"prompt": dense_prompt, "title": "ARQUITECTURA CLÍNICA INTEGRAL (14 ENTIDADES)"})
+    _export_and_verify("04_dense_clinical_14_entities", res_dense.scene)
+
+    # 5. Non-Software Coffee Value Chain via VisualType27 VALUE_CHAIN
+    res_coffee = sketion.render(
+        payload={
+            "title": "CADENA DE VALOR — CAFÉ DE ESPECIALIDAD ORIGEN HUILA",
+            "outcome": "CALIDAD SCA 87+",
+            "stages": [
+                {"label": "Finca Huila", "description": "Cosecha selectiva 1850msnm"},
+                {"label": "Beneficio Lavado", "description": "Fermentación controlada 36h"},
+                {"label": "Trilladora Central", "description": "Selección óptica pergamino"},
+                {"label": "Tostador Artesanal", "description": "Curva de tueste medio lote", "is_hero": True},
+                {"label": "Laboratorio Catación", "description": "Control sensorial Q-Grader"},
+                {"label": "Tienda Directa", "description": "Barra espresso y trazabilidad"},
+            ],
+        },
+        archetype=VisualType27.VALUE_CHAIN,
+        audience="operations",
+    )
+    _export_and_verify("05_coffee_value_chain_non_tech", res_coffee.scene)
+
+    # 6. Payload-Driven Clinical ER Data Model with Explicit Relationships
+    res_er = sketion.render(
+        payload={
+            "title": "MODELO RELACIONAL CLÍNICO (ER DATA MODEL)",
+            "entities": [
+                {"name": "pacientes", "fields": [("id", "UUID [PK]"), ("documento", "VARCHAR(32)"), ("nombre", "VARCHAR(140)"), ("eps_id", "UUID [FK]")]},
+                {"name": "citas", "is_hero": True, "fields": [("id", "UUID [PK]"), ("paciente_id", "UUID [FK]"), ("medico_id", "UUID [FK]"), ("estado", "VARCHAR(20)")]},
+                {"name": "diagnosticos", "fields": [("id", "UUID [PK]"), ("cita_id", "UUID [FK]"), ("cie10", "VARCHAR(16)"), ("notas", "TEXT")]},
+                {"name": "prescripciones", "fields": [("id", "UUID [PK]"), ("diagnostico_id", "UUID [FK]"), ("farmaco", "VARCHAR(120)"), ("dosis", "VARCHAR(64)")]},
+            ],
+            "relationships": [
+                {"from": "pacientes", "to": "citas", "cardinality": "1:N agenda"},
+                {"from": "citas", "to": "diagnosticos", "cardinality": "1:1 genera"},
+                {"from": "diagnosticos", "to": "prescripciones", "cardinality": "1:N formula"},
+            ],
+        },
+        archetype=VisualType27.ER_DATA_MODEL,
+        audience="engineer",
+    )
+    _export_and_verify("06_er_clinical_relationships", res_er.scene)
+    print("=" * 95)
+
+
+if __name__ == "__main__":
+    generate_showcase()

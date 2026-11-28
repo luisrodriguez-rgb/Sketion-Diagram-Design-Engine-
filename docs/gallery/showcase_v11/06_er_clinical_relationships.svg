@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-40.0 -40.0 1629.0 445.0" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <style>
+      text:not([font-family]) { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    </style>
+    <marker id="arrowhead-475569" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#475569" />
+    </marker>
+    <marker id="arrowhead-b91c1c" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#B91C1C" />
+    </marker>
+    <marker id="arrowhead-default" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#555555" />
+    </marker>
+  </defs>
+  <rect x="-40.0" y="-40.0" width="1629.0" height="445.0" fill="#F8FAFC" />
+  <rect x="0.0" y="0.0" width="1549.0" height="365.0" rx="0.0" fill="transparent" stroke="#CCCCCC" stroke-width="1.5" />
+  <text x="6.0" y="-8.0" fill="#555555" font-size="11.0px" font-weight="600" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif">MODELO RELACIONAL CLÍNICO (ER DATA MODEL)</text>
+  <rect x="50.0" y="60.0" width="330.0" height="168.0" rx="6.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5" />
+  <rect x="50.0" y="60.0" width="330.0" height="35.0" rx="6.0" fill="#F1F5F9" stroke="#64748B" stroke-width="1.0" />
+  <text x="64.0" y="81.0" fill="#0F172A" font-size="12.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">TABLE: pacientes</text>
+  <text x="62.0" y="116.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">id</text>
+  <text x="368.0" y="115.0" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="end">UUID [PK]</text>
+  <text x="62.0" y="146.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">documento</text>
+  <text x="368.0" y="145.0" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="end">VARCHAR(32)</text>
+  <text x="62.0" y="176.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">nombre</text>
+  <text x="368.0" y="175.0" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="end">VARCHAR(140)</text>
+  <text x="62.0" y="206.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">eps_id</text>
+  <text x="368.0" y="205.0" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="end">UUID [FK]</text>
+  <rect x="428.0" y="60.0" width="330.0" height="168.0" rx="6.0" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.8" />
+  <rect x="428.0" y="60.0" width="330.0" height="35.0" rx="6.0" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1.0" />
+  <text x="442.0" y="81.0" fill="#0F172A" font-size="12.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">TABLE: citas</text>
+  <text x="440.0" y="116.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">id</text>
+  <text x="746.0" y="115.0" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="end">UUID [PK]</text>
+  <text x="440.0" y="146.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">paciente_id</text>
+  <text x="746.0" y="145.0" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="end">UUID [FK]</text>
+  <text x="440.0" y="176.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">medico_id</text>
+  <text x="746.0" y="175.0" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="end">UUID [FK]</text>
+  <text x="440.0" y="206.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">estado</text>
+  <text x="746.0" y="205.0" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="end">VARCHAR(20)</text>
+  <rect x="806.0" y="60.0" width="330.0" height="168.0" rx="6.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5" />
+  <rect x="806.0" y="60.0" width="330.0" height="35.0" rx="6.0" fill="#F1F5F9" stroke="#64748B" stroke-width="1.0" />
+  <text x="820.0" y="81.0" fill="#0F172A" font-size="12.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">TABLE: diagnosticos</text>
+  <text x="818.0" y="116.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">id</text>
+  <text x="1124.0" y="115.0" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="end">UUID [PK]</text>
+  <text x="818.0" y="146.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">cita_id</text>
+  <text x="1124.0" y="145.0" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="end">UUID [FK]</text>
+  <text x="818.0" y="176.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">cie10</text>
+  <text x="1124.0" y="175.0" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="end">VARCHAR(16)</text>
+  <text x="818.0" y="206.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">notas</text>
+  <text x="1124.0" y="205.0" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="end">TEXT</text>
+  <rect x="1184.0" y="60.0" width="330.0" height="168.0" rx="6.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5" />
+  <rect x="1184.0" y="60.0" width="330.0" height="35.0" rx="6.0" fill="#F1F5F9" stroke="#64748B" stroke-width="1.0" />
+  <text x="1198.0" y="81.0" fill="#0F172A" font-size="12.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="start">TABLE: prescripciones</text>
+  <text x="1196.0" y="116.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">id</text>
+  <text x="1502.0" y="115.0" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="end">UUID [PK]</text>
+  <text x="1196.0" y="146.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">diagnostico_id</text>
+  <text x="1502.0" y="145.0" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="end">UUID [FK]</text>
+  <text x="1196.0" y="176.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">farmaco</text>
+  <text x="1502.0" y="175.0" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="end">VARCHAR(120)</text>
+  <text x="1196.0" y="206.0" fill="#0F172A" font-size="11.0px" font-weight="400" font-family="&quot;Inter&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" text-anchor="start">dosis</text>
+  <text x="1502.0" y="205.0" fill="#475569" font-size="10.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="end">VARCHAR(64)</text>
+  <polyline points="215.0,228.0 215.0,254.0 593.0,254.0 593.0,228.0" fill="none" stroke="#B91C1C" stroke-width="1.5" marker-end="url(#arrowhead-b91c1c)" />
+  <rect x="358.5" y="242.0" width="91.0" height="24.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="404.0" y="257.9" fill="#B91C1C" font-size="11.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="middle">1:N agenda</text>
+  <polyline points="593.0,228.0 593.0,286.0 971.0,286.0 971.0,228.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrowhead-475569)" />
+  <rect x="736.5" y="274.0" width="91.0" height="24.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="782.0" y="289.9" fill="#475569" font-size="11.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="middle">1:1 genera</text>
+  <polyline points="971.0,228.0 971.0,318.0 1349.0,318.0 1349.0,228.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrowhead-475569)" />
+  <rect x="1110.8" y="306.0" width="98.5" height="24.0" rx="6.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0" />
+  <text x="1160.0" y="321.9" fill="#475569" font-size="11.0px" font-weight="400" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, Menlo, Consolas, monospace" text-anchor="middle">1:N formula</text>
+</svg>

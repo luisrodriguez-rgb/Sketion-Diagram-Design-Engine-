@@ -13,8 +13,10 @@ import re
 import shutil
 import subprocess
 import tempfile
+import zlib
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from ._image_embed_utils import decode_png_to_rgb_alpha, resolve_scene_file_to_png
 from .svg_exporter import SVGExporter
 
 
@@ -102,6 +104,10 @@ class VectorPDFExporter:
         # Fondo
         ops.append(f"{bg_rgb[0]:.3f} {bg_rgb[1]:.3f} {bg_rgb[2]:.3f} rg 0 0 {page_w:.2f} {page_h:.2f} re f")
 
+        files_map: Dict[str, Any] = scene_dict.get("files") or {}
+        pdf_images: Dict[str, Tuple[str, int, int, bytes, Optional[bytes]]] = {}  # fid -> (im_name, iw, ih, z_rgb, z_alpha)
+        im_counter = 1
+
         for el in elements:
             if el.get("isDeleted"):
                 continue
@@ -114,6 +120,26 @@ class VectorPDFExporter:
             st_rgb = _hex_to_rgb01(el.get("strokeColor"))
             bg_c = _hex_to_rgb01(el.get("backgroundColor"))
             dashed = el.get("strokeStyle") in ("dashed", "dotted")
+
+            if etype == "image":
+                fid = str(el.get("fileId") or "")
+                if fid and fid in files_map:
+                    if fid not in pdf_images:
+                        png_b, _ = resolve_scene_file_to_png(files_map[fid], target_px=128)
+                        dec = decode_png_to_rgb_alpha(png_b) if png_b else None
+                        if dec:
+                            iw, ih, rgb_b, alpha_b = dec
+                            z_rgb = zlib.compress(rgb_b, 6)
+                            z_alpha = zlib.compress(alpha_b, 6) if alpha_b is not None else None
+                            pdf_images[fid] = (f"Im{im_counter}", iw, ih, z_rgb, z_alpha)
+                            im_counter += 1
+                    if fid in pdf_images:
+                        im_name = pdf_images[fid][0]
+                        x0, y_top = tx(ex), ty(ey)
+                        rw, rh = max(1.0, ew * scale), max(1.0, eh * scale)
+                        y0 = y_top - rh
+                        ops.append(f"q {rw:.2f} 0 0 {rh:.2f} {x0:.2f} {y0:.2f} cm /{im_name} Do Q")
+                continue
 
             if etype in ("rectangle", "frame"):
                 x0, y_top = tx(ex), ty(ey)
@@ -217,15 +243,41 @@ class VectorPDFExporter:
 
         stream_bytes = ("\n".join(ops) + "\n").encode("latin-1", errors="replace")
 
+        # Construir objetos XObject de imágenes (RGB + SMask opcional) a partir del ID 7
+        xobj_refs: List[str] = []
+        extra_objs: List[bytes] = []
+        next_obj_id = 7
+        for im_name, iw, ih, z_rgb, z_alpha in pdf_images.values():
+            smask_ref = ""
+            if z_alpha is not None:
+                smask_id = next_obj_id
+                next_obj_id += 1
+                extra_objs.append(
+                    f"{smask_id} 0 obj\n<< /Type /XObject /Subtype /Image /Width {iw} /Height {ih} /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length {len(z_alpha)} >>\nstream\n".encode("ascii")
+                    + z_alpha
+                    + b"\nendstream\nendobj\n"
+                )
+                smask_ref = f" /SMask {smask_id} 0 R"
+            im_id = next_obj_id
+            next_obj_id += 1
+            extra_objs.append(
+                f"{im_id} 0 obj\n<< /Type /XObject /Subtype /Image /Width {iw} /Height {ih} /ColorSpace /DeviceRGB /BitsPerComponent 8{smask_ref} /Filter /FlateDecode /Length {len(z_rgb)} >>\nstream\n".encode("ascii")
+                + z_rgb
+                + b"\nendstream\nendobj\n"
+            )
+            xobj_refs.append(f"/{im_name} {im_id} 0 R")
+
+        xobj_dict = f" /XObject << {' '.join(xobj_refs)} >>" if xobj_refs else ""
+
         # Ensamblar PDF 1.4 binario válido con tabla xref exacta
         objects: List[bytes] = [
             b"1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
             b"2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
-            f"3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {page_w:.2f} {page_h:.2f}] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n".encode("ascii"),
+            f"3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {page_w:.2f} {page_h:.2f}] /Resources << /Font << /F1 4 0 R /F2 5 0 R >>{xobj_dict} >> /Contents 6 0 R >>\nendobj\n".encode("ascii"),
             b"4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
             b"5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>\nendobj\n",
             f"6 0 obj\n<< /Length {len(stream_bytes)} >>\nstream\n".encode("ascii") + stream_bytes + b"endstream\nendobj\n",
-        ]
+        ] + extra_objs
 
         out = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
         offsets: List[int] = [0]

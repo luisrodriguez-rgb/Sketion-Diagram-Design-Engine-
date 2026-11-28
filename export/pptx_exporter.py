@@ -6,8 +6,10 @@ compatibles con Microsoft PowerPoint, Apple Keynote y Google Slides — cero dep
 
 import os
 import zipfile
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 from xml.sax.saxutils import escape as xml_escape
+
+from ._image_embed_utils import resolve_scene_file_to_png
 
 
 # Widescreen 16:9 en EMUs (13.333 in x 7.5 in; 1 in = 914400 EMU)
@@ -94,6 +96,9 @@ class PPTXExporter:
 
         shapes_xml: List[str] = []
         shape_id = 10
+        files_map: Dict[str, Any] = scene_dict.get("files") or {}
+        media_files: Dict[str, Tuple[str, str, bytes]] = {}  # fileId -> (rId, media_filename, raw_bytes)
+        next_media_idx = 1
 
         for el in elements:
             etype = el.get("type", "")
@@ -106,6 +111,32 @@ class PPTXExporter:
             sw_emu = max(9525, int(round(float(el.get("strokeWidth", 1.5)) * scale * 0.85)))
             dashed = el.get("strokeStyle") in ("dashed", "dotted")
             dash_xml = '<a:prstDash val="dash"/>' if dashed else ""
+
+            if etype == "image":
+                fid = str(el.get("fileId") or "")
+                if fid and fid in files_map:
+                    if fid not in media_files:
+                        png_b, svg_b = resolve_scene_file_to_png(files_map[fid], target_px=128)
+                        if png_b:
+                            rid_img = f"rId{next_media_idx + 1}"
+                            mname = f"image{next_media_idx}.png"
+                            media_files[fid] = (rid_img, mname, png_b)
+                            next_media_idx += 1
+                        elif svg_b:
+                            rid_img = f"rId{next_media_idx + 1}"
+                            mname = f"image{next_media_idx}.svg"
+                            media_files[fid] = (rid_img, mname, svg_b)
+                            next_media_idx += 1
+                    if fid in media_files:
+                        rid_img, mname, _ = media_files[fid]
+                        shape_id += 1
+                        shapes_xml.append(
+                            f'<p:pic><p:nvPicPr><p:cNvPr id="{shape_id}" name="{mname}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>'
+                            f'<p:blipFill><a:blip r:embed="{rid_img}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>'
+                            f'<p:spPr><a:xfrm><a:off x="{to_x(ex)}" y="{to_y(ey)}"/><a:ext cx="{to_dim(ew)}" cy="{to_dim(eh)}"/></a:xfrm>'
+                            f'<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>'
+                        )
+                continue
 
             if etype in ("rectangle", "frame", "ellipse", "diamond"):
                 shape_id += 1
@@ -214,6 +245,8 @@ class PPTXExporter:
             '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
             '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
             '<Default Extension="xml" ContentType="application/xml"/>'
+            '<Default Extension="png" ContentType="image/png"/>'
+            '<Default Extension="svg" ContentType="image/svg+xml"/>'
             '<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>'
             '<Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>'
             '<Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>'
@@ -244,11 +277,16 @@ class PPTXExporter:
             '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/>'
             "</Relationships>"
         )
+        img_rels_xml = "".join(
+            f'<Relationship Id="{rid_img}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/{mname}"/>'
+            for rid_img, mname, _ in media_files.values()
+        )
         slide_rels = (
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
             '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>'
-            "</Relationships>"
+            + img_rels_xml
+            + "</Relationships>"
         )
         layout_xml = (
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -318,4 +356,6 @@ class PPTXExporter:
             zf.writestr("ppt/slideMasters/slideMaster1.xml", master_xml)
             zf.writestr("ppt/slideMasters/_rels/slideMaster1.xml.rels", master_rels)
             zf.writestr("ppt/theme/theme1.xml", theme_xml)
+            for _, mname, mbytes in media_files.values():
+                zf.writestr(f"ppt/media/{mname}", mbytes)
         return output_path

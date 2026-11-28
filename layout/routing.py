@@ -15,9 +15,8 @@ def compute_orthogonal_arrow(x1: float, y1: float, x2: float, y2: float,
     dx = x2 - x1
     dy = y2 - y1
 
-    # 1. Si es un flujo de RETORNO (x2 < x1, Feedback / Response)
-    if dx < -20:
-        # Enrutar por carril superior reservado
+    # 1. Carril explícito (track_y: retorno superior o U-drop/bypass) o flujo de RETORNO (x2 < x1)
+    if dx < -20 or (track_y is not None and abs(dx) >= 5 and (abs(track_y - y1) > 2.0 or abs(track_y - y2) > 2.0)):
         safe_track_y = track_y if track_y is not None else (min(y1, y2) - 40.0)
         up_dy = safe_track_y - y1
         total_dx = dx

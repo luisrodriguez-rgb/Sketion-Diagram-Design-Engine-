@@ -49,6 +49,7 @@ class LayoutNode:
     group: Optional[str] = None
     is_hero: bool = False
     badge: Optional[str] = None
+    icon: Optional[str] = None
     description: str = ""
     properties: Dict[str, Any] = field(default_factory=dict)
     
@@ -134,7 +135,8 @@ class LayoutSolver:
                  group: Optional[str] = None,
                  is_hero: bool = False,
                  badge: Optional[str] = None,
-                 description: str = "") -> LayoutNode:
+                 description: str = "",
+                 icon: Optional[str] = None) -> LayoutNode:
         """Añade un nodo declarativo al solver."""
         node = LayoutNode(
             id=node_id,
@@ -147,6 +149,7 @@ class LayoutSolver:
             group=group,
             is_hero=is_hero,
             badge=badge,
+            icon=icon,
             description=description
         )
         self.nodes[node_id] = node
@@ -368,7 +371,7 @@ class LayoutSolver:
             lanes_map.setdefault(g_name, []).append(n)
 
         lane_header_w = 180.0
-        lane_pad_x = 32.0
+        lane_pad_x = 36.0
         lane_pad_y = 32.0
         lane_gap = 40.0
         step_gap = max(150.0, self.spacing_x * 1.25)
@@ -377,7 +380,7 @@ class LayoutSolver:
 
         raw_lanes: List[Tuple[str, float, float, float, float]] = []
         curr_y = self.origin_y
-        max_right = self.canvas_width - lane_left
+        max_content_right = content_start_x + 320.0
 
         for g_name, lane_nodes in lanes_map.items():
             # Ordenar nodos dentro del carril según su avance de etapa o inserción
@@ -390,11 +393,12 @@ class LayoutSolver:
                 n.x = curr_x
                 n.y = curr_y + (lane_h - n.height) * 0.5
                 curr_x += n.width + step_gap
-            max_right = max(max_right, curr_x - step_gap + lane_pad_x)
-            raw_lanes.append((g_name, lane_left, curr_y, max_right - lane_left, lane_h))
+            lane_right = curr_x - step_gap + lane_pad_x
+            max_content_right = max(max_content_right, lane_right)
+            raw_lanes.append((g_name, lane_left, curr_y, max_content_right - lane_left, lane_h))
             curr_y += lane_h + lane_gap
 
-        uniform_w = max(self.canvas_width - lane_left * 2.0, max_right - lane_left)
+        uniform_w = max(560.0, max_content_right - lane_left)
         self._computed_lanes = [(name, lx, ly, uniform_w, lh) for name, lx, ly, _, lh in raw_lanes]
 
     def _solve_network(self):
@@ -515,70 +519,89 @@ class LayoutSolver:
         self.solve()
         palette = self._resolve_palette(theme)
 
-        # 0. Si hay carriles Swimlane calculados, dibujar sus contenedores ANTES de nodos y conectores
-        if self._computed_lanes:
-            for idx, (lane_name, lx, ly, lw, lh) in enumerate(self._computed_lanes):
-                track_bg = (palette.surface if idx % 2 == 1 else palette.background) if palette else ("#F8FAFC" if idx % 2 == 1 else "#FFFFFF")
-                track_stroke = palette.border if palette else "#CBD5E1"
-                hdr_bg = palette.surface_elevated if palette else "#F1F5F9"
-                hdr_text = palette.accent if palette else "#334155"
-                scene.add_rect(lx, ly, lw, lh, bg=track_bg, stroke=track_stroke, stroke_w=1.2, stroke_style="dashed", roundness_type=3, frame_id=frame_id)
-                scene.add_rect(lx, ly, 180.0, lh, bg=hdr_bg, stroke=track_stroke, stroke_w=1.2, roundness_type=3, frame_id=frame_id)
-                lbl = scene.add_text(lx + 14.0, ly + (lh * 0.5) - 9.0, lane_name.upper()[:24], font_size=11, font_family=3, color=hdr_text, align="center", frame_id=frame_id)
-                lbl["width"] = 152.0
+        def _is_gray(col: Optional[str]) -> bool:
+            s = str(col or "").strip().lstrip("#")
+            if len(s) == 3:
+                s = "".join(c * 2 for c in s)
+            return len(s) == 6 and s[0:2].lower() == s[2:4].lower() == s[4:6].lower()
 
-        # 1. Configurar contexto de enrutamiento y registrar obstáculos
-        router = ManhattanRouter()
-        for node in self.nodes.values():
-            router.add_obstacle(node.boundary)
+        is_mono_palette = bool(
+            palette
+            and _is_gray(getattr(palette, "accent", ""))
+            and _is_gray(getattr(palette, "border", ""))
+            and _is_gray(getattr(palette, "surface", ""))
+        )
+        prev_mono = getattr(scene, "monochrome", False)
+        if is_mono_palette:
+            scene.monochrome = True
 
-        # 2. Renderizar nodos según su forma declarada y paleta
-        for node in self.nodes.values():
-            self._render_node_shape(scene, node, frame_id, palette=palette)
+        try:
+            # 0. Si hay carriles Swimlane calculados, dibujar sus contenedores ANTES de nodos y conectores
+            if self._computed_lanes:
+                for idx, (lane_name, lx, ly, lw, lh) in enumerate(self._computed_lanes):
+                    track_bg = (palette.surface if idx % 2 == 1 else palette.background) if palette else ("#F8FAFC" if idx % 2 == 1 else "#FFFFFF")
+                    track_stroke = palette.border if palette else "#CBD5E1"
+                    hdr_bg = palette.surface_elevated if palette else "#F1F5F9"
+                    hdr_text = palette.accent if palette else "#334155"
+                    scene.add_rect(lx, ly, lw, lh, bg=track_bg, stroke=track_stroke, stroke_w=1.2, stroke_style="dashed", roundness_type=3, frame_id=frame_id)
+                    scene.add_rect(lx, ly, 180.0, lh, bg=hdr_bg, stroke=track_stroke, stroke_w=1.2, roundness_type=3, frame_id=frame_id)
+                    lbl = scene.add_text(lx + 14.0, ly + (lh * 0.5) - 9.0, lane_name.upper()[:24], font_size=11, font_family=3, color=hdr_text, align="center", frame_id=frame_id)
+                    lbl["width"] = 152.0
 
-        # 3. Enrutar y renderizar conexiones ortogonales
-        routed_paths: List[RoutedPath] = []
-        default_stroke = palette.connector if palette else "#0F172A"
-        hero_stroke = palette.accent if palette else "#B91C1C"
-        pill_bg = palette.surface_elevated if palette else "#FFFFFF"
-        pill_stroke = palette.border if palette else "#CCCCCC"
-        pill_text = palette.text_muted if palette else "#475569"
+            # 1. Configurar contexto de enrutamiento y registrar obstáculos
+            router = ManhattanRouter()
+            for node in self.nodes.values():
+                router.add_obstacle(node.boundary)
 
-        for edge in self.edges:
-            if edge.source_id not in self.nodes or edge.target_id not in self.nodes:
-                continue
+            # 2. Renderizar nodos según su forma declarada y paleta
+            for node in self.nodes.values():
+                self._render_node_shape(scene, node, frame_id, palette=palette)
 
-            src_node = self.nodes[edge.source_id]
-            tgt_node = self.nodes[edge.target_id]
+            # 3. Enrutar y renderizar conexiones ortogonales
+            routed_paths: List[RoutedPath] = []
+            default_stroke = palette.connector if palette else "#0F172A"
+            hero_stroke = palette.accent if palette else "#B91C1C"
+            pill_bg = palette.surface_elevated if palette else "#FFFFFF"
+            pill_stroke = palette.border if palette else "#CCCCCC"
+            pill_text = palette.text_muted if palette else "#475569"
 
-            path = router.route(
-                src_node.boundary,
-                tgt_node.boundary,
-                relation_type=edge.relation_type,
-                label=edge.label
-            )
-            routed_paths.append(path)
+            for edge in self.edges:
+                if edge.source_id not in self.nodes or edge.target_id not in self.nodes:
+                    continue
 
-            # Dibujar la ruta en la escena como polilínea unificada multipunto
-            pts = path.points
-            stroke_color = hero_stroke if edge.relation_type == "critical" or src_node.is_hero else default_stroke
-            stroke_w = 2.0 if edge.relation_type == "critical" else 1.5
-            if len(pts) >= 2:
-                arrow_el = scene.add_arrow(pts[0][0], pts[0][1], pts[-1][0], pts[-1][1], stroke=stroke_color, stroke_w=stroke_w, frame_id=frame_id)
-                ox, oy = pts[0][0], pts[0][1]
-                rel_pts = [[p[0] - ox, p[1] - oy] for p in pts]
-                arrow_el["points"] = rel_pts
-                arrow_el["width"] = max(1.0, max(abs(rp[0]) for rp in rel_pts))
-                arrow_el["height"] = max(1.0, max(abs(rp[1]) for rp in rel_pts))
+                src_node = self.nodes[edge.source_id]
+                tgt_node = self.nodes[edge.target_id]
 
-            # Dibujar pastilla de etiqueta si existe
-            if path.label and path.label_point:
-                lx, ly = path.label_point
-                label_w = min(160.0, max(60.0, len(path.label) * 8.0 + 20.0))
-                scene.add_rect(lx - label_w * 0.5, ly - 12.0, label_w, 24.0, bg=pill_bg, stroke=pill_stroke, stroke_w=1.0, roundness_type=3, frame_id=frame_id)
-                scene.add_text(lx - label_w * 0.5 + 8.0, ly - 7.0, path.label, font_size=9, font_family=3, color=pill_text, frame_id=frame_id)
+                path = router.route(
+                    src_node.boundary,
+                    tgt_node.boundary,
+                    relation_type=edge.relation_type,
+                    label=edge.label
+                )
+                routed_paths.append(path)
 
-        return routed_paths
+                # Dibujar la ruta en la escena como polilínea unificada multipunto
+                pts = path.points
+                stroke_color = hero_stroke if edge.relation_type == "critical" or src_node.is_hero else default_stroke
+                stroke_w = 2.0 if edge.relation_type == "critical" else 1.5
+                if len(pts) >= 2:
+                    arrow_el = scene.add_arrow(pts[0][0], pts[0][1], pts[-1][0], pts[-1][1], stroke=stroke_color, stroke_w=stroke_w, frame_id=frame_id)
+                    ox, oy = pts[0][0], pts[0][1]
+                    rel_pts = [[p[0] - ox, p[1] - oy] for p in pts]
+                    arrow_el["points"] = rel_pts
+                    arrow_el["width"] = max(1.0, max(abs(rp[0]) for rp in rel_pts))
+                    arrow_el["height"] = max(1.0, max(abs(rp[1]) for rp in rel_pts))
+
+                # Dibujar pastilla de etiqueta si existe
+                if path.label and path.label_point:
+                    lx, ly = path.label_point
+                    label_w = min(160.0, max(60.0, len(path.label) * 8.0 + 20.0))
+                    scene.add_rect(lx - label_w * 0.5, ly - 12.0, label_w, 24.0, bg=pill_bg, stroke=pill_stroke, stroke_w=1.0, roundness_type=3, frame_id=frame_id)
+                    scene.add_text(lx - label_w * 0.5 + 8.0, ly - 7.0, path.label, font_size=9, font_family=3, color=pill_text, frame_id=frame_id)
+
+            return routed_paths
+        finally:
+            scene.monochrome = prev_mono
 
     def _render_node_shape(self, scene: ExcalidrawScene, node: LayoutNode, frame_id: Optional[str], palette: Optional[Any] = None):
         """Renderiza la forma geométrica adecuada según el tipo de nodo y tema."""
@@ -587,6 +610,16 @@ class LayoutSolver:
         stroke = (palette.accent if node.is_hero else palette.border) if palette else None
         text_col = palette.text_main if palette else None
 
+        eff_icon = node.icon
+        if not eff_icon:
+            try:
+                from visual_intelligence.brand_registry import BrandRegistry
+                brand = BrandRegistry.match_brand(node.label) or BrandRegistry.match_brand(node.description)
+                if brand:
+                    eff_icon = BrandRegistry.resolve_brand_icon(brand)
+            except Exception:
+                eff_icon = None
+
         if s == "database" or "db" in s:
             scene.add_database_cylinder(
                 node.x, node.y, node.width, node.height, node.label, node.description,
@@ -594,6 +627,7 @@ class LayoutSolver:
                 bg=bg or "#EFF6FF",
                 stroke=stroke or "#2563EB",
                 text_color=text_col,
+                icon=eff_icon or "database",
                 frame_id=frame_id,
             )
         elif s == "queue" or s == "pipe" or "stream" in s:
@@ -604,11 +638,13 @@ class LayoutSolver:
                 bg=bg or "#EEF2FF",
                 stroke=stroke or "#4F46E5",
                 text_color=text_col,
+                icon=eff_icon or "queue",
                 frame_id=frame_id,
             )
         elif s == "actor" or s == "user":
             scene.add_actor_node(
                 node.x, node.y, node.width, node.height, node.label, node.description,
+                icon=eff_icon or "user",
                 is_hero=node.is_hero,
                 bg=bg or "#FFFFFF",
                 stroke=stroke or "#94A3B8",
@@ -623,6 +659,7 @@ class LayoutSolver:
                 bg=bg or "#F8FAFC",
                 stroke=stroke or "#64748B",
                 text_color=text_col,
+                icon=eff_icon or "shield",
                 frame_id=frame_id,
             )
         elif s in ("diamond", "decision"):
@@ -638,6 +675,7 @@ class LayoutSolver:
                 node.x, node.y, node.width, node.height,
                 node.label, node.description,
                 badge=node.badge or node.role.upper(),
+                icon=eff_icon,
                 bg=bg or "#FFFFFF",
                 stroke=stroke or "#0C0C0C",
                 text_color=text_col or "#0F172A",

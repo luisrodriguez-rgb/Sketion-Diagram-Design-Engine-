@@ -604,7 +604,69 @@ def run_full_ci_suite():
     pyproj_txt = open(os.path.join(workspace_dir, "pyproject.toml"), "r", encoding="utf-8").read()
     assert_test(
         "pyproject.toml defines sketion & sketion-mcp and excludes legacy dirs",
-        'version = "12.3.0"' in pyproj_txt and 'sketion-mcp = "sketion_mcp_server:main"' in pyproj_txt and '"engines*"' in pyproj_txt,
+        'version = "12.4.0"' in pyproj_txt and 'sketion-mcp = "sketion_mcp_server:main"' in pyproj_txt and '"engines*"' in pyproj_txt,
+    )
+
+    # ── TEST 24: Market Launch Pack v12.4 (Terraform, TS/JS AST, Pure-Stdlib PPTX, CI/Docker/Action) ──
+    print("\n • [24/24] Verificando Market Launch Pack v12.4 (Terraform HCL, TS/JS AST, PPTX Nativo, CI/Docker/Action)...")
+    import zipfile as _zf24
+    tf_hcl = '''
+    resource "aws_cloudfront_distribution" "edge" {
+      origin = aws_lambda_function.api.arn
+    }
+    resource "aws_lambda_function" "api" {
+      depends_on = [aws_db_instance.ledger, aws_sqs_queue.events]
+    }
+    resource "aws_db_instance" "ledger" {}
+    resource "aws_sqs_queue" "events" {}
+    '''
+    res_tf = sketion.from_source(tf_hcl, style=VisualStyleType.BLUEPRINT)
+    assert_test(
+        "Terraform HCL adapter parses AWS resources, depends_on & refs",
+        res_tf.vcs_score >= 95.0 and res_tf.trace.selected_archetype == "terraform_topology" and res_tf.trace.entity_count == 4,
+    )
+
+    with _tf22.TemporaryDirectory() as _td24:
+        # Mini repo TypeScript con src/<modulo> e imports relativos + alias @/
+        ts_root = os.path.join(_td24, "web_app")
+        for sub, fname, code in [
+            ("src/app", "page.tsx", "import { fetchUser } from '../services/user';\nimport { Card } from '@/ui/card';\n"),
+            ("src/services", "user.ts", "import { db } from '../db/client';\nexport const fetchUser = () => db;\n"),
+            ("src/ui", "card.tsx", "export const Card = () => null;\n"),
+            ("src/db", "client.ts", "export const db = {};\n"),
+        ]:
+            d = os.path.join(ts_root, sub)
+            os.makedirs(d, exist_ok=True)
+            with open(os.path.join(d, fname), "w", encoding="utf-8") as f:
+                f.write(code)
+        p_ts = sketion.parse_source(ts_root, source_type="repo")
+        assert_test(
+            "Multi-language Repo AST adapter scans TypeScript src/ modules & imports",
+            len(p_ts.nodes) == 4 and len(p_ts.edges) >= 3 and "TypeScript" in p_ts.summary,
+        )
+
+        # Exportador PPTX nativo 100% stdlib (OpenXML ZIP)
+        pptx_out = os.path.join(_td24, "deck.pptx")
+        res_tf.export(pptx_out)
+        with _zf24.ZipFile(pptx_out, "r") as zf:
+            names = set(zf.namelist())
+            slide_xml = zf.read("ppt/slides/slide1.xml").decode("utf-8")
+        assert_test(
+            "Pure-stdlib PPTXExporter emits valid editable OpenXML deck",
+            "ppt/slides/slide1.xml" in names and "[Content_Types].xml" in names and "<p:sp>" in slide_xml and "<a:t>" in slide_xml,
+        )
+
+    launch_files = [
+        ".github/workflows/ci.yml",
+        ".github/workflows/publish.yml",
+        "action.yml",
+        "Dockerfile",
+        ".dockerignore",
+        "ASSETS_LICENSE.md",
+    ]
+    assert_test(
+        "Market launch packaging files present (CI, PyPI, Action, Docker, Assets License)",
+        all(os.path.isfile(os.path.join(workspace_dir, lf)) for lf in launch_files),
     )
 
     elapsed = time.time() - start_time

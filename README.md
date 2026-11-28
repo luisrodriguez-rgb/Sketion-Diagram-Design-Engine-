@@ -88,6 +88,15 @@ Todos los diagramas abajo fueron generados directamente por el motor (`VCS >= 99
 
 ---
 
+### 8. Formas Polimórficas v12.0 & Assets Locales del Usuario (`INSTITUTIONAL`)
+<p align="center">
+  <img src="docs/gallery/showcase_v11/08_polymorphic_shapes_and_user_assets.svg" alt="Polymorphic Shapes Cloud Hexagon Document Folder Mockups KPI and Local PNG Logo" width="100%"/>
+</p>
+
+[Ver SVG](docs/gallery/showcase_v11/08_polymorphic_shapes_and_user_assets.svg) · [Abrir Excalidraw](docs/gallery/showcase_v11/08_polymorphic_shapes_and_user_assets.excalidraw) · Librerías Excalidraw v2 en [`assets/libraries/`](assets/libraries)
+
+---
+
 **[Explorar el catálogo completo de los 27 tipos visuales + Muestrario v11/v12](docs/gallery/README.md)**
 
 </div>

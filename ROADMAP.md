@@ -14,10 +14,11 @@ Este documento refleja el estado real auditado contra el código fuente del repo
 | **27 Canonical Visual Types** | v11.0 | **CERTIFIED** | 27 / 27 renderers conectados dinámicamente al payload del usuario ([`visual_intelligence/visual_types_27.py`](visual_intelligence/visual_types_27.py)). |
 | **Polymorphic Layout Solver & Manhattan** | v11.1 | **CERTIFIED** | `LayoutSolver` (`SWIMLANE` ajustado al contenido sin cola vacía, `HIERARCHICAL`, `NETWORK`, `RADIAL`) + `ManhattanRouter` con 0 perforaciones ([`layout/layout_solver.py`](layout/layout_solver.py)). |
 | **Themes & Zero-Chroma MONO** | v11.0 | **CERTIFIED** | 7 estilos (`NEUTRAL`, `INSTITUTIONAL`, `TECH`, `ENGINEERING`, `EDUCATION`, `MONO`, `BLUEPRINT`) con `chroma == 0` en `MONO` ([`design/theme_engine.py`](design/theme_engine.py)). |
-| **Brand & Vector Asset Catalog** | v12.0 | **IN PROGRESS** | 80+ marcas en [`brand_registry.py`](visual_intelligence/brand_registry.py), 155+ íconos locales y `RemoteAssetResolver` conectado a **SVGL** (`api.svgl.app`) + **Iconify/Iconoir** (`api.iconify.design`) con pack curado offline en [`assets/brands/`](assets/brands) y [`assets/icons/`](assets/icons) ([`render/remote_assets.py`](render/remote_assets.py)). |
-| **Exporters (SVG + Excalidraw + Miro)** | v12.0 | **CERTIFIED** | SVG puro con aislamiento de IDs `<defs>` y `.excalidraw` con imágenes SVG embebidas en base64 ([`export/svg_exporter.py`](export/svg_exporter.py)). |
-| **E2E Regression CI & Adversarial Gates** | v12.0 | **CERTIFIED** | Suite CI offline ([`tests/test_regression_ci.py`](tests/test_regression_ci.py)) + 10 gates adversariales ([`tests/holdout/adversarial_holdout.py`](tests/holdout/adversarial_holdout.py)) + Holdout de 160 prompts ([`tests/holdout/holdout_runner.py`](tests/holdout/holdout_runner.py)). |
-| **Production SDK & Unified CLI** | v12.0 | **PRODUCTION READY** | SDK Python (`render`, `compose`, `RemoteAssetResolver`) y CLI con `--mode`, `--style`, `--remote-assets` y `--adversarial` ([`sketion_cli.py`](sketion_cli.py)). |
+| **Brand & Vector Asset Catalog** | v12.0 | **CERTIFIED** | 80+ marcas, 155+ íconos locales, pack curado offline (**52** marcas color/`dark`/`mono` + **14** íconos Iconoir), `RemoteAssetResolver` (`SVGL` + `Iconify`), soporte de imágenes locales de usuario y CLI `--assets` ([`render/remote_assets.py`](render/remote_assets.py)). |
+| **Polymorphic Shapes & Libraries** | v12.0 | **CERTIFIED** | 7 formas polimórficas nuevas (hexágono, nube cerrada, documento doblado, carpeta con pestaña, mockup navegador/móvil, KPI con sparkline, callout numerado) + 3 librerías `.excalidrawlib` v2 publicadas en [`assets/libraries/`](assets/libraries). |
+| **Exporters (SVG + Excalidraw + Miro)** | v12.0 | **CERTIFIED** | Polígonos cerrados rellenos en SVG (`<polygon>`), aislamiento de IDs `<defs>` e imágenes PNG/SVG en `.excalidraw` ([`export/svg_exporter.py`](export/svg_exporter.py)). |
+| **E2E Regression CI & Adversarial Gates** | v12.0 | **CERTIFIED** | Suite CI offline completa ([`tests/test_regression_ci.py`](tests/test_regression_ci.py)) + 10 gates adversariales ([`tests/holdout/adversarial_holdout.py`](tests/holdout/adversarial_holdout.py)) + Holdout de 160 prompts ([`tests/holdout/holdout_runner.py`](tests/holdout/holdout_runner.py)). |
+| **Production SDK & Unified CLI** | v12.0 | **PRODUCTION READY** | SDK Python (`render`, `compose`, `RemoteAssetResolver`) y CLI con `--mode`, `--style`, `--remote-assets`, `--assets` y `--adversarial` ([`sketion_cli.py`](sketion_cli.py)). |
 | **Human Blind Eval & Failure Taxonomy UI** | v10.1-v10.3 | **PENDING** | Enum `F01..F12` y `DesignAdvantageScore` definidos en [`validation/failure_taxonomy.py`](validation/failure_taxonomy.py); falta herramienta A/B humana y dashboard interactivo (ver `v12.3`). |
 
 ---
@@ -35,9 +36,9 @@ Este documento refleja el estado real auditado contra el código fuente del repo
 ```text
 v11.1 (Done): Tight Swimlane (sin espacio muerto F09) + CLI v12 + Roadmap real
    |
-v12.0 (En curso): Logos reales SVGL + Iconify/Iconoir + Imágenes del usuario + Formas polimórficas nuevas
+v12.0 (Done): Logos reales SVGL + Iconify/Iconoir + Imágenes locales de usuario + 7 Formas + .excalidrawlib
    |
-v12.1: Adaptadores de entrada real (SQL/Prisma -> ER, Docker/K8s YAML -> Infra, Markdown/CSV -> Diagramas)
+v12.1 (Next): Adaptadores de entrada real (SQL/Prisma -> ER, Docker/K8s YAML -> Infra, Markdown/CSV -> Diagramas)
    |
 v12.2: Nuevos arquetipos (C4 Model, Customer Journey, Bento KPI) + Storyboards multi-tablero + PNG/PDF/Dual Theme
    |
@@ -46,15 +47,15 @@ v12.3: Visor HTML interactivo + Evaluador humano A/B (F01-F12 / DAS) + Servidor 
 
 ### `v11.1` — Coherencia Técnica y Ajuste de Lienzo (Completado)
 - Compactación automática de ancho en `_solve_swimlane()` para eliminar colas vacías a la derecha (`F09_EXCESSIVE_WHITESPACE`).
-- Actualización de [`sketion_cli.py`](sketion_cli.py) para soportar `compose`, selección de tema `--style`, `--remote-assets` y `--adversarial`.
+- Actualización de [`sketion_cli.py`](sketion_cli.py) para soportar `compose`, selección de tema `--style`, `--remote-assets`, `--assets` y `--adversarial`.
 - Eliminación de rutas absolutas locales en [`tests/holdout/holdout_runner.py`](tests/holdout/holdout_runner.py).
 
-### `v12.0` — Catálogo Visual Vivo: APIs Vectoriales, Logos Reales y Formas Polimórficas
-- **Fase A (Integrada):** [`RemoteAssetResolver`](render/remote_assets.py) conectado a **SVGL** (`https://api.svgl.app`, variantes light/dark) e **Iconify** (`https://api.iconify.design` para **Iconoir**, **Lucide**, **Simple Icons** y **Logos**), caché en disco, sanitización anti-XSS, recolorizado automático a `chroma == 0` en modo `MONO`, pack curado offline en `assets/brands/` y `assets/icons/`, más aislamiento de `<defs>` en [`export/svg_exporter.py`](export/svg_exporter.py).
-- **Fase B (Siguiente):**
-  - Exponer soporte directo de `logo_path` / `image` del usuario en payloads y `--assets` en el CLI para branding empresarial personalizado.
-  - Ampliar el vocabulario polimórfico conectado a `compose()` y `LayoutSolver`: **hexágono** (microservicios/APIs), **nube** (servicios externos/SaaS), **documento** (contratos/políticas), **carpeta/paquete** (repositorios), **mockup móvil/navegador** (UX/producto), **tarjeta KPI con sparkline/delta** y **callouts numerados**.
-  - Conectar primitivas existentes subutilizadas (`add_uml_class`, `add_kanban_board`, `add_code_block`, `add_chevron_ribbon`, `add_k8s_node`) al selector semántico y publicar paquetes `.excalidrawlib` en `assets/libraries/`.
+### `v12.0` — Catálogo Visual Vivo: APIs Vectoriales, Logos, Imágenes y Formas Polimórficas (Completado)
+- **Fase A (Completada):** [`RemoteAssetResolver`](render/remote_assets.py) conectado a **SVGL** (`https://api.svgl.app`, variantes light/dark) e **Iconify** (`https://api.iconify.design` para **Iconoir**, **Lucide**, **Simple Icons** y **Logos**), caché en disco, sanitización anti-XSS, recolorizado automático a `chroma == 0` en modo `MONO`, pack curado offline en `assets/brands/` y `assets/icons/`, más aislamiento de `<defs>` en [`export/svg_exporter.py`](export/svg_exporter.py).
+- **Fase B (Completada):**
+  - Soporte directo de `image` / `logo_path` de usuario en payloads/nodos y `--assets <dir>` en el CLI con embebido real en `.excalidraw` (`base64`) y SVG.
+  - Ampliación polimórfica en [`excalidraw_builder.py`](render/excalidraw_builder.py), [`semantic_shapes.py`](visual_intelligence/semantic_shapes.py), [`visual_composition.py`](visual_intelligence/visual_composition.py) y [`layout_solver.py`](layout/layout_solver.py): **hexágono** (`add_hexagon_node`), **nube cerrada** (`add_cloud_node`), **documento doblado** (`add_document_node`), **carpeta/paquete** (`add_folder_node`), **mockup móvil/navegador** (`add_device_mockup`), **tarjeta KPI con sparkline** (`add_kpi_sparkline_card`), **callout numerado** (`add_callout_pin`), más conexión en `LayoutSolver` para `uml`, `code` y `k8s`.
+  - Publicación de 3 librerías oficiales `.excalidrawlib` v2 en [`assets/libraries/`](assets/libraries) mediante [`scripts/generate_excalidraw_libraries.py`](scripts/generate_excalidraw_libraries.py).
 
 ### `v12.1` — Adaptadores de Entrada Real ("Trae tus Datos")
 Generar diagramas directamente desde artefactos existentes sin redactar prompts manuales:
